@@ -617,7 +617,9 @@ export function DrawingCanvas({
     },
     [queryClient, navigate],
   )
-  const embeds = useEmbeds(excalidrawAPI, !canEdit, openLinkedDrawing)
+  const embeds = useEmbeds(excalidrawAPI, !canEdit, {
+    openDrawing: openLinkedDrawing,
+  })
   const embedsMenu = embeds.menu
   const connectionStatus = room.connectionStatus
   const unsaved = canEdit && room.unsaved

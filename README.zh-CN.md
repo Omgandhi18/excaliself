@@ -46,6 +46,7 @@ docker run --rm -p 127.0.0.1:3000:3000 -e PREVIEW_MODE=true ghcr.io/maciekzygmun
 - **团队空间**：每位成员都有自己的私人空间，也可以在所有成员均可查看和编辑的团队空间中协作。团队空间中的绘图始终开启实时协作。
 - **团队素材库**：全体成员共用一个素材库面板，其中的图形和图标保存在服务器上，并实时同步更新。也可以从 [libraries.excalidraw.com](https://libraries.excalidraw.com) 安装素材库。
 - **评论与提及**：可将评论固定在绘图上，用 @ 提及队友，在应用内通知对方；设置 Webhook 后也会发送到 Slack。
+- **GitLab 卡片**：粘贴议题或合并请求链接，即可在画布上查看标题、状态和指派人。支持 gitlab.com 和自建 GitLab，访客无法查看内容。
 - **模板**：可将任意绘图保存为模板，并以此新建绘图。共享空间中的模板可供该空间的所有成员使用。
 - **绘图之间的链接**：可将元素链接到另一个绘图，并在每个绘图中查看有哪些绘图链接到它。
 - **文件夹、收藏与最近使用**：支持在侧边栏中创建多级文件夹，通过拖放在文件夹之间移动绘图。
@@ -117,6 +118,7 @@ Coolify 会创建数据库、生成密钥并分配域名，因此不需要额外
 | `AI_MODEL` | 否 | 用于回答的 Claude 模型，默认为 `claude-opus-5-6` |
 | `AI_REQUESTS_PER_DAY` | 否 | 每位成员每天可发起的 AI 请求数，默认为 `50` |
 | `SLACK_WEBHOOK_URL` | 否 | 接收[评论中的提及](https://excaliself.com/docs/comments/#slack)的 Slack 传入 Webhook，请妥善保密 |
+| `GITLAB_TOKENS` | 否 | 以[卡片](https://excaliself.com/docs/gitlab/)显示链接的 GitLab 主机及其只读令牌，例如 `gitlab.com=glpat-aaa` |
 | `GOOGLE_*`、`MICROSOFT_*`、`OIDC_*`、`SSO_ALLOWED_DOMAINS`、`SSO_ONLY` | 否                               | 单点登录配置，参阅[英文单点登录文档](https://excaliself.com/docs/single-sign-on/)                                                                                                                                                                                                                                                                                                                        |
 | `PREVIEW_MODE`                                                   | 否                               | 设为 `true` 时启动用于预览拉取请求（PR）的临时环境，使用内存中的 PGlite 代替 PostgreSQL，并预置管理员账号和示例绘图。该模式不使用 `DATABASE_URL` 和 `BASE_URL`，`BETTER_AUTH_SECRET` 可以省略。`/preview/login` 以管理员身份登录（`admin@example.com` / `preview-password`）；`/preview/login?account=new` 以新成员身份登录。重启后数据会丢失。参阅 [PR 预览说明](./docs/pr-previews.md) |
 | `PREVIEW_HOSTS`                                                  | 使用预览模式且通过域名访问时必需 | 预览环境允许访问的主机名，多个值以逗号分隔，例如 `*.draw.example.com`。使用其他主机名访问时无法通过身份验证；`localhost` 始终允许访问                                                                                                                                                                                                                                                               |

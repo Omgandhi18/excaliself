@@ -83,6 +83,9 @@ A Drawing's scene and images, saved to start new Drawings from. Belongs to one S
 ### Drawing link
 A link on an element that goes to another Drawing. It holds the Drawing's id and never its title, as everyone who sees the element can read it, guests included; names are looked up for each member among the Drawings they can see. A *backlink* is the same link seen from its target. Backlinks come from the ids each scene writer stores next to the scene, so they follow the scene and need no upkeep on a rename, a move, or the trash.
 
+### GitLab card
+An element on a Drawing that shows a GitLab issue or merge request. The scene holds its link only; the title, state, and assignees are fetched for each viewer with the instance's own token and never stored. As that token can read what a viewer can't, only Team members get them. Everyone else, guests included, sees a closed card.
+
 ### Slide
 A frame of a Drawing, seen as one page of its deck. Every frame is one. Its order, its skip mark, and its speaker notes are stored on the frame, so they travel with the Drawing (ADR 0004).
 

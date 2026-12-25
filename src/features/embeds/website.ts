@@ -1,4 +1,5 @@
 import { embeddableURLValidator, getEmbedLink } from "@excalidraw/element"
+import { gitlabRef } from "@/features/gitlab/link"
 import { DEFAULT_HTML_SIZE, HTML_LINK } from "./model"
 
 export function websiteUrl(input: string) {
@@ -16,7 +17,8 @@ export function websiteUrl(input: string) {
   }
 }
 
-export function embedPolicy(extraOrigins: string[]) {
+/** `gitlabCards`: links to GitLab issues and merge requests show as cards. */
+export function embedPolicy(extraOrigins: string[], gitlabCards = false) {
   const origins = new Set([
     "https://excaliself.com",
     "https://www.excaliself.com",
@@ -30,10 +32,12 @@ export function embedPolicy(extraOrigins: string[]) {
     if (embeddableURLValidator(url.href, undefined)) return "native"
     return origins.has(url.origin) ? "website" : null
   }
+  const isGitLabCard = (link: string) => gitlabCards && !!gitlabRef(link)
   return {
     provider,
+    isGitLabCard,
     validateEmbeddable: (link: string) =>
-      link === HTML_LINK || !!provider(link),
+      link === HTML_LINK || !!provider(link) || isGitLabCard(link),
   }
 }
 

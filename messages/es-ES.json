@@ -1384,5 +1384,18 @@
   "mentions_pick": "Miembros que mencionar",
   "slack_mention": "{author} mencionó a {names} en un comentario. {link}",
   "slack_mention_open": "Abrir el comentario",
-  "slack_mention_in": "{author} mencionó a {names} en {link}"
+  "slack_mention_in": "{author} mencionó a {names} en {link}",
+  "gitlab_issue": "Incidencia de GitLab",
+  "gitlab_merge_request": "Merge request de GitLab",
+  "gitlab_state_open": "Abierto",
+  "gitlab_state_closed": "Cerrado",
+  "gitlab_state_merged": "Fusionado",
+  "gitlab_state_locked": "Bloqueado",
+  "gitlab_state_draft": "Borrador",
+  "gitlab_unassigned": "Sin asignar",
+  "gitlab_loading": "Cargando desde GitLab…",
+  "gitlab_hidden": "Solo los miembros del espacio Equipo ven los detalles",
+  "gitlab_unknown_host": "Este GitLab no está conectado a la instancia",
+  "gitlab_not_found": "No se encontró, o la instancia no tiene acceso",
+  "gitlab_unavailable": "No se pudo contactar con GitLab. Se reintentará pronto."
 }

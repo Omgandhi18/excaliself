@@ -54,6 +54,7 @@ Data lives in memory and is gone when the container stops. For real use, see
 - **Team and shared spaces.** A Team space for everyone, next to each member's private space. Admins can add more shared spaces, for a client or a smaller group, and pick who is in each and who can edit or only view. Shared drawings are always live.
 - **Team library.** One Library panel of shapes and icons for the whole team, saved on the server and updated live. Libraries from [libraries.excalidraw.com](https://libraries.excalidraw.com) install into it.
 - **Comments and mentions.** Pin comment threads to a drawing, and mention a teammate with @ to notify them in the app and, if you set a webhook, in Slack.
+- **GitLab cards.** Paste an issue or merge request link to see its title, state, and assignees on the canvas. Works with gitlab.com and your own GitLab, and stays closed to guests.
 - **Templates.** Save any drawing as a template, and start new drawings from it. Templates in a shared space are there for everyone in it.
 - **Links between drawings.** Link an element to another drawing, and see on each drawing which others link to it.
 - **Folders, stars, and recents.** Nest folders and drag drawings between them in the sidebar.
@@ -157,6 +158,7 @@ Docker Compose reads these from `.env`. Coolify sets them for you.
 | `AI_MODEL` | No | The Claude model that answers (default `claude-opus-5-6`) |
 | `AI_REQUESTS_PER_DAY` | No | AI requests each member can make in a day (default `50`) |
 | `SLACK_WEBHOOK_URL` | No | A Slack incoming webhook that gets [mentions in comments](https://excaliself.com/docs/comments/#slack). A secret |
+| `GITLAB_TOKENS` | No | GitLab hosts whose links show as [cards](https://excaliself.com/docs/gitlab/), each with a read-only token: `gitlab.com=glpat-aaa` |
 | `GOOGLE_*`, `MICROSOFT_*`, `OIDC_*`, `SSO_ALLOWED_DOMAINS`, `SSO_ONLY` | No | Single sign-on. See [Single sign-on](https://excaliself.com/docs/single-sign-on/) |
 | `PREVIEW_MODE` | No | `true` runs a throwaway instance for a pull request preview: an in-memory PGlite instead of Postgres, seeded with an admin and example drawings. It ignores `DATABASE_URL` and `BASE_URL` and makes `BETTER_AUTH_SECRET` optional. `/preview/login` signs in as the admin (`admin@example.com` / `preview-password`), `/preview/login?account=new` as a new member. Data is lost on restart. See [PR previews](./docs/pr-previews.md) |
 | `PREVIEW_HOSTS` | With `PREVIEW_MODE` behind a domain | Comma-separated hosts a preview answers on, e.g. `*.draw.example.com`. Auth refuses other hosts; localhost always works |

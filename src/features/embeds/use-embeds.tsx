@@ -1,3 +1,4 @@
+import { newEmbeddableElement } from "@excalidraw/element"
 import { MainMenu } from "@excalidraw/excalidraw"
 import type { ExcalidrawEmbeddableElement } from "@excalidraw/excalidraw/element/types"
 import type {
@@ -10,6 +11,7 @@ import { CodeXmlIcon, PencilIcon } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { linkedDrawingId } from "@/features/drawing-links/link"
+import { CARD_SIZE } from "@/features/gitlab/link"
 import { m } from "@/paraglide/messages"
 import { EmbedDialog } from "./EmbedDialog"
 import { embedRenderer } from "./EmbedFrame"
@@ -19,11 +21,28 @@ import { embedPolicy } from "./website"
 
 type Embed = ExcalidrawEmbeddableElement
 
+const gitlabCard = (link: string) =>
+  newEmbeddableElement({
+    type: "embeddable",
+    x: 0,
+    y: 0,
+    ...CARD_SIZE,
+    roughness: 0,
+    link,
+  })
+
 export function useEmbeds(
   api: ExcalidrawImperativeAPI | null,
   readOnly: boolean,
-  /** Opens a drawing an element links to. */
-  openDrawing?: (id: string, newTab: boolean) => void,
+  {
+    openDrawing,
+    isGuest = false,
+  }: {
+    /** Opens a drawing an element links to. */
+    openDrawing?: (id: string, newTab: boolean) => void
+    /** On a share link, where GitLab cards stay closed. */
+    isGuest?: boolean
+  } = {},
 ) {
   const canvasRef = useRef<HTMLDivElement>(null)
   const [dialog, setDialog] = useState<Embed | "new">()
@@ -32,12 +51,25 @@ export function useEmbeds(
     from: "__root__",
     select: (data) => data.embedOrigins,
   })
-  const policy = useMemo(() => embedPolicy(origins), [origins])
+  const gitlabCards = useLoaderData({
+    from: "__root__",
+    select: (data) => data.gitlabCards,
+  })
+  const policy = useMemo(
+    () => embedPolicy(origins, gitlabCards),
+    [origins, gitlabCards],
+  )
   const props = useMemo(
     () =>
       ({
         validateEmbeddable: policy.validateEmbeddable,
-        renderEmbeddable: embedRenderer(policy, api),
+        renderEmbeddable: embedRenderer(policy, api, isGuest),
+        onPaste(data) {
+          const link = data.text?.trim() ?? ""
+          // Excalidraw would make it a web embed, far too large for a card.
+          if (policy.isGitLabCard(link)) data.elements = [gitlabCard(link)]
+          return true
+        },
         onDuplicate(next, _, { duplicateElements, origIdToDuplicateId }) {
           if (
             ![...duplicateElements.values()].some((el) => el.link === HTML_LINK)
@@ -76,7 +108,7 @@ export function useEmbeds(
           openDrawing(id, ctrlKey || metaKey)
         },
       }) satisfies ExcalidrawProps,
-    [policy, api, readOnly, openDrawing],
+    [policy, api, readOnly, openDrawing, isGuest],
   )
   const editableEmbed = useCallback(
     (id: string | undefined): Embed | undefined => {
@@ -85,7 +117,9 @@ export function useEmbeds(
         el.type === "embeddable" &&
         !el.isDeleted &&
         !el.locked &&
-        policy.validateEmbeddable(el.link ?? "")
+        policy.validateEmbeddable(el.link ?? "") &&
+        // Excalidraw's own link box changes a card's link.
+        !policy.isGitLabCard(el.link ?? "")
         ? el
         : undefined
     },

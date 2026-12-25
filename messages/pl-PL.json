@@ -1426,5 +1426,18 @@
   "mentions_pick": "Osoby, o których można wspomnieć",
   "slack_mention": "{author} wspomina w komentarzu: {names}. {link}",
   "slack_mention_open": "Otwórz komentarz",
-  "slack_mention_in": "{author} wspomina o: {names} w {link}"
+  "slack_mention_in": "{author} wspomina o: {names} w {link}",
+  "gitlab_issue": "Zgłoszenie GitLab",
+  "gitlab_merge_request": "Merge request GitLab",
+  "gitlab_state_open": "Otwarte",
+  "gitlab_state_closed": "Zamknięte",
+  "gitlab_state_merged": "Scalone",
+  "gitlab_state_locked": "Zablokowane",
+  "gitlab_state_draft": "Szkic",
+  "gitlab_unassigned": "Brak przypisanej osoby",
+  "gitlab_loading": "Wczytywanie z GitLaba…",
+  "gitlab_hidden": "Szczegóły widzą tylko członkowie przestrzeni Zespół",
+  "gitlab_unknown_host": "Ten GitLab nie jest połączony z tą instancją",
+  "gitlab_not_found": "Nie znaleziono albo instancja nie ma dostępu",
+  "gitlab_unavailable": "Nie udało się połączyć z GitLabem. Wkrótce kolejna próba."
 }

@@ -1,5 +1,6 @@
 import { createEnv } from "@t3-oss/env-core"
 import { z } from "zod"
+import { parseGitLabHost } from "@/features/gitlab/link"
 
 // Accepts true/false, 1/0, yes/no, on/off.
 const flag = () => z.stringbool().default(false)
@@ -140,6 +141,27 @@ export const env = createEnv({
     // Mentions in comments are posted here: a Slack incoming webhook, or
     // another service's that takes the same body. A secret, like a password.
     SLACK_WEBHOOK_URL: z.url({ protocol: /^https?$/ }).optional(),
+    // The GitLabs whose issues and merge requests show as cards, each with a
+    // read-only token: "gitlab.com=glpat-1,gitlab.example.com=glpat-2". The
+    // server calls no other host for them. Without it there are no cards.
+    GITLAB_TOKENS: z
+      .string()
+      .transform((value, ctx) =>
+        value
+          .split(",")
+          .filter((entry) => entry.trim())
+          .map((entry) => {
+            const host = parseGitLabHost(entry)
+            if (host) return host
+            // Not the entry itself: the error is logged, and it has a token.
+            ctx.addIssue({
+              code: "custom",
+              message: "Expected host=token pairs, separated by commas",
+            })
+            return z.NEVER
+          }),
+      )
+      .optional(),
   },
   clientPrefix: "VITE_",
   client: {

@@ -2,13 +2,16 @@ import type {
   ExcalidrawImperativeAPI,
   ExcalidrawProps,
 } from "@excalidraw/excalidraw/types"
-import { memo, useEffect, useMemo, useRef } from "react"
+import { lazy, memo, Suspense, useEffect, useMemo, useRef } from "react"
 import { toast } from "sonner"
 import { m } from "@/paraglide/messages"
 import { frameDocument, prepareHtml } from "./html"
 import { HTML_LINK, readEmbed, readHtml } from "./model"
 import { followButton } from "./scene"
 import type { embedPolicy } from "./website"
+
+// Only instances with GitLab set up load it.
+const GitLabCard = lazy(() => import("@/features/gitlab/GitLabCard"))
 
 const HtmlFrame = memo(function HtmlFrame({
   html,
@@ -96,6 +99,7 @@ function cachedEmbed(element: Parameters<Render>[0]) {
 export function embedRenderer(
   policy: ReturnType<typeof embedPolicy>,
   api: ExcalidrawImperativeAPI | null,
+  isGuest = false,
 ): Render {
   return (element, { activeEmbeddable }) => {
     const active =
@@ -114,6 +118,12 @@ export function embedRenderer(
         />
       )
     }
+    if (policy.isGitLabCard(link))
+      return (
+        <Suspense fallback={null}>
+          <GitLabCard link={link} isGuest={isGuest} />
+        </Suspense>
+      )
     // The editor caches validation by element id, including across Room
     // updates. Check the current URL again before giving it to a frame.
     switch (policy.provider(link)) {

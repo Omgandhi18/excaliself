@@ -1342,5 +1342,18 @@
   "mentions_pick": "Mitglieder zum Erwähnen",
   "slack_mention": "{author} hat {names} in einem Kommentar erwähnt. {link}",
   "slack_mention_open": "Kommentar öffnen",
-  "slack_mention_in": "{author} hat {names} in {link} erwähnt"
+  "slack_mention_in": "{author} hat {names} in {link} erwähnt",
+  "gitlab_issue": "GitLab-Issue",
+  "gitlab_merge_request": "GitLab-Merge-Request",
+  "gitlab_state_open": "Offen",
+  "gitlab_state_closed": "Geschlossen",
+  "gitlab_state_merged": "Gemergt",
+  "gitlab_state_locked": "Gesperrt",
+  "gitlab_state_draft": "Entwurf",
+  "gitlab_unassigned": "Niemand zugewiesen",
+  "gitlab_loading": "Wird aus GitLab geladen…",
+  "gitlab_hidden": "Nur Mitglieder im Bereich „Team“ sehen die Details",
+  "gitlab_unknown_host": "Dieses GitLab ist nicht mit der Instanz verbunden",
+  "gitlab_not_found": "Nicht gefunden, oder die Instanz hat keinen Zugriff",
+  "gitlab_unavailable": "GitLab ist nicht erreichbar. Neuer Versuch folgt."
 }

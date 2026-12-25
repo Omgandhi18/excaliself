@@ -49,6 +49,8 @@ services:
       AI_REQUESTS_PER_DAY: ${AI_REQUESTS_PER_DAY:-}
       # Optional Slack alerts, see https://excaliself.com/docs/comments/#slack
       SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+      # Optional GitLab cards, see https://excaliself.com/docs/gitlab/
+      GITLAB_TOKENS: ${GITLAB_TOKENS:-}
     depends_on:
       db:
         condition: service_healthy

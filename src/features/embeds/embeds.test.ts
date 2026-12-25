@@ -46,6 +46,16 @@ test("the chooser accepts a hostname but the canvas needs an absolute, allowed l
     expect(policy.validateEmbeddable(link), link).toBe(false)
   }
 })
+test("GitLab links are cards only where the instance has GitLab set up", () => {
+  const link = "https://gitlab.com/group/app/-/issues/1"
+  expect(embedPolicy([]).validateEmbeddable(link)).toBe(false)
+  const policy = embedPolicy([], true)
+  expect(policy.isGitLabCard(link)).toBe(true)
+  expect(policy.validateEmbeddable(link)).toBe(true)
+  // Never a frame of the site.
+  expect(policy.provider(link)).toBeNull()
+  expect(policy.validateEmbeddable("https://gitlab.com/group/app")).toBe(false)
+})
 test("inline source is bounded and only read for HTML embeds", () => {
   const el = {
     type: "embeddable",

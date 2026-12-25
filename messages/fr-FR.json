@@ -1384,5 +1384,18 @@
   "mentions_pick": "Membres à mentionner",
   "slack_mention": "{author} a mentionné {names} dans un commentaire. {link}",
   "slack_mention_open": "Ouvrir le commentaire",
-  "slack_mention_in": "{author} a mentionné {names} dans {link}"
+  "slack_mention_in": "{author} a mentionné {names} dans {link}",
+  "gitlab_issue": "Ticket GitLab",
+  "gitlab_merge_request": "Merge request GitLab",
+  "gitlab_state_open": "Ouvert",
+  "gitlab_state_closed": "Fermé",
+  "gitlab_state_merged": "Fusionné",
+  "gitlab_state_locked": "Verrouillé",
+  "gitlab_state_draft": "Brouillon",
+  "gitlab_unassigned": "Aucun assigné",
+  "gitlab_loading": "Chargement depuis GitLab…",
+  "gitlab_hidden": "Seuls les membres de l'espace Équipe voient les détails",
+  "gitlab_unknown_host": "Ce GitLab n'est pas connecté à cette instance",
+  "gitlab_not_found": "Introuvable, ou l'instance n'y a pas accès",
+  "gitlab_unavailable": "Impossible de joindre GitLab. Nouvel essai bientôt."
 }

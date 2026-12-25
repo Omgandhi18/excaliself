@@ -1300,5 +1300,18 @@
   "mentions_pick": "可提及的成员",
   "slack_mention": "{author} 在评论中提到了 {names}。{link}",
   "slack_mention_open": "打开评论",
-  "slack_mention_in": "{author} 在 {link} 中提到了 {names}"
+  "slack_mention_in": "{author} 在 {link} 中提到了 {names}",
+  "gitlab_issue": "GitLab 议题",
+  "gitlab_merge_request": "GitLab 合并请求",
+  "gitlab_state_open": "开放",
+  "gitlab_state_closed": "已关闭",
+  "gitlab_state_merged": "已合并",
+  "gitlab_state_locked": "已锁定",
+  "gitlab_state_draft": "草稿",
+  "gitlab_unassigned": "未指派",
+  "gitlab_loading": "正在从 GitLab 加载…",
+  "gitlab_hidden": "仅“团队”空间的成员可查看详情",
+  "gitlab_unknown_host": "此 GitLab 未连接到该实例",
+  "gitlab_not_found": "未找到，或该实例无权访问",
+  "gitlab_unavailable": "无法连接 GitLab，稍后将重试。"
 }

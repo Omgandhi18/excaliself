@@ -1342,5 +1342,18 @@
   "mentions_pick": "Members to mention",
   "slack_mention": "{author} mentioned {names} in a comment. {link}",
   "slack_mention_open": "Open the comment",
-  "slack_mention_in": "{author} mentioned {names} in {link}"
+  "slack_mention_in": "{author} mentioned {names} in {link}",
+  "gitlab_issue": "GitLab issue",
+  "gitlab_merge_request": "GitLab merge request",
+  "gitlab_state_open": "Open",
+  "gitlab_state_closed": "Closed",
+  "gitlab_state_merged": "Merged",
+  "gitlab_state_locked": "Locked",
+  "gitlab_state_draft": "Draft",
+  "gitlab_unassigned": "No assignee",
+  "gitlab_loading": "Loading from GitLab…",
+  "gitlab_hidden": "Only Team members see the details",
+  "gitlab_unknown_host": "This GitLab isn't connected to the instance",
+  "gitlab_not_found": "Not found, or the instance has no access to it",
+  "gitlab_unavailable": "Couldn't reach GitLab. Trying again soon."
 }

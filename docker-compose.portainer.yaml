@@ -50,6 +50,7 @@ services:
       AI_MODEL: ${AI_MODEL:-}
       AI_REQUESTS_PER_DAY: ${AI_REQUESTS_PER_DAY:-}
       SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-}
+      GITLAB_TOKENS: ${GITLAB_TOKENS:-}
     depends_on:
       db:
         condition: service_healthy

@@ -45,6 +45,8 @@ const getSiteConfig = createServerFn({ method: "GET" }).handler(async () => {
   return {
     origin,
     embedOrigins: env.EMBED_ORIGINS,
+    // Not which hosts: everyone gets this, signed in or not.
+    gitlabCards: Boolean(env.GITLAB_TOKENS?.length),
     maxImageBytes: MAX_IMAGE_BYTES,
   }
 })
@@ -59,6 +61,10 @@ const clientOrigins =
         ?.content.split(",")
         .filter(Boolean) ?? [])
 
+const clientGitLabCards =
+  typeof document !== "undefined" &&
+  document.querySelector('meta[name="gitlab-cards"]') !== null
+
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   // Crawlers only see the SSR pass, where the origin comes from the request;
   // on the client the loader stays local so navigations never RPC for it.
@@ -67,6 +73,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       return {
         origin: window.location.origin,
         embedOrigins: clientOrigins,
+        gitlabCards: clientGitLabCards,
         maxImageBytes: BROWSER_MAX_IMAGE_BYTES,
       }
     }
@@ -86,6 +93,9 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
           name: "embed-origins",
           content: loaderData?.embedOrigins.join(",") ?? "",
         },
+        ...(loaderData?.gitlabCards
+          ? [{ name: "gitlab-cards", content: "on" }]
+          : []),
         {
           name: IMAGE_CAP_META,
           content: String(loaderData?.maxImageBytes ?? ""),

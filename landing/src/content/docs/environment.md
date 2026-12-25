@@ -110,6 +110,15 @@ what is posted.
 |---|---|
 | `SLACK_WEBHOOK_URL` | A Slack incoming webhook. Mentions in comments are posted to its channel. Treat it like a password |
 
+## GitLab cards
+
+Optional. See [GitLab cards](/docs/gitlab/) for which token to make and who sees
+what.
+
+| Variable | Description |
+|---|---|
+| `GITLAB_TOKENS` | The GitLab hosts whose links show as cards, each with a read-only token: `gitlab.com=glpat-aaa,gitlab.example.com=glpat-bbb`. The server calls only these hosts |
+
 ## Previews
 
 For throwaway instances: a [quick try](/docs/#try-it-first) on your machine, or

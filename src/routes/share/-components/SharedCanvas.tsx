@@ -142,7 +142,10 @@ export function SharedCanvas({
   // Guests show the local name so the server's stand-in pseudonym never flashes.
   const shownName = isGuest ? name : (room.self?.name ?? name)
   const canEdit = room.canEdit ?? permission === "edit"
-  const embeds = useEmbeds(excalidrawAPI, !canEdit, openLinkedDrawing)
+  const embeds = useEmbeds(excalidrawAPI, !canEdit, {
+    openDrawing: openLinkedDrawing,
+    isGuest: true,
+  })
   const embedsMenu = embeds.menu
   const connectionStatus = room.connectionStatus
   const unsaved = canEdit && room.unsaved
