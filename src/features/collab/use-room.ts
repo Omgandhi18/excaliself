@@ -468,13 +468,14 @@ export function useRoom(options: {
             settleFlushes()
             return
 
-          case "ROOM_JOINED":
+          case "ROOM_JOINED": {
             // Not on `open`: a server that accepts and then drops the socket
             // must not reset the backoff.
             backoff.reset()
             everJoined = true
             setConnectionStatus("connected")
             setUnsaved(false)
+            const isResumed = previousConnectionRef.current !== null
             if (previousConnectionRef.current !== null)
               send({
                 type: "RESUME",
@@ -487,12 +488,14 @@ export function useRoom(options: {
             setCanEdit(message.payload.canEdit)
             call.connected(message.payload.connectionId)
             setActivity(message.payload)
-            if (presentingRef.current !== null)
+            // Also when it stopped meanwhile: a resumed seat still presents.
+            if (presentingRef.current !== null || isResumed)
               send({
                 type: "PRESENT",
                 payload: { slideId: presentingRef.current },
               })
             return
+          }
 
           case "PARTICIPANTS":
             setRoster(message.payload.participants)

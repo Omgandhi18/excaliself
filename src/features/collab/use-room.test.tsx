@@ -1164,13 +1164,13 @@ test("a presenter who drops out presents again once back", () => {
   act(() => latest().receive(joined()))
   expect(presented(latest())).toEqual(["frame-1"])
 
-  // Stopped: the next connection has nothing to say.
-  present(null)
+  // Stopped while away: the Room, which kept it going, has to hear of it.
   act(() => latest().close(1006))
+  present(null)
   waitOutBackoff()
   act(() => latest().open())
   act(() => latest().receive(joined()))
-  expect(presented(latest())).toEqual([])
+  expect(presented(latest())).toEqual([null])
 })
 
 test("a tab back on a new socket names its old one before it says anything else", () => {
