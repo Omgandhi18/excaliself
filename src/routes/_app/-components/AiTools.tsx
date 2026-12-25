@@ -5,11 +5,6 @@
 
 import {
   DiagramToCodePlugin,
-  exportScene,
-  getDataURL,
-  getTextFromElements,
-  parseSSEStream,
-  type StreamChunk,
   TTDDialog,
   TTDDialogTrigger,
   type TTDPersistenceAdapter,
@@ -20,11 +15,7 @@ import type {
   GenerateDiagramToCode,
 } from "@excalidraw/excalidraw/types"
 import { type ComponentProps, useCallback, useState } from "react"
-import { m } from "@/paraglide/messages"
-
-/** Enough to read small labels; the model scales down anything larger. */
-const MAX_PICTURE_SIDE = 2000
-const MAX_PICTURE_SCALE = 2
+import { codeFromWireframe, wireframeOf } from "@/features/ai/wireframe"
 
 type SubmitText =
   ComponentProps<typeof TTDDialog> extends infer Props
@@ -59,61 +50,15 @@ function createChatStore(): TTDPersistenceAdapter {
   }
 }
 
-async function pageFromWireframe(
-  body: { image: string; text: string },
-  onPartial?: (html: string) => void,
-): Promise<string> {
-  const response = await fetch("/api/ai/code", {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
-  })
-  if (!response.ok || !response.body)
-    throw new Error((await response.text()) || m.ai_error_failed())
-  let html = ""
-  for await (const data of parseSSEStream(response.body.getReader())) {
-    if (data === "[DONE]") break
-    const chunk = JSON.parse(data) as StreamChunk
-    if (chunk.type === "error") throw new Error(chunk.error.message)
-    if (chunk.type !== "content") continue
-    html += chunk.delta
-    onPartial?.(html)
-  }
-  return html
-}
-
 export function AiTools({ api }: { api: ExcalidrawImperativeAPI }) {
   const [chatStore] = useState(createChatStore)
   const generate = useCallback<GenerateDiagramToCode>(
-    async ({ frame, children, onPartial }) => {
-      const picture = await exportScene({
-        type: "jpeg",
-        data: {
-          elements: children,
-          appState: api.getAppState(),
-          files: api.getFiles(),
-        },
-        config: {
-          exportingFrame: frame,
-          theme: "light",
-          padding: 0,
-          scale: (width, height) =>
-            Math.min(
-              MAX_PICTURE_SCALE,
-              MAX_PICTURE_SIDE / Math.max(width, height),
-            ),
-        },
-      })
-      return {
-        html: await pageFromWireframe(
-          {
-            image: await getDataURL(picture),
-            text: getTextFromElements(children),
-          },
-          onPartial,
-        ),
-      }
-    },
+    async ({ frame, children, onPartial }) => ({
+      html: await codeFromWireframe(
+        await wireframeOf(api, children, frame),
+        onPartial,
+      ),
+    }),
     [api],
   )
   return (

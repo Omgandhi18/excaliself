@@ -15,6 +15,7 @@ import {
   PhoneIcon,
   PresentationIcon,
   Share2Icon,
+  SmartphoneIcon,
   Users,
 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -84,6 +85,7 @@ import { CommentsButton } from "./comments/CommentsButton"
 import { COMMENT_TOOL, CommentsLayer } from "./comments/CommentsLayer"
 import { DrawingEditCard } from "./DrawingEditCard"
 import { DrawingPaletteContext } from "./DrawingPaletteContext"
+import { MobileCodeDialog } from "./MobileCodeDialog"
 import { useMoveToSpaceDialog } from "./MoveToSpaceDialog"
 import { AutoSaveStatusPill } from "./SaveStatusPill"
 import { ShareDialog } from "./ShareDialog"
@@ -188,6 +190,8 @@ export function DrawingCanvas({
   const shareMounted = useOpenedOnce(shareOpen)
   const [historyOpen, setHistoryOpen] = useState(false)
   const historyMounted = useOpenedOnce(historyOpen)
+  const [mobileCodeOpen, setMobileCodeOpen] = useState(false)
+  const mobileCodeMounted = useOpenedOnce(mobileCodeOpen)
   // They share a place, so opening one closes the other.
   const [panel, setPanel] = useState<"comments" | "slides" | null>(null)
   const commentsOpen = panel === "comments"
@@ -723,6 +727,14 @@ export function DrawingCanvas({
               {m.versions_title()}
             </MainMenu.Item>
           )}
+          {aiAPI && (
+            <MainMenu.Item
+              icon={<SmartphoneIcon className="h-4 w-4" />}
+              onSelect={() => setMobileCodeOpen(true)}
+            >
+              {m.mobile_code_title()}
+            </MainMenu.Item>
+          )}
           {canEdit && requestMoveToSpace && moveLabel && (
             <MainMenu.Item
               icon={<Users className="h-4 w-4" />}
@@ -883,6 +895,13 @@ export function DrawingCanvas({
           flush={flushForRestore}
           open={historyOpen}
           onOpenChange={setHistoryOpen}
+        />
+      )}
+      {aiAPI && mobileCodeMounted && (
+        <MobileCodeDialog
+          excalidrawAPI={aiAPI}
+          open={mobileCodeOpen}
+          onOpenChange={setMobileCodeOpen}
         />
       )}
     </div>

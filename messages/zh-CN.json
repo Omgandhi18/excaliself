@@ -1249,5 +1249,15 @@
   "templates_delete_description": "“{name}”将被永久删除。用它创建的绘图会保留。",
   "templates_delete": "删除模板",
   "templates_deleting": "正在删除…",
-  "templates_delete_failed": "无法删除模板"
+  "templates_delete_failed": "无法删除模板",
+  "mobile_code_title": "线框图转移动端代码",
+  "mobile_code_description": "将所选内容转换为移动端界面代码。未选择内容时，使用整个画布。",
+  "mobile_code_wireframe": "将发送的线框图",
+  "mobile_code_empty": "画布为空。请先绘制一个界面。",
+  "mobile_code_target": "平台",
+  "mobile_code_generate": "生成代码",
+  "mobile_code_again": "重新生成",
+  "mobile_code_writing": "正在生成…",
+  "mobile_code_copy": "复制",
+  "mobile_code_download": "下载"
 }

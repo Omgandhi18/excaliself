@@ -1289,5 +1289,15 @@
   "templates_delete_description": "\"{name}\" will be permanently deleted. Drawings made from it stay.",
   "templates_delete": "Delete template",
   "templates_deleting": "Deleting…",
-  "templates_delete_failed": "Couldn't delete the template"
+  "templates_delete_failed": "Couldn't delete the template",
+  "mobile_code_title": "Wireframe to mobile code",
+  "mobile_code_description": "Turns what you selected into the code of a mobile screen. With nothing selected, the whole canvas.",
+  "mobile_code_wireframe": "The wireframe that is sent",
+  "mobile_code_empty": "The canvas is empty. Draw a screen first.",
+  "mobile_code_target": "Platform",
+  "mobile_code_generate": "Write code",
+  "mobile_code_again": "Write again",
+  "mobile_code_writing": "Writing…",
+  "mobile_code_copy": "Copy",
+  "mobile_code_download": "Download"
 }

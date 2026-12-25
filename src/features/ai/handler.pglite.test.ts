@@ -134,6 +134,27 @@ test("a wireframe goes as a picture with its text", async () => {
   ])
 })
 
+test("a wireframe becomes code for the asked mobile platform only", async () => {
+  const wireframe = { image: "data:image/png;base64,iVBORw0K", text: "Sign in" }
+  const platforms = {
+    swiftui: "SwiftUI",
+    "react-native": "React Native",
+    compose: "Jetpack Compose",
+  }
+  for (const [target, name] of Object.entries(platforms)) {
+    api.requests.length = 0
+    await db.delete(aiUsage)
+    api.answerWith({ chunks: ["```\ncode", "\n```"] })
+    const response = await ask({ ...wireframe, target }, { prompt: codePrompt })
+    expect((await read(response)).text).toBe("code\n")
+    const system = JSON.stringify(api.requests[0].body.system)
+    expect(system).toContain(`Write ${name}`)
+    expect(system).not.toContain("HTML")
+  }
+  const other = await ask({ ...wireframe, target: "x" }, { prompt: codePrompt })
+  expect(other.status).toBe(400)
+})
+
 test("a model that doesn't take fallbacks isn't sent them", async () => {
   settings.AI_MODEL = "claude-haiku-5-5"
   await answerTo({ chunks: ["x"] })

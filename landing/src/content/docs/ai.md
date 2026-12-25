@@ -1,9 +1,9 @@
 ---
 title: AI in the editor
-description: Turn a description into a diagram and a wireframe into a web page, with your own Anthropic API key.
+description: Turn a description into a diagram, and a wireframe into a web page or a mobile screen, with your own Anthropic API key.
 ---
 
-Two AI tools are built into the editor. They are off, and hidden, until the
+Three AI tools are built into the editor. They are off, and hidden, until the
 person who runs the instance adds an API key.
 
 This is separate from [connecting an AI client](/docs/mcp/), such as Claude,
@@ -62,13 +62,33 @@ runs in a sandboxed frame with an origin of its own. It cannot read the app,
 its cookies, or your session. Treat it as a prototype, and read the code before
 you use it elsewhere.
 
+## Wireframe to mobile code
+
+1. Select a wireframe on the canvas: its shapes, or the frame around it. With
+   nothing selected, the whole canvas is used.
+2. Open the main menu and choose **Wireframe to mobile code**.
+3. Pick **SwiftUI**, **React Native**, or **Jetpack Compose**, and click
+   **Write code**.
+4. **Copy** the code, or **Download** it as one `.swift`, `.tsx`, or `.kt` file.
+
+The dialog shows the picture that is sent. Notes in the sketch work as above.
+
+There is no preview, because a browser can't run these. The code has one main
+view, `WireframeScreen`, and uses only the platform's own libraries: SwiftUI for
+iOS 17 or later, React Native without other packages, or Compose with
+Material 3. Nobody has compiled it: open it in Xcode, your React Native project,
+or Android Studio, and read it before you use it.
+
+The code is not saved in the drawing. It stays in the dialog, one per platform,
+until you select another wireframe or leave the drawing.
+
 ## Good to know
 
 - Only members who can edit the drawing see the tools. Guests on a share link
   do not.
 - **What leaves your server:** for a diagram, your messages in that chat. For a
-  page, a picture of the frame and the text in it. They go to Anthropic when you
-  ask, and never before. The rest of the drawing stays.
+  page or a mobile screen, a picture of the wireframe and the text in it. They
+  go to Anthropic when you ask, and never before. The rest of the drawing stays.
 - Each answer counts as one request, also a fix after an error. A request that
   gets no answer does not count.
 - If the model declines a request by its safety check, another Claude model

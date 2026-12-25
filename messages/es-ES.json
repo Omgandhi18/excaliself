@@ -1329,5 +1329,15 @@
   "templates_delete_description": "«{name}» se eliminará definitivamente. Los dibujos creados con ella se conservan.",
   "templates_delete": "Eliminar plantilla",
   "templates_deleting": "Eliminando…",
-  "templates_delete_failed": "No se pudo eliminar la plantilla"
+  "templates_delete_failed": "No se pudo eliminar la plantilla",
+  "mobile_code_title": "Boceto a código móvil",
+  "mobile_code_description": "Convierte lo que seleccionaste en el código de una pantalla móvil. Sin selección, todo el lienzo.",
+  "mobile_code_wireframe": "El boceto que se envía",
+  "mobile_code_empty": "El lienzo está vacío. Dibuja primero una pantalla.",
+  "mobile_code_target": "Plataforma",
+  "mobile_code_generate": "Escribir código",
+  "mobile_code_again": "Escribir de nuevo",
+  "mobile_code_writing": "Escribiendo…",
+  "mobile_code_copy": "Copiar",
+  "mobile_code_download": "Descargar"
 }

@@ -1369,5 +1369,15 @@
   "templates_delete_description": "Szablon „{name}” zostanie trwale usunięty. Utworzone z niego rysunki pozostaną.",
   "templates_delete": "Usuń szablon",
   "templates_deleting": "Usuwanie…",
-  "templates_delete_failed": "Nie udało się usunąć szablonu"
+  "templates_delete_failed": "Nie udało się usunąć szablonu",
+  "mobile_code_title": "Szkic na kod mobilny",
+  "mobile_code_description": "Zamienia zaznaczenie w kod ekranu mobilnego. Bez zaznaczenia bierze całe płótno.",
+  "mobile_code_wireframe": "Wysyłany szkic",
+  "mobile_code_empty": "Płótno jest puste. Najpierw narysuj ekran.",
+  "mobile_code_target": "Platforma",
+  "mobile_code_generate": "Napisz kod",
+  "mobile_code_again": "Napisz ponownie",
+  "mobile_code_writing": "Pisanie…",
+  "mobile_code_copy": "Kopiuj",
+  "mobile_code_download": "Pobierz"
 }

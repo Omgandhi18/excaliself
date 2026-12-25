@@ -1289,5 +1289,15 @@
   "templates_delete_description": "„{name}“ wird endgültig gelöscht. Damit erstellte Zeichnungen bleiben erhalten.",
   "templates_delete": "Vorlage löschen",
   "templates_deleting": "Wird gelöscht…",
-  "templates_delete_failed": "Vorlage konnte nicht gelöscht werden"
+  "templates_delete_failed": "Vorlage konnte nicht gelöscht werden",
+  "mobile_code_title": "Wireframe zu Mobil-Code",
+  "mobile_code_description": "Macht aus deiner Auswahl den Code eines mobilen Bildschirms. Ohne Auswahl die ganze Zeichenfläche.",
+  "mobile_code_wireframe": "Der gesendete Wireframe",
+  "mobile_code_empty": "Die Zeichenfläche ist leer. Zeichne zuerst einen Bildschirm.",
+  "mobile_code_target": "Plattform",
+  "mobile_code_generate": "Code schreiben",
+  "mobile_code_again": "Neu schreiben",
+  "mobile_code_writing": "Wird geschrieben…",
+  "mobile_code_copy": "Kopieren",
+  "mobile_code_download": "Herunterladen"
 }

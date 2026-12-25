@@ -63,7 +63,7 @@ Data lives in memory and is gone when the container stops. For real use, see
 - **Invite-only accounts.** The first visitor creates the admin account; everyone else joins by invite link.
 - **Connect your AI client.** Claude.ai, Claude Code, Claude Desktop, and other MCP clients can find, read, create, and export drawings, propose changes to them, and move them to the trash. Before it shows you anything, a client can preview its drawing as a picture, read layout warnings such as overlapping labels, and fix them. It can also import `.excalidrawlib` files into the Team library. A change waits on the canvas until you click Apply, and then everyone in the drawing sees it live. Clients sign in with OAuth or a personal access token. The instance needs no LLM API key.
 - **REST API** for scripts, with an OpenAPI description: list, search, create, export, move, and trash drawings, with the same access tokens.
-- **AI in the editor, with your own key.** Turn a description into a diagram, or a wireframe into a web page. Off until you set an Anthropic API key, with a daily limit for each member.
+- **AI in the editor, with your own key.** Turn a description into a diagram, or a wireframe into a web page or SwiftUI, React Native, or Jetpack Compose code. Off until you set an Anthropic API key, with a daily limit for each member.
 - **Single sign-on** with Google Workspace, Microsoft Entra ID, or any OIDC provider (Okta, Authentik, Keycloak). People from your email domains join on their first sign-in, with no invite.
 - **Admin tools** under Settings: manage members and roles, create password-reset links, and see instance stats.
 - **Light and dark themes**, or follow the system setting, with an optional separate theme for the canvas.

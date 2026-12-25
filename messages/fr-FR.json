@@ -1329,5 +1329,15 @@
   "templates_delete_description": "« {name} » sera définitivement supprimé. Les dessins créés à partir de ce modèle restent.",
   "templates_delete": "Supprimer le modèle",
   "templates_deleting": "Suppression…",
-  "templates_delete_failed": "Impossible de supprimer le modèle"
+  "templates_delete_failed": "Impossible de supprimer le modèle",
+  "mobile_code_title": "Maquette vers code mobile",
+  "mobile_code_description": "Transforme votre sélection en code d'un écran mobile. Sans sélection, tout le canevas.",
+  "mobile_code_wireframe": "La maquette envoyée",
+  "mobile_code_empty": "Le canevas est vide. Dessinez d'abord un écran.",
+  "mobile_code_target": "Plateforme",
+  "mobile_code_generate": "Écrire le code",
+  "mobile_code_again": "Réécrire",
+  "mobile_code_writing": "Écriture…",
+  "mobile_code_copy": "Copier",
+  "mobile_code_download": "Télécharger"
 }
