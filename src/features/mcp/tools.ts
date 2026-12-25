@@ -38,12 +38,11 @@ import { withEdit } from "@/features/drawing-edits/apply"
 import { type DrawingEdit, drawingEdits } from "@/features/drawing-edits/store"
 import { insertDrawing } from "@/features/drawings/create"
 import { listDrawings } from "@/features/drawings/list"
-import { importDrawing } from "@/features/drawings/scene-import"
 import {
-  matchDrawing,
-  parseScene,
-  parseSceneElements,
-} from "@/features/drawings/search"
+  currentScene,
+  findDrawing as findVisibleDrawing,
+} from "@/features/drawings/read"
+import { importDrawing } from "@/features/drawings/scene-import"
 import { updateDrawingFields } from "@/features/drawings/update"
 import { prepareHtml } from "@/features/embeds/html"
 import { readEmbed } from "@/features/embeds/model"
@@ -64,7 +63,6 @@ import {
 import {
   isSharedSpace,
   memberSpaces,
-  visibleLiveTo,
   visibleTo,
 } from "@/features/spaces/access"
 import { moveItemToSpace } from "@/features/spaces/move-live"
@@ -74,7 +72,7 @@ import { purgeDeadline, TRASH_RETENTION_DAYS } from "@/features/trash/retention"
 import { trashDrawingUnit, trashFolderUnit } from "@/features/trash/trash"
 import packageJson from "../../../package.json"
 import { anchorForTool, anchorReader } from "./comments"
-import { pageOfDrawings } from "./drawings"
+import { pageOfDrawings, searchDrawings } from "./drawings"
 import { exportImage } from "./export/image"
 import {
   loadImageFiles,
@@ -251,16 +249,7 @@ To move a drawing or folder to another shared Space, call move_drawing or move_f
 
   /** A drawing the member can see and that is not trashed. */
   const findDrawing = async (id: string) => {
-    const [drawing] = await db
-      .select({
-        name: drawings.name,
-        data: drawings.data,
-        space: drawings.space,
-        folderId: drawings.folderId,
-        updatedAt: drawings.updatedAt,
-      })
-      .from(drawings)
-      .where(and(eq(drawings.id, id), visibleLiveTo(drawings, member)))
+    const drawing = await findVisibleDrawing(db, member, id)
     // Same answer for a missing drawing and one the member can't see.
     if (!drawing) {
       throw new Error(
@@ -270,23 +259,8 @@ To move a drawing or folder to another shared Space, call move_drawing or move_f
     return drawing
   }
 
-  /** The scene now: a live Room holds newer edits than the stored scene. */
-  const currentElements = async (id: string, data: string) => {
-    const elements = (await roomElements(rooms, id)) ?? parseSceneElements(data)
-    if (!elements)
-      throw new Error("This drawing's data is damaged and can't be read.")
-    return elements as Record<string, unknown>[]
-  }
-
-  /** {@link currentElements} with the stored scene around them, parsed once. */
-  const currentScene = async (id: string, data: string) => {
-    const live = await roomElements(rooms, id)
-    const stored = parseScene(data)
-    const elements = live ?? stored?.elements
-    if (!elements)
-      throw new Error("This drawing's data is damaged and can't be read.")
-    return { elements, stored }
-  }
+  const currentElements = async (id: string, data: string) =>
+    (await currentScene(id, data)).elements
 
   const toRow = (drawing: ListedDrawing, paths: Map<string, string>) => ({
     id: drawing.id,
@@ -335,18 +309,12 @@ To move a drawing or folder to another shared Space, call move_drawing or move_f
         input && toSpace(input),
       ])
       const paths = folderPaths(folders)
-      const results = all.flatMap((drawing) => {
-        if (space && drawing.space !== space) return []
-        const found = matchDrawing(drawing, query)
-        if (!found) return []
-        const { match, snippet } = found
-        return [
-          { ...toRow(drawing, paths), match, ...(snippet ? { snippet } : {}) },
-        ]
-      })
-      // Stable sort: each group keeps the most recent first.
-      results.sort(
-        (a, b) => Number(b.match === "name") - Number(a.match === "name"),
+      const results = searchDrawings(all, query, space || undefined).map(
+        ({ drawing, match, snippet }) => ({
+          ...toRow(drawing, paths),
+          match,
+          ...(snippet ? { snippet } : {}),
+        }),
       )
       return json({ total: results.length, drawings: results.slice(0, limit) })
     },
