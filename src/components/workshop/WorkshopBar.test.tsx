@@ -247,3 +247,28 @@ test("notes don't follow into another workshop", () => {
   expect(back.actions("note")).toEqual([])
   expect(screen.queryByText("Old")).toBeNull()
 })
+
+test("the Room is told that notes are placed only once it has them", async () => {
+  const api = lateCanvas()
+  render(<Harness api={api} />)
+  const socket = join()
+  const id = "note-0000000000000001"
+  await act(async () =>
+    socket.receive({
+      type: "WORKSHOP_NOTES",
+      payload: { notes: [{ id, text: "Idea" }] },
+    }),
+  )
+  expect(api.scene().map((element) => element.id)).toEqual([id])
+  expect(socket.actions("placed")).toEqual([])
+
+  const scene = socket.sent.find(({ type }) => type === "SCENE_UPDATE")
+  expect(scene?.payload.elements).toMatchObject([{ id }])
+  await act(async () =>
+    socket.receive({
+      type: "SCENE_ACK",
+      payload: { seq: scene?.payload.seq as number },
+    }),
+  )
+  expect(socket.actions("placed")).toEqual([{ do: "placed", ids: [id] }])
+})

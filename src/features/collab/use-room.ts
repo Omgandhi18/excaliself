@@ -521,6 +521,9 @@ export function useRoom(options: {
             const api = apiRef.current
             if (!api || !sceneInitializedRef.current) return
             placeNotes(api, notes)
+            // `onChange` lags the scene: without this the notes would not count
+            // as an edit yet, and the flush below would have nothing to wait for.
+            takeEdits(api.getSceneElementsIncludingDeleted())
             // Only once the Room has them does it let go of its own copies.
             flushScene().then(
               () =>
@@ -617,6 +620,7 @@ export function useRoom(options: {
     call,
     setActivity,
     flushScene,
+    takeEdits,
     workshopChannel,
   ])
 

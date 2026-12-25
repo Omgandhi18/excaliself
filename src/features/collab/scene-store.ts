@@ -180,7 +180,6 @@ export async function saveRoomScene(
   elements: SceneElement[],
   state: SaveState,
 ): Promise<SceneElement[] | undefined> {
-  await saveWorkshop(db, drawingId, state)
   const now = Date.now()
   let { envelope } = state
   let scene = elements
@@ -236,6 +235,10 @@ export async function saveRoomScene(
       await tx.delete(drawingFiles).where(unused)
     })
   else await write(db)
+
+  // Last: a revealed note leaves the workshop only once the scene has it. If
+  // the server stops in between, it is in both, and the reveal can be repeated.
+  await saveWorkshop(db, drawingId, state)
 
   // Only once it is stored: a failed save must sweep again.
   state.envelope = envelope

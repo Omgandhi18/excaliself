@@ -85,6 +85,7 @@ test("a workshop is stored apart from the drawing, and goes with it", async () =
     createdBy: demoAdmin.id,
   })
   const workshop = {
+    id: "workshop-1",
     facilitatorId: demoAdmin.id,
     timerEndsAt: null,
     notes: [{ id: "note-0000000000000001", author: "x", text: "secret idea" }],
@@ -105,4 +106,38 @@ test("a workshop is stored apart from the drawing, and goes with it", async () =
   await db.delete(drawings).where(eq(drawings.id, id))
   await saveRoomScene(db, id, [], { ...saveState, workshop })
   expect(await db.select().from(workshops)).toEqual([])
+}, 30_000)
+
+test("a revealed note stays in the stored workshop until the scene has it", async () => {
+  const db = await createPreviewDb()
+  const [{ id }] = await db.select({ id: drawings.id }).from(drawings).limit(1)
+  const workshop = {
+    id: "workshop-1",
+    facilitatorId: demoAdmin.id,
+    timerEndsAt: null,
+    notes: [{ id: "note-0000000000000001", author: "x", text: "Idea" }],
+    votesEach: null,
+    ballots: {},
+  }
+  const { saveState } = await loadRoomScene(db, id)
+  await saveRoomScene(db, id, [], { ...saveState, workshop })
+
+  // Revealed. The database goes away in the middle of the save.
+  const loaded = (await loadRoomScene(db, id)).saveState
+  const failing = new Proxy(db, {
+    get: (target, key) =>
+      key === "transaction" || key === "update"
+        ? () => {
+            throw new Error("down")
+          }
+        : Reflect.get(target, key),
+  })
+  await expect(
+    saveRoomScene(failing, id, [], {
+      ...loaded,
+      workshop: { ...workshop, notes: [] },
+    }),
+  ).rejects.toThrow("down")
+  const after = (await loadRoomScene(db, id)).saveState.workshop
+  expect(after?.notes).toHaveLength(1)
 }, 30_000)
