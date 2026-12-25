@@ -28,8 +28,8 @@ export function eventStream(options: {
   chunks: AsyncIterable<string>
   /** The message to show for an error. */
   describe: (error: unknown) => string
-  /** The answer failed before any of it was sent. */
-  onEmpty: () => Promise<void>
+  /** The answer broke off, which says nothing about how much of it there was. */
+  onError: (error: unknown) => Promise<void>
   /** The reader went away. */
   onCancel: () => void
 }): ReadableStream<Uint8Array> {
@@ -50,19 +50,16 @@ export function eventStream(options: {
       const send = (chunk: StreamChunk) =>
         write(`data: ${JSON.stringify(chunk)}\n\n`)
       keepAlive = setInterval(() => write(": waiting\n\n"), KEEP_ALIVE_MS)
-      let sent = false
       try {
-        for await (const delta of options.chunks) {
-          sent = true
+        for await (const delta of options.chunks)
           send({ type: "content", delta })
-        }
         send({ type: "done", finishReason: "stop" })
       } catch (error) {
+        await options.onError(error).catch(() => {})
         send({ type: "error", error: { message: options.describe(error) } })
       }
       write("data: [DONE]\n\n")
       clearInterval(keepAlive)
-      if (!sent) await options.onEmpty().catch(() => {})
       if (!closed) controller.close()
     },
     cancel() {

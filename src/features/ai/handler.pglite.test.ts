@@ -211,10 +211,18 @@ test("requests sent at once can't pass the limit together", async () => {
   expect(results.filter((left) => left !== null).sort()).toEqual([0, 1, 2])
 })
 
-test("a request that got no answer is given back, one that got part of it isn't", async () => {
-  expect((await answerTo({ status: 500 })).error).toMatch(/didn't answer/)
+test("a request the service never worked on is given back", async () => {
+  for (const status of [401, 429, 500, 529]) {
+    expect((await answerTo({ status })).error).not.toBeNull()
+    expect(await used(), String(status)).toBe(0)
+  }
+  vi.stubEnv("ANTHROPIC_BASE_URL", "http://127.0.0.1:1")
+  expect((await answerTo({})).error).toMatch(/didn't answer/)
+  vi.stubEnv("ANTHROPIC_BASE_URL", api.url)
   expect(await used()).toBe(0)
+})
 
+test("a request counts from when the model starts on it, however it ends", async () => {
   const cut = await answerTo({
     chunks: ["flowchart TD\n"],
     stopReason: "max_tokens",
@@ -224,6 +232,30 @@ test("a request that got no answer is given back, one that got part of it isn't"
     error: expect.stringMatching(/too much/),
   })
   expect(await used()).toBe(1)
+  // Lines are passed on whole, so nothing of this one was sent.
+  const nothingSent = await answerTo({
+    chunks: ["flowchart TD; A --> B"],
+    stopReason: "max_tokens",
+  })
+  expect(nothingSent.text).toBe("")
+  expect(await used()).toBe(2)
+  await answerTo({ stopReason: "refusal" })
+  expect(await used()).toBe(3)
+})
+
+test("closing the dialog early gives nothing back", async () => {
+  // Before the first line, and before anything at all.
+  for (const chunks of [["flowchart"], []]) {
+    api.requests.length = 0
+    api.answerWith({ chunks, hang: true })
+    const reader = (await ask()).body?.getReader()
+    await vi.waitFor(() => expect(api.requests).toHaveLength(1))
+    await reader?.cancel()
+    await vi.waitFor(() => expect(api.requests[0].aborted).toBe(true))
+  }
+  // A refund would come right after the stream ends.
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  expect(await used()).toBe(2)
 })
 
 test("errors are worded for members, and logs hold no key, prompt, or detail", async () => {

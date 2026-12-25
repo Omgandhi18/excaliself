@@ -20,7 +20,11 @@ export type Prompt = {
 export type AiErrorReason = "setup" | "busy" | "refused" | "too-long" | "failed"
 
 export class AiError extends Error {
-  constructor(readonly reason: AiErrorReason) {
+  constructor(
+    readonly reason: AiErrorReason,
+    /** The model was at work by then, so the request costs money. */
+    readonly started: boolean,
+  ) {
     super(reason)
   }
 }
@@ -31,7 +35,7 @@ export const isAiEnabled = () => env.ANTHROPIC_API_KEY !== undefined
 const TAKES_FALLBACKS = /^claude-(opus|fable)-5|^claude-sonnet-5-/
 const FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
-function toAiError(error: unknown): AiError {
+function toAiError(error: unknown, started: boolean): AiError {
   if (error instanceof AiError) return error
   if (error instanceof Anthropic.APIError) {
     // Never the message or the request, which can hold what a member wrote.
@@ -43,13 +47,13 @@ function toAiError(error: unknown): AiError {
       error instanceof Anthropic.PermissionDeniedError ||
       error instanceof Anthropic.NotFoundError
     )
-      return new AiError("setup")
+      return new AiError("setup", started)
     if (error instanceof Anthropic.RateLimitError || error.status === 529)
-      return new AiError("busy")
-    return new AiError("failed")
+      return new AiError("busy", started)
+    return new AiError("failed", started)
   }
   console.error("[ai]", error instanceof Error ? error.name : "failed")
-  return new AiError("failed")
+  return new AiError("failed", started)
 }
 
 function toMessages({ messages, image }: Prompt) {
@@ -79,6 +83,7 @@ export async function* streamText(
   prompt: Prompt,
   signal: AbortSignal,
 ): AsyncGenerator<string> {
+  let started = false
   try {
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY })
     const stream = client.beta.messages.stream(
@@ -97,6 +102,7 @@ export async function* streamText(
       { signal },
     )
     for await (const event of stream) {
+      started = true
       if (
         event.type === "content_block_delta" &&
         event.delta.type === "text_delta"
@@ -104,11 +110,11 @@ export async function* streamText(
         yield event.delta.text
     }
     const { stop_reason } = await stream.finalMessage()
-    if (stop_reason === "refusal") throw new AiError("refused")
-    if (stop_reason === "max_tokens") throw new AiError("too-long")
+    if (stop_reason === "refusal") throw new AiError("refused", started)
+    if (stop_reason === "max_tokens") throw new AiError("too-long", started)
   } catch (error) {
     // The member closed the dialog or the tab.
     if (signal.aborted) return
-    throw toAiError(error)
+    throw toAiError(error, started)
   }
 }

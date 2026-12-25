@@ -70,7 +70,12 @@ export async function handleAiRequest(
       chunks: withoutFences(streamText(prompt, abort.signal)),
       describe: (error) =>
         ERROR_MESSAGES[error instanceof AiError ? error.reason : "failed"](),
-      onEmpty: () => refundRequest(db, userId),
+      // Only what the service never worked on. A member who closes the dialog
+      // or asks for too much has used the model all the same.
+      onError: async (error) => {
+        if (error instanceof AiError && !error.started)
+          await refundRequest(db, userId)
+      },
       onCancel: () => abort.abort(),
     }),
     {

@@ -89,8 +89,9 @@ until you select another wireframe or leave the drawing.
 - **What leaves your server:** for a diagram, your messages in that chat. For a
   page or a mobile screen, a picture of the wireframe and the text in it. They
   go to Anthropic when you ask, and never before. The rest of the drawing stays.
-- Each answer counts as one request, also a fix after an error. A request that
-  gets no answer does not count.
+- Each request counts from when the model starts on it, also if you close the
+  dialog, the model declines, or the answer is too long. A request does not count
+  when the AI service is busy or can't be reached.
 - If the model declines a request by its safety check, another Claude model
   answers when it can. That answer is billed at that model's price.
 - The answer comes as a stream. Behind a proxy that buffers, it arrives all at

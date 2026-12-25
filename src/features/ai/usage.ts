@@ -31,7 +31,7 @@ export async function spendRequest(
   return row ? limit - row.count : null
 }
 
-/** Gives back a request that got no answer. */
+/** Gives back a request that the service never worked on. */
 export async function refundRequest(
   db: Db,
   userId: string,
