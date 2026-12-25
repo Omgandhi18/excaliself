@@ -22,6 +22,8 @@ import {
 } from "@/components/reconnecting-indicator"
 import { Presentations } from "@/components/slides/Presentations"
 import { UnsavedChangesDialog } from "@/components/unsaved-changes-dialog"
+import { VotesLayer } from "@/components/workshop/VotesLayer"
+import { WorkshopBar } from "@/components/workshop/WorkshopBar"
 import { IMAGE_OPTIONS } from "@/features/collab/browser-image-cap"
 import {
   getOrCreateGuestName,
@@ -289,6 +291,8 @@ export function SharedCanvas({
       </Excalidraw>
       {embeds.controls}
       <CallBar room={room} />
+      <WorkshopBar room={room} />
+      <VotesLayer api={excalidrawAPI} room={room} />
       <Presentations
         excalidrawAPI={excalidrawAPI}
         room={room}

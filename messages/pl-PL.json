@@ -1439,5 +1439,66 @@
   "gitlab_hidden": "Szczegóły widzą tylko członkowie przestrzeni Zespół",
   "gitlab_unknown_host": "Ten GitLab nie jest połączony z tą instancją",
   "gitlab_not_found": "Nie znaleziono albo instancja nie ma dostępu",
-  "gitlab_unavailable": "Nie udało się połączyć z GitLabem. Wkrótce kolejna próba."
+  "gitlab_unavailable": "Nie udało się połączyć z GitLabem. Wkrótce kolejna próba.",
+  "workshop_title": "Warsztat",
+  "workshop_start": "Rozpocznij warsztat",
+  "workshop_led_by": "Warsztat prowadzi {name}",
+  "workshop_no_leader": "Osoba prowadząca wyszła",
+  "workshop_take_over": "Przejmij",
+  "workshop_my_notes": "Moje notatki ({count})",
+  "workshop_notes_title": "Twoje ukryte notatki",
+  "workshop_notes_hint": "Widzisz je tylko Ty, dopóki osoba prowadząca ich nie odkryje. Nie będzie widać, kto je napisał.",
+  "workshop_notes_close": "Zamknij notatki",
+  "workshop_note_placeholder": "Napisz notatkę…",
+  "workshop_note_add": "Dodaj notatkę",
+  "workshop_note_remove": "Usuń notatkę",
+  "workshop_reveal": "Odkryj notatki ({count})",
+  "workshop_timer": "Minutnik",
+  "workshop_timer_stop": "Zatrzymaj minutnik",
+  "workshop_time_up": "Koniec czasu",
+  "workshop_add_minute": "+1 min",
+  "workshop_minutes": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 minuta",
+        "countPlural=few": "{count} minuty",
+        "countPlural=many": "{count} minut",
+        "countPlural=*": "{count} minuty"
+      }
+    }
+  ],
+  "workshop_vote_start": "Rozpocznij głosowanie",
+  "workshop_vote_stop": "Zakończ głosowanie",
+  "workshop_vote_open": "Trwa głosowanie",
+  "workshop_votes_each": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Po 1 głosie",
+        "countPlural=few": "Po {count} głosy",
+        "countPlural=many": "Po {count} głosów",
+        "countPlural=*": "Po {count} głosu"
+      }
+    }
+  ],
+  "workshop_votes_left": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Został 1 głos",
+        "countPlural=few": "Zostały {count} głosy",
+        "countPlural=many": "Zostało {count} głosów",
+        "countPlural=*": "Zostało {count} głosu"
+      }
+    }
+  ],
+  "workshop_votes_on": "Zagłosuj. Głosy: {count}, Twoje: {own}",
+  "workshop_vote_remove": "Cofnij głos",
+  "workshop_end": "Zakończ warsztat",
+  "workshop_end_title": "Zakończyć warsztat?",
+  "workshop_end_description": "Głosy zostaną wyczyszczone, a wciąż ukryte notatki ({count}) usunięte. Odkryte notatki zostają na płótnie."
 }

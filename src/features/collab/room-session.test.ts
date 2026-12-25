@@ -2700,3 +2700,133 @@ test("a signal reaches one person, and only between people in the call", async (
   ])
   expect(framesOf(outsider, "SIGNAL")).toEqual([])
 })
+
+// --- workshop ---
+
+const NOTE = { do: "note", id: "note-0000000000000001", text: "secret idea" }
+
+/** A Room with a workshop led by Ada, and Ben and a guest in it. */
+async function workshopRoom(registry = emptyRegistry()) {
+  const [ada, ben, visitor] = ["ada", "ben", "visitor"].map(fakePeer)
+  await joinRoom(registry, ROOM, ada, member("Ada"))
+  await joinRoom(registry, ROOM, ben, member("Ben"))
+  await joinRoom(registry, ROOM, visitor, guest)
+  const act = (peer: RoomPeer, payload: object) =>
+    receiveFromPeer(
+      registry,
+      ROOM,
+      peer,
+      JSON.stringify({ type: "WORKSHOP", payload }),
+    )
+  await act(ada, { do: "start" })
+  return { registry, ada, ben, visitor, act }
+}
+/** Every frame a peer could have got: sent to it, or fanned out by anyone. */
+const heardBy = (
+  peer: ReturnType<typeof fakePeer>,
+  ...all: ReturnType<typeof fakePeer>[]
+) => JSON.stringify([peer.sent, all.map(({ published }) => published)])
+
+test("a hidden note reaches only its author, until the facilitator reveals it", async () => {
+  const { registry, ada, ben, visitor, act } = await workshopRoom()
+  const everyone = [ada, ben, visitor]
+  await act(ben, NOTE)
+
+  expect(framesOf(ben, "WORKSHOP_OWN").at(-1)).toMatchObject({
+    payload: { notes: [{ text: "secret idea" }] },
+  })
+  for (const peer of [ada, visitor])
+    expect(heardBy(peer, ...everyone)).not.toContain("secret idea")
+  // Nor whoever joins now, nor anything that reads the live scene.
+  const late = fakePeer("late")
+  await joinRoom(registry, ROOM, late, member("Cat"))
+  expect(framesOf(late, "PARTICIPANTS").at(-1)).toMatchObject({
+    payload: { workshop: { noteCount: 1, facilitators: ["ada"] } },
+  })
+  expect(heardBy(late, ...everyone)).not.toContain("secret idea")
+  expect(JSON.stringify(await roomElements(registry, ROOM))).not.toContain(
+    "secret idea",
+  )
+
+  // Asking is not enough.
+  await act(ben, { do: "reveal" })
+  await act(visitor, { do: "reveal" })
+  expect(framesOf(ben, "WORKSHOP_NOTES")).toEqual([])
+  await act(ada, { do: "reveal" })
+  expect(framesOf(ada, "WORKSHOP_NOTES")).toEqual([
+    {
+      type: "WORKSHOP_NOTES",
+      payload: { notes: [{ id: NOTE.id, text: NOTE.text }] },
+    },
+  ])
+  expect(heardBy(visitor, ...everyone)).not.toContain("secret idea")
+  // Kept until its element is in the scene, so a lost tab loses nothing.
+  expect(registry.rooms.get(ROOM)?.workshop?.notes).toHaveLength(1)
+  await act(ada, { do: "placed", ids: [NOTE.id] })
+  expect(registry.rooms.get(ROOM)?.workshop?.notes).toHaveLength(0)
+})
+
+test("a guest finds their notes again with their own key, and only with it", async () => {
+  const { registry, visitor, act } = await workshopRoom()
+  const join = (peer: RoomPeer, key: string) =>
+    receiveFromPeer(
+      registry,
+      ROOM,
+      peer,
+      JSON.stringify({ type: "JOIN", payload: { name: "Kestrel", key } }),
+    )
+  await join(visitor, "k".repeat(32))
+  await act(visitor, NOTE)
+  await leaveRoom(registry, ROOM, visitor)
+
+  const other = fakePeer("other")
+  await joinRoom(registry, ROOM, other, guest)
+  await join(other, "x".repeat(32))
+  const back = fakePeer("back")
+  await joinRoom(registry, ROOM, back, guest)
+  await join(back, "k".repeat(32))
+  expect(framesOf(back, "WORKSHOP_OWN").at(-1)).toMatchObject({
+    payload: { notes: [{ text: "secret idea" }] },
+  })
+  expect(JSON.stringify(other.sent)).not.toContain("secret idea")
+  // The key never goes out.
+  expect(heardBy(other, visitor, back)).not.toContain("kkkk")
+})
+
+test("a workshop is saved with the scene and outlives everyone leaving", async () => {
+  let stored: unknown
+  const registry = registryFrom(
+    async () => ({ elements: [], access: null, readable: true }),
+    async (_roomId, _elements, state) => {
+      stored = structuredClone(state.workshop)
+    },
+  )
+  const { ada, ben, visitor, act } = await workshopRoom(registry)
+  await act(ben, NOTE)
+  for (const peer of [ada, ben, visitor]) await leaveRoom(registry, ROOM, peer)
+  expect(registry.rooms.has(ROOM)).toBe(false)
+  expect(stored).toMatchObject({ notes: [{ text: "secret idea" }] })
+
+  const reloaded = createRoomRegistry(
+    async () => ({
+      elements: [],
+      access: null,
+      readable: true,
+      saveState: {
+        envelope: {},
+        fileIds: null,
+        sweptAt: 0,
+        workshop: stored as never,
+      },
+    }),
+    async () => {},
+  )
+  const again = fakePeer("again")
+  await joinRoom(reloaded, ROOM, again, member("Ben"))
+  expect(framesOf(again, "PARTICIPANTS").at(-1)).toMatchObject({
+    payload: { workshop: { noteCount: 1, facilitators: [] } },
+  })
+  expect(framesOf(again, "WORKSHOP_OWN").at(-1)).toMatchObject({
+    payload: { notes: [{ text: "secret idea" }] },
+  })
+})

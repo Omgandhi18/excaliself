@@ -51,6 +51,7 @@ Data lives in memory and is gone when the container stops. For real use, see
 - **Live collaboration.** Share a drawing by link and edit it together in real time, with live cursors and follow mode. Links can be for members only or for anyone, including guests without an account.
 - **Presentations.** Every frame is a slide: reorder and skip slides, add speaker notes, present full screen or live to the people in the drawing, and export to PDF or PowerPoint.
 - **Calls.** Talk and share a screen with up to 6 people in a live drawing, straight from browser to browser, with no media server.
+- **Workshops.** A shared timer, notes that stay hidden until the facilitator reveals them, and dot voting, live for everyone in the drawing.
 - **Team and shared spaces.** A Team space for everyone, next to each member's private space. Admins can add more shared spaces, for a client or a smaller group, and pick who is in each and who can edit or only view. Shared drawings are always live.
 - **Team library.** One Library panel of shapes and icons for the whole team, saved on the server and updated live. Libraries from [libraries.excalidraw.com](https://libraries.excalidraw.com) install into it.
 - **Comments and mentions.** Pin comment threads to a drawing, and mention a teammate with @ to notify them in the app and, if you set a webhook, in Slack.

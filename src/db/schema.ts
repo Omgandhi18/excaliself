@@ -589,6 +589,18 @@ export const drawingVersionFiles = pgTable(
   }),
 )
 
+/**
+ * The workshop running on a drawing: timer, votes, and the notes nobody else
+ * may see yet. Not a column of `drawings`, so no read of a drawing, however
+ * wide, can take the hidden notes along (ADR 0006).
+ */
+export const workshops = pgTable("workshops", {
+  drawingId: text("drawingId")
+    .primaryKey()
+    .references(() => drawings.id, { onDelete: "cascade" }),
+  data: text("data").notNull(),
+})
+
 // The team library: the Library panel's items, one set for the instance.
 // `item` is Excalidraw's LibraryItem as is; newest (highest seq) first.
 export const libraryItems = pgTable("library_items", {

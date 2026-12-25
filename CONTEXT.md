@@ -95,6 +95,12 @@ A Participant showing the Drawing's Slides to its Room, one at a time. At most o
 ### Call
 The Participants of a Room who talk or share a screen with each other, at most 6. Joining is a click, muted. Their browsers connect to each other directly; the Room keeps who is in it and passes their signals on (ADR 0005). Open to members, and to guests whose Share link lets them edit.
 
+### Workshop
+A session in a Room with a timer, Hidden notes, and dot votes, led by one Facilitator: the member who started it, or one who took over while they were away. At most one per Drawing. It is stored with the Drawing and outlives its Participants, until someone ends it. Members take part, and guests whose Share link lets them edit; others watch.
+
+### Hidden note
+What someone writes in a Workshop for the Facilitator to reveal. Until then only its author gets it from the Room; the others, the Facilitator included, get a count. It is not in the scene, so nothing that reads a Drawing can show it (ADR 0006). Revealed, it becomes a sticky note on the canvas that doesn't say who wrote it.
+
 ### Live badge
 What a member sees on a Drawing they can see that has a Room with someone *else* in it — any Team Drawing, or a Private one they created: a stack of Participant avatars on the Gallery card, a count on the sidebar row. Their own connections never count, so a Drawing they alone have open wears no badge. Ambient rather than exact — it trails joins and leaves by a moment, or by up to half a minute while the tab's lists socket is down, and it is not a control: clicking a badged card just opens the Drawing, which joins the Room.
 

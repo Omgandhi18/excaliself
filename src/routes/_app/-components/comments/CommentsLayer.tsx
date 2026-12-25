@@ -14,15 +14,7 @@ import {
   UnlinkIcon,
   XIcon,
 } from "lucide-react"
-import {
-  memo,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react"
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Kbd } from "@/components/ui/kbd"
 import {
@@ -35,6 +27,11 @@ import {
   type CommentThread,
   commentThreadsQueryOptions,
 } from "@/features/comments/queries"
+import {
+  placePin,
+  type ScreenPoint,
+  usePlacedOnCanvas,
+} from "@/hooks/use-placed-on-canvas"
 import { formatAgo } from "@/lib/relative-time"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages"
@@ -75,51 +72,6 @@ function usePlacing(api: ExcalidrawImperativeAPI | null) {
     return api.onChange((_, state) => setPlacing(isPlacing(state)))
   }, [api])
   return placing
-}
-
-/**
- * Runs `place` before each paint of the host, and once per frame while the
- * canvas moves or its scene changes. It writes to the DOM, so a pan or a zoom
- * renders nothing.
- */
-function usePlacedOnCanvas(
-  api: ExcalidrawImperativeAPI | null,
-  /** False when there is nothing to place. */
-  enabled: boolean,
-  place: () => void,
-) {
-  const placeRef = useRef(place)
-  placeRef.current = place
-  useLayoutEffect(() => placeRef.current())
-  useEffect(() => {
-    if (!api || !enabled) return
-    let frame = 0
-    const schedule = () => {
-      frame ||= requestAnimationFrame(() => {
-        frame = 0
-        placeRef.current()
-      })
-    }
-    const unsubscribe = [api.onChange(schedule), api.onScrollChange(schedule)]
-    return () => {
-      cancelAnimationFrame(frame)
-      for (const off of unsubscribe) off()
-    }
-  }, [api, enabled])
-}
-
-type ScreenPoint = { left: number; top: number }
-
-/** Puts a node on its anchor, or hides it when that is off the canvas. */
-function placePin(
-  node: HTMLElement,
-  { left, top }: ScreenPoint,
-  { width, height }: AppState,
-) {
-  const visible =
-    left > -40 && top > -40 && left < width + 40 && top < height + 40
-  node.style.visibility = visible ? "" : "hidden"
-  if (visible) node.style.transform = `translate3d(${left}px, ${top}px, 0)`
 }
 
 /**

@@ -1313,5 +1313,57 @@
   "gitlab_hidden": "仅“团队”空间的成员可查看详情",
   "gitlab_unknown_host": "此 GitLab 未连接到该实例",
   "gitlab_not_found": "未找到，或该实例无权访问",
-  "gitlab_unavailable": "无法连接 GitLab，稍后将重试。"
+  "gitlab_unavailable": "无法连接 GitLab，稍后将重试。",
+  "workshop_title": "工作坊",
+  "workshop_start": "开始工作坊",
+  "workshop_led_by": "{name} 主持工作坊",
+  "workshop_no_leader": "主持人已离开",
+  "workshop_take_over": "接管",
+  "workshop_my_notes": "我的便签（{count}）",
+  "workshop_notes_title": "你的隐藏便签",
+  "workshop_notes_hint": "在主持人揭示之前，只有你能看到。揭示后不会显示作者。",
+  "workshop_notes_close": "关闭便签",
+  "workshop_note_placeholder": "写便签…",
+  "workshop_note_add": "添加便签",
+  "workshop_note_remove": "移除便签",
+  "workshop_reveal": "揭示便签（{count}）",
+  "workshop_timer": "计时器",
+  "workshop_timer_stop": "停止计时",
+  "workshop_time_up": "时间到",
+  "workshop_add_minute": "+1 分钟",
+  "workshop_minutes": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{count} 分钟"
+      }
+    }
+  ],
+  "workshop_vote_start": "开始投票",
+  "workshop_vote_stop": "结束投票",
+  "workshop_vote_open": "投票进行中",
+  "workshop_votes_each": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "每人 {count} 票"
+      }
+    }
+  ],
+  "workshop_votes_left": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "还剩 {count} 票"
+      }
+    }
+  ],
+  "workshop_votes_on": "投票。共 {count} 票，你投了 {own} 票",
+  "workshop_vote_remove": "撤回一票",
+  "workshop_end": "结束工作坊",
+  "workshop_end_title": "结束工作坊？",
+  "workshop_end_description": "投票将被清除，仍隐藏的便签（{count}）将被删除。已揭示的便签会保留在画布上。"
 }

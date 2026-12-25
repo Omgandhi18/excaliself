@@ -1,8 +1,8 @@
 // What a Room loads on spin-up and writes back.
 
-import { and, eq, lt, notInArray } from "drizzle-orm"
+import { and, eq, lt, notInArray, sql } from "drizzle-orm"
 import type { Db } from "@/db"
-import { drawingFiles, drawings } from "@/db/schema"
+import { drawingFiles, drawings, workshops } from "@/db/schema"
 import { sceneIndex } from "@/features/drawings/scene-index"
 import { referencedFileIds } from "@/features/drawings/scene-write"
 import type { AccessRow } from "@/features/spaces/access"
@@ -13,6 +13,7 @@ import {
   type VersionClock,
   versionIsDue,
 } from "@/features/versions/store"
+import type { Workshop } from "@/features/workshop/workshop"
 import type { SceneElement } from "./protocol"
 import { reconcileElements } from "./reconcile"
 import { DELETED_ELEMENT_TIMEOUT_MS } from "./scene-sync"
@@ -34,6 +35,10 @@ export type SaveState = {
   sweptAt: number
   /** Tells when the next version is due. Missing when the drawing is gone. */
   clock?: VersionClock
+  /** The workshop to store with the scene. Missing or null: none. */
+  workshop?: Workshop | null
+  /** It as last stored, to write it only when it changed. */
+  storedWorkshop?: string | null
 }
 
 /** The stored scene plus what the live badge's access check needs. */
@@ -108,9 +113,13 @@ export async function loadRoomScene(
       createdBy: drawings.createdBy,
       savedAt: drawings.updatedAt,
       keptAt: lastKeptAt,
+      workshop: sql<
+        string | null
+      >`(select ${workshops.data} from ${workshops} where ${workshops.drawingId} = ${drawings.id})`,
     })
     .from(drawings)
     .where(eq(drawings.id, drawingId))
+  const storedWorkshop = drawing?.workshop ?? null
   const { elements, envelope, readable } = parseStoredScene(drawing?.data)
   return {
     elements,
@@ -122,11 +131,38 @@ export async function loadRoomScene(
       ...(drawing && {
         clock: { savedAt: drawing.savedAt, keptAt: drawing.keptAt },
       }),
+      ...(storedWorkshop && {
+        workshop: JSON.parse(storedWorkshop) as Workshop,
+        storedWorkshop,
+      }),
     },
     access: drawing
       ? { space: drawing.space, createdBy: drawing.createdBy }
       : null,
   }
+}
+
+/** Stores the Room's workshop when it changed, or drops it when it ended. */
+async function saveWorkshop(db: Db, drawingId: string, state: SaveState) {
+  const data = state.workshop ? JSON.stringify(state.workshop) : null
+  if (data === (state.storedWorkshop ?? null)) return
+  if (data === null)
+    await db.delete(workshops).where(eq(workshops.drawingId, drawingId))
+  else
+    await db
+      .insert(workshops)
+      // From the drawing, so one deleted meanwhile is no error.
+      .select(
+        db
+          .select({
+            drawingId: drawings.id,
+            data: sql<string>`${data}`.as("data"),
+          })
+          .from(drawings)
+          .where(eq(drawings.id, drawingId)),
+      )
+      .onConflictDoUpdate({ target: workshops.drawingId, set: { data } })
+  state.storedWorkshop = data
 }
 
 /** An upload can land before its image's scene update, so new rows are kept this long. */
@@ -143,6 +179,7 @@ export async function saveRoomScene(
   elements: SceneElement[],
   state: SaveState,
 ): Promise<SceneElement[] | undefined> {
+  await saveWorkshop(db, drawingId, state)
   const now = Date.now()
   let { envelope } = state
   let scene = elements

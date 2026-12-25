@@ -1,8 +1,9 @@
 // @vitest-environment node
 import { eq } from "drizzle-orm"
 import { expect, test } from "vitest"
+import { demoAdmin } from "@/db/demo-content"
 import { createPreviewDb } from "@/db/preview"
-import { drawings } from "@/db/schema"
+import { drawings, workshops } from "@/db/schema"
 import { loadRoomScene, saveRoomScene } from "./scene-store"
 
 // Postgres text refuses U+0000, so one in a guest's text failed every flush.
@@ -72,4 +73,36 @@ test("a retry keeps what was saved since the write that failed", async () => {
     appState: { viewBackgroundColor: "#123456" },
   })
   expect(stored.elements).toEqual([element("moved", 5), element("unsaved", 1)])
+}, 30_000)
+
+test("a workshop is stored apart from the drawing, and goes with it", async () => {
+  const db = await createPreviewDb()
+  const id = "workshop-drawing"
+  await db.insert(drawings).values({
+    id,
+    name: "Retro",
+    space: "team",
+    createdBy: demoAdmin.id,
+  })
+  const workshop = {
+    facilitatorId: demoAdmin.id,
+    timerEndsAt: null,
+    notes: [{ id: "note-0000000000000001", author: "x", text: "secret idea" }],
+    votesEach: null,
+    ballots: {},
+  }
+  const { saveState } = await loadRoomScene(db, id)
+  await saveRoomScene(db, id, [], { ...saveState, workshop })
+  const [row] = await db.select().from(drawings).where(eq(drawings.id, id))
+  expect(JSON.stringify(row)).not.toContain("secret idea")
+
+  const loaded = (await loadRoomScene(db, id)).saveState
+  expect(loaded.workshop).toEqual(workshop)
+  await saveRoomScene(db, id, [], { ...loaded, workshop: null })
+  expect((await loadRoomScene(db, id)).saveState.workshop).toBeUndefined()
+
+  // A Room that outlives its drawing has nothing to write to, and no error.
+  await db.delete(drawings).where(eq(drawings.id, id))
+  await saveRoomScene(db, id, [], { ...saveState, workshop })
+  expect(await db.select().from(workshops)).toEqual([])
 }, 30_000)

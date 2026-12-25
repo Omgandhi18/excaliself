@@ -1,6 +1,18 @@
 // Room wire protocol: plain JSON, no E2E envelope. Hand-written guards, not a
 // schema library, to keep cursor parsing cheap and the guest bundle small.
 
+import {
+  type OwnWorkshop,
+  parseGuestKey,
+  parseNotes,
+  parseOwnWorkshop,
+  parseWorkshopAction,
+  parseWorkshopView,
+  type WorkshopAction,
+  type WorkshopNote,
+  type WorkshopView,
+} from "@/features/workshop/protocol"
+
 export const ROOM_TOPIC = "room"
 
 /** 4xxx codes reach the page intact; a refused upgrade is an opaque 1006. */
@@ -89,8 +101,8 @@ export type Signal =
     }
 
 export type ClientMessage =
-  /** Sent once on open with the guest's stored name. */
-  | { type: "JOIN"; payload: { name: string } }
+  /** Sent once on open with the guest's stored name, and their secret key. */
+  | { type: "JOIN"; payload: { name: string; key?: string } }
   | { type: "MOUSE_LOCATION"; payload: PointerUpdate }
   /** A delta of changed elements. `seq` numbers the frame for its SCENE_ACK. */
   | {
@@ -107,6 +119,8 @@ export type ClientMessage =
   | { type: "CALL"; payload: { state: CallPresence | null } }
   /** For one other person in the call. The Room passes it on unread. */
   | { type: "SIGNAL"; payload: { to: string; signal: Signal } }
+  /** Something this person does in the Room's workshop. */
+  | { type: "WORKSHOP"; payload: WorkshopAction }
   /** Empty payload, so every message has the same shape. */
   | { type: "PING"; payload: Record<string, never> }
 
@@ -122,9 +136,11 @@ export type ServerMessage =
         presentation?: Presentation
         /** Missing when there is no call. */
         call?: CallMember[]
+        /** Missing when there is no workshop, or it isn't loaded yet. */
+        workshop?: WorkshopView
       }
     }
-  /** Carries the presentation and the call, which end as people leave. */
+  /** Carries the presentation and the call, which end as people leave, and the workshop. */
   | {
       type: "PARTICIPANTS"
       payload: {
@@ -133,6 +149,8 @@ export type ServerMessage =
         presentation?: Presentation
         /** Missing when there is no call. */
         call?: CallMember[]
+        /** Missing when there is no workshop. */
+        workshop?: WorkshopView
       }
     }
   | {
@@ -159,6 +177,10 @@ export type ServerMessage =
   /** `full`, or this seat may not call (any more). */
   | { type: "CALL_REFUSED"; payload: { full: boolean } }
   | { type: "SIGNAL"; payload: { from: string; signal: Signal } }
+  /** This person's own notes and votes. Only their tabs get it. */
+  | { type: "WORKSHOP_OWN"; payload: OwnWorkshop }
+  /** The hidden notes, only to the facilitator's tab that reveals them. */
+  | { type: "WORKSHOP_NOTES"; payload: { notes: WorkshopNote[] } }
   /** Keeps traffic flowing both ways for one-way idle timeouts. */
   | { type: "PONG"; payload: Record<string, never> }
 
@@ -295,7 +317,10 @@ export function parseClientMessage(raw: string): ClientMessage | null {
   if (decoded.type === "JOIN") {
     if (!isRecord(decoded.payload)) return null
     const name = sanitizeName(decoded.payload.name)
-    return name === null ? null : { type: "JOIN", payload: { name } }
+    const key = parseGuestKey(decoded.payload.key)
+    return name === null
+      ? null
+      : { type: "JOIN", payload: { name, ...(key && { key }) } }
   }
 
   if (decoded.type === "MOUSE_LOCATION") {
@@ -354,6 +379,11 @@ export function parseClientMessage(raw: string): ClientMessage | null {
         state: { mic: state.mic === true, screen: state.screen === true },
       },
     }
+  }
+
+  if (decoded.type === "WORKSHOP") {
+    const action = parseWorkshopAction(decoded.payload)
+    return action && { type: "WORKSHOP", payload: action }
   }
 
   if (decoded.type === "SIGNAL") {
@@ -467,9 +497,11 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     if (!participants) return null
     const presentation = parsePresentation(payload.presentation)
     const call = parseCall(payload.call)
+    const workshop = parseWorkshopView(payload.workshop)
     const activity = {
       ...(presentation && { presentation }),
       ...(call && { call }),
+      ...(workshop && { workshop }),
     }
     if (decoded.type === "PARTICIPANTS")
       return { type: "PARTICIPANTS", payload: { participants, ...activity } }
@@ -484,6 +516,15 @@ export function parseServerMessage(raw: string): ServerMessage | null {
       },
     }
   }
+
+  if (decoded.type === "WORKSHOP_OWN")
+    return { type: "WORKSHOP_OWN", payload: parseOwnWorkshop(payload) }
+
+  if (decoded.type === "WORKSHOP_NOTES")
+    return {
+      type: "WORKSHOP_NOTES",
+      payload: { notes: parseNotes(payload.notes) },
+    }
 
   if (decoded.type === "CALL_JOINED") {
     // The instance's own setting, which the browser checks when it uses it.

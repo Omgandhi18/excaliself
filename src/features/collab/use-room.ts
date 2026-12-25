@@ -17,10 +17,14 @@ import type {
 } from "@excalidraw/excalidraw/types"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useCall } from "@/features/call/use-call"
+import { placeNotes } from "@/features/workshop/place-notes"
+import type { WorkshopView } from "@/features/workshop/protocol"
+import { useWorkshop } from "@/features/workshop/use-workshop"
 import { createReconnectBackoff } from "@/lib/socket/backoff"
 import { createHeartbeat, type Heartbeat } from "@/lib/socket/heartbeat"
 import { toCollaborators } from "./collaborators"
 import { createDelivery } from "./delivery"
+import { getGuestKey } from "./guest-identity"
 import type {
   CallMember,
   ClientMessage,
@@ -196,15 +200,21 @@ export function useRoom(options: {
   )
 
   const { state: callState, call } = useCall(send)
+  const { workshop, ownWorkshop, workshopChannel } = useWorkshop(send)
 
   /** What the Room says is going on besides drawing. */
   const setActivity = useCallback(
-    (activity: { presentation?: Presentation; call?: CallMember[] }) => {
+    (activity: {
+      presentation?: Presentation
+      call?: CallMember[]
+      workshop?: WorkshopView
+    }) => {
       setPresentation(activity.presentation ?? null)
       setCallMembers(activity.call ?? NO_CALL)
       call.roster(activity.call ?? NO_CALL)
+      workshopChannel.receiveView(activity.workshop ?? null)
     },
-    [call],
+    [call, workshopChannel],
   )
 
   const isBackedUp = useCallback(
@@ -430,7 +440,8 @@ export function useRoom(options: {
         ownBeat.stop()
         ownBeat.start()
         const name = nameRef.current
-        if (name !== null) send({ type: "JOIN", payload: { name } })
+        if (name !== null)
+          send({ type: "JOIN", payload: { name, key: getGuestKey() } })
       })
 
       socket.addEventListener("message", (event) => {
@@ -478,6 +489,27 @@ export function useRoom(options: {
           case "SIGNAL":
             call.receive(message)
             return
+
+          case "WORKSHOP_OWN":
+            workshopChannel.receiveOwn(message.payload)
+            return
+
+          case "WORKSHOP_NOTES": {
+            const { notes } = message.payload
+            const api = apiRef.current
+            if (!api || !sceneInitializedRef.current) return
+            placeNotes(api, notes)
+            // Only once the Room has them does it let go of its own copies.
+            flushScene().then(
+              () =>
+                workshopChannel.act({
+                  do: "placed",
+                  ids: notes.map(({ id }) => id),
+                }),
+              () => {},
+            )
+            return
+          }
 
           case "MOUSE_LOCATION": {
             const { connectionId, ...pointer } = message.payload
@@ -556,6 +588,8 @@ export function useRoom(options: {
     settleFlushes,
     call,
     setActivity,
+    flushScene,
+    workshopChannel,
   ])
 
   // Polled, as edits and answers come too often for React state.
@@ -573,7 +607,8 @@ export function useRoom(options: {
 
   // Re-announces a guest rename while the socket is open.
   useEffect(() => {
-    if (name !== null) send({ type: "JOIN", payload: { name } })
+    if (name !== null)
+      send({ type: "JOIN", payload: { name, key: getGuestKey() } })
   }, [name, send])
 
   const allowCursor = useRef(createDroppableThrottle(CURSOR_INTERVAL_MS))
@@ -660,6 +695,9 @@ export function useRoom(options: {
       call,
       callState,
       callMembers,
+      workshop,
+      ownWorkshop,
+      workshopChannel,
     }),
     [
       self,
@@ -684,6 +722,9 @@ export function useRoom(options: {
       call,
       callState,
       callMembers,
+      workshop,
+      ownWorkshop,
+      workshopChannel,
     ],
   )
 }

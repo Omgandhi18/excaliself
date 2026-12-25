@@ -18,6 +18,7 @@ import {
   PresentationIcon,
   Share2Icon,
   SmartphoneIcon,
+  StickyNoteIcon,
   Users,
 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -37,6 +38,11 @@ import { useCanEditSpace, useMoveLabel } from "@/components/space-label"
 import { Button } from "@/components/ui/button"
 import { useSidebar } from "@/components/ui/sidebar"
 import { UnsavedChangesDialog } from "@/components/unsaved-changes-dialog"
+import { VotesLayer } from "@/components/workshop/VotesLayer"
+import {
+  canStartWorkshop,
+  WorkshopBar,
+} from "@/components/workshop/WorkshopBar"
 import { currentUserQueryOptions } from "@/features/account/queries"
 import { aiEnabledQueryOptions } from "@/features/ai/queries"
 import { IMAGE_OPTIONS } from "@/features/collab/browser-image-cap"
@@ -748,6 +754,14 @@ export function DrawingCanvas({
           >
             {m.slides_title()}
           </MainMenu.Item>
+          {canStartWorkshop(room) && (
+            <MainMenu.Item
+              icon={<StickyNoteIcon className="h-4 w-4" />}
+              onSelect={() => room.workshopChannel.act({ do: "start" })}
+            >
+              {m.workshop_start()}
+            </MainMenu.Item>
+          )}
           <MainMenu.Item
             icon={<Link2Icon className="h-4 w-4" />}
             onSelect={openLinks}
@@ -904,6 +918,8 @@ export function DrawingCanvas({
         linkedThreadId={openThreadId}
       />
       <CallBar room={room} />
+      <WorkshopBar room={room} />
+      <VotesLayer api={excalidrawAPI} room={room} />
       <Presentations
         excalidrawAPI={excalidrawAPI}
         room={room}

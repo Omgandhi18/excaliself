@@ -9,6 +9,15 @@ import {
   isSharedSpace,
   type MemberSpaces,
 } from "@/features/spaces/access"
+import type { WorkshopAction } from "@/features/workshop/protocol"
+import {
+  applyWorkshopAction,
+  isFacilitator,
+  notesToReveal,
+  ownPartOf,
+  viewOf,
+  type Workshop,
+} from "@/features/workshop/workshop"
 import {
   SERVER_RESTART_CLOSE_CODE,
   SERVER_RESTART_CLOSE_REASON,
@@ -100,6 +109,8 @@ export type Seat = {
   canEdit: boolean
   /** See ParticipantIdentity.spaces. */
   spaces: MemberSpaces
+  /** A guest's own secret, which finds their notes after a reconnect. Never sent out. */
+  guestKey?: string
   /** Last frame time, for the ghost sweep. */
   lastSeenAt: number
 }
@@ -117,6 +128,10 @@ export type Room = {
   presentation: Presentation | null
   /** Who is in the call, by connection id, and what they send. */
   call: Map<string, CallPresence>
+  /** Stays when people leave, unlike the two above; saved with the scene. */
+  workshop: Workshop | null
+  /** The registry's clock. */
+  now: () => number
   loaded: Promise<void>
   /** The scene, iterated in scene order. */
   elementsById: Map<string, SceneElement>
@@ -190,6 +205,8 @@ function ensureRoom(registry: RoomRegistry, roomId: string): Room {
     followersByLeader: new Map(),
     presentation: null,
     call: new Map(),
+    workshop: null,
+    now: registry.now,
     loaded: Promise.resolve(),
     elementsById: new Map(),
     maxVersion: 0,
@@ -227,6 +244,7 @@ function ensureRoom(registry: RoomRegistry, roomId: string): Room {
       }
       room.bytes = sceneBytes(sceneOf(room))
       room.saveState = stored.saveState
+      room.workshop = stored.saveState.workshop ?? null
       room.access = stored.access
     },
     (error) => {
@@ -293,9 +311,10 @@ function flushRoom(registry: RoomRegistry, room: Room): Promise<void> {
 
   room.dirty = false
   room.queuedWrites++
-  room.flushing = room.flushing.then(() =>
+  room.flushing = room.flushing.then(() => {
     // Read inside the chain, so merges during an earlier write ride along.
-    registry.saveScene(room.id, sceneOf(room), saveState).then(
+    saveState.workshop = room.workshop
+    return registry.saveScene(room.id, sceneOf(room), saveState).then(
       (stored) => {
         if (stored) adoptStored(room, stored, registry.now())
         room.failedFlushes = 0
@@ -315,8 +334,8 @@ function flushRoom(registry: RoomRegistry, room: Room): Promise<void> {
         room.dirty = true
         armFlush(registry, room)
       },
-    ),
-  )
+    )
+  })
   return room.flushing
 }
 
@@ -370,7 +389,74 @@ const activityOf = (room: Room) => ({
           ...state,
         }))
       : undefined,
+  workshop: room.workshop
+    ? viewOf(room.workshop, facilitatorsOf(room, room.workshop), room.now())
+    : undefined,
 })
+
+/** The connections of the workshop's facilitator that can still edit. */
+const facilitatorsOf = (room: Room, { facilitatorId }: Workshop) =>
+  [...room.seats.values()]
+    .filter(({ userId, canEdit }) => canEdit && userId === facilitatorId)
+    .map(({ participant }) => participant.connectionId)
+
+/** One person, over all their tabs and reconnects. */
+const personOf = ({ userId, guestKey, participant }: Seat) =>
+  userId !== null
+    ? `user:${userId}`
+    : `guest:${guestKey ?? participant.connectionId}`
+
+const sendOwnWorkshop = (room: Room, seat: Seat) =>
+  seat.peer.send(
+    frameOf({
+      type: "WORKSHOP_OWN",
+      payload: ownPartOf(room.workshop, personOf(seat)),
+    }),
+  )
+
+/** Actions that touch no one's part of the workshop but the actor's. */
+const OWN_ACTIONS: ReadonlySet<WorkshopAction["do"]> = new Set(["note", "vote"])
+
+function takeWorkshopAction(
+  registry: RoomRegistry,
+  room: Room,
+  seat: Seat,
+  action: WorkshopAction,
+) {
+  const { workshop } = room
+  const person = personOf(seat)
+  const actor = { userId: seat.userId, canEdit: seat.canEdit, key: person }
+  if (action.do === "reveal") {
+    // They stay here until this tab says they are in the scene.
+    if (workshop && isFacilitator(workshop, actor))
+      seat.peer.send(
+        frameOf({
+          type: "WORKSHOP_NOTES",
+          payload: { notes: notesToReveal(workshop) },
+        }),
+      )
+    return
+  }
+  const next = applyWorkshopAction(workshop, action, actor, {
+    now: room.now(),
+    has: (id) => {
+      const element = room.elementsById.get(id)
+      return element !== undefined && !element.isDeleted
+    },
+    isLed: workshop !== null && facilitatorsOf(room, workshop).length > 0,
+  })
+  if (next === workshop) {
+    // Refused: the tab may already show it as done.
+    sendOwnWorkshop(room, seat)
+    return
+  }
+  room.workshop = next
+  markDirty(registry, room)
+  for (const other of room.seats.values())
+    if (!OWN_ACTIONS.has(action.do) || personOf(other) === person)
+      sendOwnWorkshop(room, other)
+  broadcastRoster(seat.peer, room)
+}
 
 const rosterFrame = (room: Room) =>
   frameOf({
@@ -550,6 +636,12 @@ export async function joinRoom(
     const now = registry.now()
     const elements = sceneOf(room).filter((el) => isSyncableElement(el, now))
     peer.send(frameOf({ type: "SCENE_INIT", payload: { elements } }))
+    const seat = room.seats.get(peer.id)
+    if (room.workshop && seat) {
+      // The first one in was told of the Room before it had loaded.
+      peer.send(rosterFrame(room))
+      sendOwnWorkshop(room, seat)
+    }
   }
   return { status: "ok" }
 }
@@ -846,6 +938,11 @@ export async function receiveFromPeer(
     case "JOIN": {
       // Only guests name themselves.
       const { participant } = seat
+      const { key } = message.payload
+      if (participant.isGuest && key && seat.guestKey !== key) {
+        seat.guestKey = key
+        if (room.workshop) sendOwnWorkshop(room, seat)
+      }
       if (!participant.isGuest || participant.name === message.payload.name)
         return "ok"
       seat.participant = { ...participant, name: message.payload.name }
@@ -879,6 +976,15 @@ export async function receiveFromPeer(
     case "CALL":
       setCallState(registry, room, seat, message.payload.state)
       return "ok"
+
+    case "WORKSHOP": {
+      // It loads with the scene.
+      await room.loaded
+      const current = room.seats.get(peer.id)
+      if (!current) return "evicted"
+      takeWorkshopAction(registry, room, current, message.payload)
+      return "ok"
+    }
 
     case "SIGNAL": {
       const { to, signal } = message.payload

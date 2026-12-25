@@ -1355,5 +1355,60 @@
   "gitlab_hidden": "Nur Mitglieder im Bereich „Team“ sehen die Details",
   "gitlab_unknown_host": "Dieses GitLab ist nicht mit der Instanz verbunden",
   "gitlab_not_found": "Nicht gefunden, oder die Instanz hat keinen Zugriff",
-  "gitlab_unavailable": "GitLab ist nicht erreichbar. Neuer Versuch folgt."
+  "gitlab_unavailable": "GitLab ist nicht erreichbar. Neuer Versuch folgt.",
+  "workshop_title": "Workshop",
+  "workshop_start": "Workshop starten",
+  "workshop_led_by": "{name} leitet den Workshop",
+  "workshop_no_leader": "Die Leitung ist weg",
+  "workshop_take_over": "Übernehmen",
+  "workshop_my_notes": "Meine Notizen ({count})",
+  "workshop_notes_title": "Deine verdeckten Notizen",
+  "workshop_notes_hint": "Nur du siehst sie, bis die Leitung sie aufdeckt. Wer sie geschrieben hat, steht nicht dabei.",
+  "workshop_notes_close": "Notizen schließen",
+  "workshop_note_placeholder": "Notiz schreiben…",
+  "workshop_note_add": "Notiz hinzufügen",
+  "workshop_note_remove": "Notiz entfernen",
+  "workshop_reveal": "Notizen aufdecken ({count})",
+  "workshop_timer": "Timer",
+  "workshop_timer_stop": "Timer stoppen",
+  "workshop_time_up": "Zeit ist um",
+  "workshop_add_minute": "+1 Min.",
+  "workshop_minutes": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 Minute",
+        "countPlural=*": "{count} Minuten"
+      }
+    }
+  ],
+  "workshop_vote_start": "Abstimmung starten",
+  "workshop_vote_stop": "Abstimmung beenden",
+  "workshop_vote_open": "Abstimmung läuft",
+  "workshop_votes_each": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Je 1 Stimme",
+        "countPlural=*": "Je {count} Stimmen"
+      }
+    }
+  ],
+  "workshop_votes_left": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Noch 1 Stimme",
+        "countPlural=*": "Noch {count} Stimmen"
+      }
+    }
+  ],
+  "workshop_votes_on": "Abstimmen. Stimmen: {count}, deine: {own}",
+  "workshop_vote_remove": "Stimme zurücknehmen",
+  "workshop_end": "Workshop beenden",
+  "workshop_end_title": "Workshop beenden?",
+  "workshop_end_description": "Die Stimmen werden gelöscht, ebenso die noch verdeckten Notizen ({count}). Aufgedeckte Notizen bleiben auf der Zeichenfläche."
 }

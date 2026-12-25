@@ -1355,5 +1355,60 @@
   "gitlab_hidden": "Only Team members see the details",
   "gitlab_unknown_host": "This GitLab isn't connected to the instance",
   "gitlab_not_found": "Not found, or the instance has no access to it",
-  "gitlab_unavailable": "Couldn't reach GitLab. Trying again soon."
+  "gitlab_unavailable": "Couldn't reach GitLab. Trying again soon.",
+  "workshop_title": "Workshop",
+  "workshop_start": "Start a workshop",
+  "workshop_led_by": "{name} leads the workshop",
+  "workshop_no_leader": "The facilitator left",
+  "workshop_take_over": "Take over",
+  "workshop_my_notes": "My notes ({count})",
+  "workshop_notes_title": "Your hidden notes",
+  "workshop_notes_hint": "Only you see these until the facilitator reveals them. They won't show who wrote them.",
+  "workshop_notes_close": "Close notes",
+  "workshop_note_placeholder": "Write a note…",
+  "workshop_note_add": "Add note",
+  "workshop_note_remove": "Remove note",
+  "workshop_reveal": "Reveal notes ({count})",
+  "workshop_timer": "Timer",
+  "workshop_timer_stop": "Stop timer",
+  "workshop_time_up": "Time's up",
+  "workshop_add_minute": "+1 min",
+  "workshop_minutes": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 minute",
+        "countPlural=*": "{count} minutes"
+      }
+    }
+  ],
+  "workshop_vote_start": "Start a vote",
+  "workshop_vote_stop": "Close the vote",
+  "workshop_vote_open": "A vote is open",
+  "workshop_votes_each": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 vote each",
+        "countPlural=*": "{count} votes each"
+      }
+    }
+  ],
+  "workshop_votes_left": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 vote left",
+        "countPlural=*": "{count} votes left"
+      }
+    }
+  ],
+  "workshop_votes_on": "Vote. Votes: {count}, yours: {own}",
+  "workshop_vote_remove": "Take back a vote",
+  "workshop_end": "End workshop",
+  "workshop_end_title": "End the workshop?",
+  "workshop_end_description": "This clears the votes and deletes the notes that are still hidden ({count}). Revealed notes stay on the canvas."
 }
