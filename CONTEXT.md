@@ -98,6 +98,9 @@ A secret a member makes under Settings so their own AI client can use the instan
 ### Connected app
 An AI client, such as a Claude.ai connector, that a member let in through OAuth instead of an Access token: the client asks, the member signs in and clicks Allow. Same access and same limits as an Access token; the member picks its Spaces on the consent page. Listed beside the tokens in Settings, where the member disconnects it; disconnecting, or deleting its member, ends it at once.
 
+### AI tools
+Excalidraw's "Text to diagram" and "Wireframe to code" in the editor, answered by this instance's server with the instance's own API key. Hidden while there is no key. For members who can edit the Drawing, each with a daily number of requests. What they make lands on the member's canvas as their own edit. Not an AI client: those connect from outside, with an Access token or as a Connected app, and make Proposals.
+
 ### Proposal
 A change to a Drawing's scene that an AI client asks for (Access token or Connected app): elements to add, change, or remove. It changes nothing by itself. Only the member the client acts as sees it, as a card on the Drawing in each of their tabs, and they Apply or Discard it. Apply puts it on that tab's canvas as the member's own edit, so the Drawing's one writer (its Room, or autosave) carries it and undo takes it back (ADR 0003). It goes stale if an element it changes moved on before the Apply, and expires after 30 minutes. A new Proposal for the same Drawing replaces the member's open one. Held in memory, so a restart drops it.
 

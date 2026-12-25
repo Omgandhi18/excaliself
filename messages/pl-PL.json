@@ -1303,5 +1303,22 @@
   "versions_restore": "Przywróć",
   "versions_restore_hint": "Przywrócenie zastępuje rysunek u wszystkich, którzy mają go otwartego. Obecny stan zostanie najpierw zachowany na tej liście.",
   "versions_restored": "Przywrócono wersję",
-  "versions_restored_hint": "Poprzedni stan rysunku jest w historii wersji."
+  "versions_restored_hint": "Poprzedni stan rysunku jest w historii wersji.",
+  "ai_error_setup": "AI nie jest poprawnie skonfigurowana na tej instancji. Poproś administratora o sprawdzenie klucza API i modelu.",
+  "ai_error_busy": "Usługa AI jest zajęta. Spróbuj ponownie za minutę.",
+  "ai_error_refused": "AI odrzuciła tę prośbę. Spróbuj opisać to inaczej.",
+  "ai_error_too_long": "To za dużo na jedną prośbę. Spróbuj z mniejszą częścią.",
+  "ai_error_failed": "Usługa AI nie odpowiedziała. Spróbuj ponownie.",
+  "ai_error_daily_limit": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Wykorzystano dzisiejszą {count} prośbę do AI. Limit odnowi się o północy UTC.",
+        "countPlural=few": "Wykorzystano dzisiejsze {count} prośby do AI. Limit odnowi się o północy UTC.",
+        "countPlural=many": "Wykorzystano dzisiejsze {count} próśb do AI. Limit odnowi się o północy UTC.",
+        "countPlural=*": "Wykorzystano dzisiejsze {count} prośby do AI. Limit odnowi się o północy UTC."
+      }
+    }
+  ]
 }

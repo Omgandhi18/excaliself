@@ -32,6 +32,7 @@ import { Button } from "@/components/ui/button"
 import { useSidebar } from "@/components/ui/sidebar"
 import { UnsavedChangesDialog } from "@/components/unsaved-changes-dialog"
 import { currentUserQueryOptions } from "@/features/account/queries"
+import { aiEnabledQueryOptions } from "@/features/ai/queries"
 import { IMAGE_OPTIONS } from "@/features/collab/browser-image-cap"
 import { useRefreshLiveOnRoster } from "@/features/collab/queries"
 import {
@@ -75,6 +76,7 @@ import { useCanvasTheme } from "@/hooks/use-theme"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages"
 import { getLocale } from "@/paraglide/runtime"
+import { AiTools } from "./AiTools"
 import { CommentsButton } from "./comments/CommentsButton"
 import { COMMENT_TOOL, CommentsLayer } from "./comments/CommentsLayer"
 import { DrawingEditCard } from "./DrawingEditCard"
@@ -576,6 +578,8 @@ export function DrawingCanvas({
     ],
   )
 
+  const { data: hasAi = false } = useQuery(aiEnabledQueryOptions())
+  const aiAPI = hasAi && canEdit ? excalidrawAPI : null
   const embeds = useEmbeds(excalidrawAPI, !canEdit)
   const embedsMenu = embeds.menu
   const connectionStatus = room.connectionStatus
@@ -733,6 +737,7 @@ export function DrawingCanvas({
           <MainMenu.Separator />
           <MainMenu.DefaultItems.ChangeCanvasBackground />
         </MainMenu>
+        {aiAPI && <AiTools api={aiAPI} />}
         <PhoneReconnecting status={connectionStatus} unsaved={unsaved} />
         {/* No autosave in read-only mode, so no save status to report. */}
         {!readOnly && (
@@ -767,6 +772,7 @@ export function DrawingCanvas({
       embedsMenu,
       saveStatus,
       onDevice,
+      aiAPI,
     ],
   )
   if (!drawing || drawingName === undefined || !initialData) return null

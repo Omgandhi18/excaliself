@@ -63,6 +63,7 @@ function warnAboutPreviewSecrets() {
       "GOOGLE_CLIENT_SECRET",
       "MICROSOFT_CLIENT_SECRET",
       "OIDC_CLIENT_SECRET",
+      "ANTHROPIC_API_KEY",
     ] as const
   ).filter((name) => env[name])
   if (secrets.length === 0) return

@@ -39,6 +39,8 @@ import { Route as AppSettingsLabsRouteImport } from './routes/_app/settings/labs
 import { Route as AppSettingsMcpRouteImport } from './routes/_app/settings/mcp'
 import { Route as AppSettingsMembersRouteImport } from './routes/_app/settings/members'
 import { Route as AppSettingsSpacesRouteImport } from './routes/_app/settings/spaces'
+import { Route as ApiAiCodeRouteImport } from './routes/api/ai/code'
+import { Route as ApiAiDiagramRouteImport } from './routes/api/ai/diagram'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiOauthRegisterRouteImport } from './routes/api/oauth/register'
 import { Route as ApiOauthTokenRouteImport } from './routes/api/oauth/token'
@@ -199,6 +201,16 @@ const AppSettingsSpacesRoute = AppSettingsSpacesRouteImport.update({
   path: '/spaces',
   getParentRoute: () => AppSettingsRouteRoute,
 } as any)
+const ApiAiCodeRoute = ApiAiCodeRouteImport.update({
+  id: '/api/ai/code',
+  path: '/api/ai/code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAiDiagramRoute = ApiAiDiagramRouteImport.update({
+  id: '/api/ai/diagram',
+  path: '/api/ai/diagram',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -270,6 +282,8 @@ export interface FileRoutesByFullPath {
   '/settings/mcp': typeof AppSettingsMcpRoute
   '/settings/members': typeof AppSettingsMembersRoute
   '/settings/spaces': typeof AppSettingsSpacesRoute
+  '/api/ai/code': typeof ApiAiCodeRoute
+  '/api/ai/diagram': typeof ApiAiDiagramRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/oauth/register': typeof ApiOauthRegisterRoute
   '/api/oauth/token': typeof ApiOauthTokenRoute
@@ -308,6 +322,8 @@ export interface FileRoutesByTo {
   '/settings/mcp': typeof AppSettingsMcpRoute
   '/settings/members': typeof AppSettingsMembersRoute
   '/settings/spaces': typeof AppSettingsSpacesRoute
+  '/api/ai/code': typeof ApiAiCodeRoute
+  '/api/ai/diagram': typeof ApiAiDiagramRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/oauth/register': typeof ApiOauthRegisterRoute
   '/api/oauth/token': typeof ApiOauthTokenRoute
@@ -349,6 +365,8 @@ export interface FileRoutesById {
   '/_app/settings/mcp': typeof AppSettingsMcpRoute
   '/_app/settings/members': typeof AppSettingsMembersRoute
   '/_app/settings/spaces': typeof AppSettingsSpacesRoute
+  '/api/ai/code': typeof ApiAiCodeRoute
+  '/api/ai/diagram': typeof ApiAiDiagramRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/oauth/register': typeof ApiOauthRegisterRoute
   '/api/oauth/token': typeof ApiOauthTokenRoute
@@ -390,6 +408,8 @@ export interface FileRouteTypes {
     | '/settings/mcp'
     | '/settings/members'
     | '/settings/spaces'
+    | '/api/ai/code'
+    | '/api/ai/diagram'
     | '/api/auth/$'
     | '/api/oauth/register'
     | '/api/oauth/token'
@@ -428,6 +448,8 @@ export interface FileRouteTypes {
     | '/settings/mcp'
     | '/settings/members'
     | '/settings/spaces'
+    | '/api/ai/code'
+    | '/api/ai/diagram'
     | '/api/auth/$'
     | '/api/oauth/register'
     | '/api/oauth/token'
@@ -468,6 +490,8 @@ export interface FileRouteTypes {
     | '/_app/settings/mcp'
     | '/_app/settings/members'
     | '/_app/settings/spaces'
+    | '/api/ai/code'
+    | '/api/ai/diagram'
     | '/api/auth/$'
     | '/api/oauth/register'
     | '/api/oauth/token'
@@ -496,6 +520,8 @@ export interface RootRouteChildren {
   OauthAuthorizeRoute: typeof OauthAuthorizeRoute
   PreviewLoginRoute: typeof PreviewLoginRoute
   ShareTokenRoute: typeof ShareTokenRoute
+  ApiAiCodeRoute: typeof ApiAiCodeRoute
+  ApiAiDiagramRoute: typeof ApiAiDiagramRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiOauthRegisterRoute: typeof ApiOauthRegisterRoute
   ApiOauthTokenRoute: typeof ApiOauthTokenRoute
@@ -719,6 +745,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSettingsSpacesRouteImport
       parentRoute: typeof AppSettingsRouteRoute
     }
+    '/api/ai/code': {
+      id: '/api/ai/code'
+      path: '/api/ai/code'
+      fullPath: '/api/ai/code'
+      preLoaderRoute: typeof ApiAiCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/ai/diagram': {
+      id: '/api/ai/diagram'
+      path: '/api/ai/diagram'
+      fullPath: '/api/ai/diagram'
+      preLoaderRoute: typeof ApiAiDiagramRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -843,6 +883,8 @@ const rootRouteChildren: RootRouteChildren = {
   OauthAuthorizeRoute: OauthAuthorizeRoute,
   PreviewLoginRoute: PreviewLoginRoute,
   ShareTokenRoute: ShareTokenRoute,
+  ApiAiCodeRoute: ApiAiCodeRoute,
+  ApiAiDiagramRoute: ApiAiDiagramRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiOauthRegisterRoute: ApiOauthRegisterRoute,
   ApiOauthTokenRoute: ApiOauthTokenRoute,

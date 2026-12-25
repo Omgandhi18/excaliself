@@ -1227,5 +1227,20 @@
   "versions_restore": "Wiederherstellen",
   "versions_restore_hint": "Wiederherstellen ersetzt die Zeichnung für alle, die sie geöffnet haben. Der jetzige Stand wird vorher in dieser Liste behalten.",
   "versions_restored": "Version wiederhergestellt",
-  "versions_restored_hint": "Der vorherige Stand ist im Versionsverlauf."
+  "versions_restored_hint": "Der vorherige Stand ist im Versionsverlauf.",
+  "ai_error_setup": "Die KI ist auf dieser Instanz nicht richtig eingerichtet. Bitte einen Admin, den API-Schlüssel und das Modell zu prüfen.",
+  "ai_error_busy": "Der KI-Dienst ist ausgelastet. Versuche es in einer Minute noch einmal.",
+  "ai_error_refused": "Die KI hat diese Anfrage abgelehnt. Beschreibe sie anders.",
+  "ai_error_too_long": "Das ist zu viel für eine Anfrage. Versuche es mit einem kleineren Teil.",
+  "ai_error_failed": "Der KI-Dienst hat nicht geantwortet. Versuche es noch einmal.",
+  "ai_error_daily_limit": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Du hast deine {count} KI-Anfrage für heute verbraucht. Um Mitternacht (UTC) geht es weiter.",
+        "countPlural=*": "Du hast alle {count} KI-Anfragen für heute verbraucht. Um Mitternacht (UTC) geht es weiter."
+      }
+    }
+  ]
 }

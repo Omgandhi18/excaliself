@@ -1227,5 +1227,20 @@
   "versions_restore": "Restore",
   "versions_restore_hint": "Restore replaces the drawing for everyone who has it open. The drawing as it is now is kept in this list first.",
   "versions_restored": "Version restored",
-  "versions_restored_hint": "The drawing as it was is in the version history."
+  "versions_restored_hint": "The drawing as it was is in the version history.",
+  "ai_error_setup": "AI isn't set up correctly on this instance. Ask an admin to check the API key and the model.",
+  "ai_error_busy": "The AI service is busy. Try again in a minute.",
+  "ai_error_refused": "The AI declined this request. Try to describe it in another way.",
+  "ai_error_too_long": "This is too much for one request. Try a smaller part.",
+  "ai_error_failed": "The AI service didn't answer. Try again.",
+  "ai_error_daily_limit": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "You have used your {count} AI request for today. It resets at midnight UTC.",
+        "countPlural=*": "You have used all {count} of your AI requests for today. They reset at midnight UTC."
+      }
+    }
+  ]
 }

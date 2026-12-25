@@ -1265,5 +1265,21 @@
   "versions_restore": "Restaurar",
   "versions_restore_hint": "Restaurar reemplaza el dibujo para todas las personas que lo tienen abierto. El dibujo actual se guarda antes en esta lista.",
   "versions_restored": "Versión restaurada",
-  "versions_restored_hint": "El dibujo tal como estaba está en el historial de versiones."
+  "versions_restored_hint": "El dibujo tal como estaba está en el historial de versiones.",
+  "ai_error_setup": "La IA no está bien configurada en esta instancia. Pide a un administrador que revise la clave de API y el modelo.",
+  "ai_error_busy": "El servicio de IA está saturado. Vuelve a intentarlo en un minuto.",
+  "ai_error_refused": "La IA rechazó esta solicitud. Intenta describirla de otra manera.",
+  "ai_error_too_long": "Es demasiado para una sola solicitud. Prueba con una parte más pequeña.",
+  "ai_error_failed": "El servicio de IA no respondió. Vuelve a intentarlo.",
+  "ai_error_daily_limit": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Ya has usado tu {count} solicitud de IA de hoy. Se restablece a medianoche UTC.",
+        "countPlural=many": "Ya has usado tus {count} solicitudes de IA de hoy. Se restablecen a medianoche UTC.",
+        "countPlural=*": "Ya has usado tus {count} solicitudes de IA de hoy. Se restablecen a medianoche UTC."
+      }
+    }
+  ]
 }

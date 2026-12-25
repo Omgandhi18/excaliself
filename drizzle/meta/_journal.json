@@ -183,6 +183,13 @@
       "when": 1798187476077,
       "tag": "0025_version_history",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798188230075,
+      "tag": "0026_ai_usage",
+      "breakpoints": true
     }
   ]
 }

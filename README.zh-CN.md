@@ -53,6 +53,7 @@ docker run --rm -p 127.0.0.1:3000:3000 -e PREVIEW_MODE=true ghcr.io/maciekzygmun
 - **邀请制账号**：第一位访问者创建管理员账号，其他人通过邀请链接加入。
 - **连接 AI 客户端**：Claude.ai、Claude Code、Claude Desktop 等 MCP 客户端可以查找、读取、创建和导出绘图，提议修改绘图，也可以把绘图移入回收站。修改提议会显示在画布上，只有你点击 Apply（应用）后才会生效，并实时同步给绘图中的所有人。客户端通过 OAuth 授权或个人访问令牌接入，Excaliself 无需配置大语言模型（LLM）的 API 密钥。
 - **REST API**：供脚本使用，附带 OpenAPI 描述，使用相同的访问令牌即可列出、搜索、创建、导出、移动绘图或将其移入回收站。
+- **编辑器中的 AI（使用你自己的密钥）**：将文字描述变成图表，或将线框图变成网页。设置 Anthropic API 密钥后才会启用，并可限制每位成员每天的请求次数。
 - **单点登录**：支持 Google Workspace、Microsoft Entra ID 和其他支持 OIDC 的身份服务（如 Okta、Authentik、Keycloak）。使用指定邮箱域名的用户可在首次登录时直接加入，无需邀请。
 - **管理员工具**：在“设置”中管理成员和角色、创建密码重置链接，并查看实例统计信息。
 - **浅色与深色主题**：也可以跟随系统设置自动切换，还可以为画布单独设置主题。
@@ -107,6 +108,9 @@ Coolify 会创建数据库、生成密钥并分配域名，因此不需要额外
 | `IMAGE_UPLOADS_PER_MINUTE` | 否 | 每个实时绘图中每个 IP 每分钟可上传的图片数，默认为 `30`，参阅[英文环境变量文档](https://excaliself.com/docs/environment/#limits) |
 | `MAX_IMAGE_MB` | 否 | 绘图可接受的单张图片大小上限，单位为 MB，取值 `1` 到 `20`，默认为 `4` |
 | `LIVE_DRAWING_SEATS` | 否 | 一个实时绘图可同时容纳的人数，默认为 `25` |
+| `ANTHROPIC_API_KEY` | 否 | 启用[编辑器中的 AI](https://excaliself.com/docs/ai/)，费用计入此密钥 |
+| `AI_MODEL` | 否 | 用于回答的 Claude 模型，默认为 `claude-opus-5-6` |
+| `AI_REQUESTS_PER_DAY` | 否 | 每位成员每天可发起的 AI 请求数，默认为 `50` |
 | `GOOGLE_*`、`MICROSOFT_*`、`OIDC_*`、`SSO_ALLOWED_DOMAINS`、`SSO_ONLY` | 否                               | 单点登录配置，参阅[英文单点登录文档](https://excaliself.com/docs/single-sign-on/)                                                                                                                                                                                                                                                                                                                        |
 | `PREVIEW_MODE`                                                   | 否                               | 设为 `true` 时启动用于预览拉取请求（PR）的临时环境，使用内存中的 PGlite 代替 PostgreSQL，并预置管理员账号和示例绘图。该模式不使用 `DATABASE_URL` 和 `BASE_URL`，`BETTER_AUTH_SECRET` 可以省略。`/preview/login` 以管理员身份登录（`admin@example.com` / `preview-password`）；`/preview/login?account=new` 以新成员身份登录。重启后数据会丢失。参阅 [PR 预览说明](./docs/pr-previews.md) |
 | `PREVIEW_HOSTS`                                                  | 使用预览模式且通过域名访问时必需 | 预览环境允许访问的主机名，多个值以逗号分隔，例如 `*.draw.example.com`。使用其他主机名访问时无法通过身份验证；`localhost` 始终允许访问                                                                                                                                                                                                                                                               |

@@ -4,6 +4,7 @@ import {
   boolean,
   check,
   customType,
+  date,
   doublePrecision,
   foreignKey,
   index,
@@ -154,6 +155,16 @@ export const accessTokens = pgTable(
     byUser: index("access_tokens_user").on(table.userId),
   }),
 )
+
+// How many AI requests a member made on `day` (UTC), the last day they made
+// any. One row per member, so there is nothing to clean up.
+export const aiUsage = pgTable("ai_usage", {
+  userId: text("userId")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  day: date("day", { mode: "string" }).notNull(),
+  count: integer("count").notNull(),
+})
 
 // OAuth clients an MCP client such as Claude.ai registered for itself
 // (Dynamic Client Registration). All public: PKCE stands in for a secret.

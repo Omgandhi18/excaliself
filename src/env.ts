@@ -106,6 +106,11 @@ export const env = createEnv({
     MAX_IMAGE_MB: z.coerce.number().int().min(1).max(20).default(4),
     // Seats in one live drawing. One is kept for its owner, so at least 2.
     LIVE_DRAWING_SEATS: z.coerce.number().int().min(2).default(25),
+    // AI in the editor, with the instance's own key. Without one it is hidden.
+    ANTHROPIC_API_KEY: z.string().optional(),
+    AI_MODEL: z.string().default("claude-opus-5-6"),
+    // For each member, so one person can't run up the bill.
+    AI_REQUESTS_PER_DAY: z.coerce.number().int().positive().default(50),
   },
   clientPrefix: "VITE_",
   client: {
