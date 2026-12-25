@@ -6,6 +6,7 @@ import type { z } from "zod"
 import type { Db } from "@/db"
 import { memberForToken } from "@/features/access-tokens/tokens"
 import { SceneInputError } from "@/features/mcp/scene/skeleton"
+import { readCappedBody } from "@/lib/capped-body"
 import { openApiDocument } from "./openapi"
 import { API_BASE, ApiError, type Method, type Operation } from "./operation"
 import { operations } from "./operations"
@@ -59,18 +60,15 @@ function parse(schema: z.ZodType | undefined, value: unknown) {
 }
 
 async function readBody(request: Request): Promise<unknown> {
-  const tooLarge = () =>
-    new ApiError(
+  const bytes = await readCappedBody(request, MAX_BODY_BYTES)
+  if (bytes === "too-large")
+    throw new ApiError(
       413,
       "body_too_large",
       `The request is over ${MAX_BODY_BYTES / 1024 / 1024} MB.`,
     )
-  if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES)
-    throw tooLarge()
-  const bytes = await request.arrayBuffer()
-  if (bytes.byteLength > MAX_BODY_BYTES) throw tooLarge()
   try {
-    return JSON.parse(new TextDecoder().decode(bytes))
+    return JSON.parse(bytes.toString("utf8"))
   } catch {
     throw new ApiError(400, "invalid_json", "The body is not valid JSON.")
   }
