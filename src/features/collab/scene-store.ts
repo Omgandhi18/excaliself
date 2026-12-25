@@ -2,6 +2,7 @@
 
 import { and, eq, lt, notInArray, sql } from "drizzle-orm"
 import type { Db } from "@/db"
+import { qualified } from "@/db/qualified"
 import { drawingFiles, drawings, workshops } from "@/db/schema"
 import { sceneIndex } from "@/features/drawings/scene-index"
 import { referencedFileIds } from "@/features/drawings/scene-write"
@@ -115,7 +116,7 @@ export async function loadRoomScene(
       keptAt: lastKeptAt,
       workshop: sql<
         string | null
-      >`(select ${workshops.data} from ${workshops} where ${workshops.drawingId} = ${drawings.id})`,
+      >`(select ${workshops.data} from ${workshops} where ${workshops.drawingId} = ${qualified(drawings.id)})`,
     })
     .from(drawings)
     .where(eq(drawings.id, drawingId))

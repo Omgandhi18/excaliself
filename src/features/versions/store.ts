@@ -12,6 +12,7 @@ import {
   sql,
 } from "drizzle-orm"
 import type { Db } from "@/db"
+import { qualified } from "@/db/qualified"
 import {
   drawingFiles,
   drawings,
@@ -33,9 +34,12 @@ import { CHECKPOINT_MS, MAX_VERSIONS, SESSION_GAP_MS } from "./limits"
 /** When a drawing was last saved, and when a version of it was last kept. */
 export type VersionClock = { savedAt: Date; keptAt: Date }
 
-/** Column of a `drawings` select. A drawing without versions counts from its creation. */
+/**
+ * Column of a `drawings` select. A drawing without versions counts from its
+ * creation.
+ */
 export const lastKeptAt =
-  sql`coalesce((select max(${drawingVersions.createdAt}) from ${drawingVersions} where ${drawingVersions.drawingId} = ${drawings.id}), ${drawings.createdAt})`.mapWith(
+  sql`coalesce((select max(${drawingVersions.createdAt}) from ${drawingVersions} where ${drawingVersions.drawingId} = ${qualified(drawings.id)}), ${drawings.createdAt})`.mapWith(
     drawings.createdAt,
   )
 
