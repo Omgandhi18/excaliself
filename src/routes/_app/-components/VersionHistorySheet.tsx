@@ -1,4 +1,8 @@
-import { exportScene, getNonDeletedElements } from "@excalidraw/excalidraw"
+import {
+  CaptureUpdateAction,
+  exportScene,
+  getNonDeletedElements,
+} from "@excalidraw/excalidraw"
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useNavigate } from "@tanstack/react-router"
@@ -15,12 +19,13 @@ import {
 } from "@/components/ui/sheet"
 import { drawingsQueryOptions } from "@/features/drawings/queries"
 import { buildInitialSceneData } from "@/features/drawings/scene"
+import { withVersion } from "@/features/versions/apply"
 import { MAX_VERSIONS } from "@/features/versions/limits"
 import {
   versionQueryOptions,
   versionsQueryOptions,
 } from "@/features/versions/queries"
-import { copyVersion } from "@/features/versions/server"
+import { beforeRestore, copyVersion } from "@/features/versions/server"
 import { formatAgo } from "@/lib/relative-time"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages"
@@ -33,15 +38,18 @@ type Props = {
   drawingId: string
   excalidrawAPI: ExcalidrawImperativeAPI | null
   theme: "light" | "dark"
+  /** Sends this tab's edits to the server; rejects if it can't. */
+  flush: () => Promise<void>
   open: boolean
   onOpenChange: (open: boolean) => void
 }
 
-/** The drawing's past versions, each restorable as a new Private drawing. */
+/** The drawing's past versions, to restore here or as a new Private drawing. */
 export function VersionHistorySheet({
   drawingId,
   excalidrawAPI,
   theme,
+  flush,
   open,
   onOpenChange,
 }: Props) {
@@ -67,6 +75,37 @@ export function VersionHistorySheet({
     },
     onError,
   })
+
+  const restore = useMutation({
+    mutationFn: async (versionId: string) => {
+      const version = await queryClient.ensureQueryData(
+        versionQueryOptions(versionId),
+      )
+      if (!version || !excalidrawAPI) throw new Error("Version not found")
+      // So that the version kept of the drawing as it is now has every edit.
+      await flush()
+      await beforeRestore({ data: { drawingId, versionId } })
+      const { elements, files } = buildInitialSceneData(version).initialData
+      excalidrawAPI.addFiles(Object.values(files ?? {}))
+      // An edit like any other: the drawing's writer saves it, others in the
+      // drawing get it live, and undo takes it back.
+      excalidrawAPI.updateScene({
+        elements: withVersion(
+          excalidrawAPI.getSceneElementsIncludingDeleted(),
+          elements ?? [],
+        ),
+        captureUpdate: CaptureUpdateAction.IMMEDIATELY,
+      })
+    },
+    onSuccess: () => {
+      onOpenChange(false)
+      toast.success(m.versions_restored(), {
+        description: m.versions_restored_hint(),
+      })
+    },
+    onError,
+  })
+  const busy = copy.isPending || restore.isPending
 
   const formatWhen = new Intl.DateTimeFormat(getLocale(), {
     dateStyle: "medium",
@@ -117,8 +156,20 @@ export function VersionHistorySheet({
           ))}
         </ul>
         <SheetFooter>
+          {selected && (
+            <p className="text-muted-foreground text-xs">
+              {m.versions_restore_hint()}
+            </p>
+          )}
           <Button
-            disabled={!selected || copy.isPending}
+            variant="primary"
+            disabled={!selected || busy}
+            onClick={() => selected && restore.mutate(selected)}
+          >
+            {restore.isPending ? m.versions_restoring() : m.versions_restore()}
+          </Button>
+          <Button
+            disabled={!selected || busy}
             onClick={() => selected && copy.mutate({ data: selected })}
           >
             {copy.isPending

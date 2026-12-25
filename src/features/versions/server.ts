@@ -4,10 +4,17 @@ import { createServerFn } from "@tanstack/react-start"
 import { z } from "zod"
 import { db } from "@/db"
 import { PRIVATE_SPACE } from "@/db/schema"
+import { rooms } from "@/features/collab/room-registry"
+import { roomElements } from "@/features/collab/room-session"
 import { notifySpaces } from "@/features/list-updates/notify"
 import { LISTS_CHANGED } from "@/features/list-updates/protocol"
 import { authMiddleware } from "@/middleware/auth"
-import { listVersions, readVersion, restoreVersionAsCopy } from "./store"
+import {
+  listVersions,
+  prepareRestore,
+  readVersion,
+  restoreVersionAsCopy,
+} from "./store"
 
 /** A drawing's history, newest first. For members who can edit the drawing. */
 export const getVersions = createServerFn({ method: "GET" })
@@ -34,3 +41,20 @@ export const copyVersion = createServerFn({ method: "POST" })
     notifySpaces(userId, [PRIVATE_SPACE], LISTS_CHANGED)
     return copyId
   })
+
+/**
+ * Call before putting a version on the canvas: keeps the drawing as it is now
+ * in its history, and brings back the version's images.
+ */
+export const beforeRestore = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(z.object({ drawingId: z.string(), versionId: z.string() }))
+  .handler(async ({ data, context }) =>
+    prepareRestore(
+      db,
+      context.session.user.id,
+      data,
+      // A live Room holds newer edits than the stored scene.
+      await roomElements(rooms, data.drawingId),
+    ),
+  )

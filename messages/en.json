@@ -1216,12 +1216,16 @@
   "slides_dismiss": "Dismiss",
   "slides_ended": "The presentation ended",
   "versions_title": "Version history",
-  "versions_description": "A version is kept when you edit again after a break, and every 30 minutes while you edit. The last {count} are kept.",
+  "versions_description": "A version is kept when you edit again after a break, every 30 minutes while you edit, and before a restore. The last {count} are kept.",
   "versions_empty": "No versions yet. The first one is kept when you come back to edit after a break.",
   "versions_preview_label": "Preview of the selected version",
   "versions_preview_failed": "This version can't be shown.",
   "versions_restoring": "Restoring…",
   "versions_restore_copy": "Restore as a copy",
   "versions_restored_copy": "Restored as a copy in Private",
-  "versions_restore_failed": "Couldn't restore the version"
+  "versions_restore_failed": "Couldn't restore the version",
+  "versions_restore": "Restore",
+  "versions_restore_hint": "Restore replaces the drawing for everyone who has it open. The drawing as it is now is kept in this list first.",
+  "versions_restored": "Version restored",
+  "versions_restored_hint": "The drawing as it was is in the version history."
 }

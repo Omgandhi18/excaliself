@@ -515,6 +515,12 @@ export function DrawingCanvas({
       throw new Error("Changes are saved only on this device")
   }, [flushAutoSave])
 
+  // A restore first keeps, as a version, what the server has.
+  const flushForRestore = useCallback(
+    () => (isLive ? flushRoomScene() : flushToServer()),
+    [isLive, flushRoomScene, flushToServer],
+  )
+
   // Any move to Team or Duplicate flushes this canvas first, whichever menu
   // started it: the solo save, and the live Room's image uploads.
   const { requestMoveToSpace, registerFlush } = useMoveToSpaceDialog()
@@ -848,6 +854,7 @@ export function DrawingCanvas({
           drawingId={drawingId}
           excalidrawAPI={excalidrawAPI}
           theme={canvasTheme}
+          flush={flushForRestore}
           open={historyOpen}
           onOpenChange={setHistoryOpen}
         />

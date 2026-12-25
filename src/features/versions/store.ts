@@ -55,19 +55,21 @@ const versionFileIds = (drawingId: string) =>
 /**
  * Keeps the drawing's stored scene as a version, unless it is empty or the
  * latest version holds the same. Locks the drawing row, so two writers can't
- * both keep one.
+ * both keep one. `liveElements`: the scene of the drawing's open Room, newer
+ * than the stored one.
  */
 export async function keepVersion(
   tx: Tx,
   drawingId: string,
   now: Date,
+  liveElements: readonly Record<string, unknown>[] | null = null,
 ): Promise<void> {
   const [stored] = await tx
     .select({ data: drawings.data, savedAt: drawings.updatedAt })
     .from(drawings)
     .where(eq(drawings.id, drawingId))
     .for("update")
-  const version = stored && toVersion(stored.data)
+  const version = stored && toVersion(stored.data, liveElements)
   if (!version) return
   const [latest] = await tx
     .select({ data: drawingVersions.data })
@@ -81,22 +83,26 @@ export async function keepVersion(
     id: randomUUID(),
     drawingId,
     ...version,
-    savedAt: stored.savedAt,
+    savedAt: liveElements ? now : stored.savedAt,
     createdAt: now,
   })
   await pruneVersions(tx, drawingId)
 }
 
 /** The scene without deleted elements. Null when unreadable or empty. */
-function toVersion(data: string): { data: string; fileIds: string[] } | null {
+function toVersion(
+  data: string,
+  liveElements: readonly Record<string, unknown>[] | null,
+): { data: string; fileIds: string[] } | null {
   let scene: { elements?: unknown } | null
   try {
     scene = JSON.parse(data)
   } catch {
     return null
   }
-  if (!Array.isArray(scene?.elements)) return null
-  const elements = scene.elements.filter(
+  const all = liveElements ?? scene?.elements
+  if (!Array.isArray(all)) return null
+  const elements = all.filter(
     (element): element is Record<string, unknown> =>
       typeof element === "object" && element !== null && !element.isDeleted,
   )
@@ -236,6 +242,49 @@ export async function readVersion(
       dataUrl: bytesToDataUrl(file.mimeType, Buffer.from(bytes)),
     })),
   }
+}
+
+/**
+ * What a member's tab needs before it puts a version on its canvas: the
+ * drawing as it is now is kept as a version, and images only the version still
+ * has are the drawing's again. The scene itself is written by the drawing's
+ * one writer, from that tab's edit.
+ */
+export async function prepareRestore(
+  db: Db,
+  userId: string,
+  { drawingId, versionId }: { drawingId: string; versionId: string },
+  liveElements: readonly Record<string, unknown>[] | null,
+): Promise<void> {
+  await db.transaction(async (tx) => {
+    const version = await findVersion(tx, userId, versionId)
+    if (version?.drawingId !== drawingId) throw new Error("Version not found")
+    // Not held to the image cap: what the restore takes off the canvas is
+    // dropped after it, and the version's own images fit when it was current.
+    await tx
+      .insert(drawingFiles)
+      .select(
+        tx
+          .select({
+            id: sql<string>`gen_random_uuid()::text`.as("id"),
+            drawingId: drawingVersionFiles.drawingId,
+            fileId: drawingVersionFiles.fileId,
+            mimeType: drawingVersionFiles.mimeType,
+            bytes: drawingVersionFiles.bytes,
+            createdAt: sql<Date>`now()`.as("createdAt"),
+          })
+          .from(drawingVersionFiles)
+          .where(
+            and(
+              eq(drawingVersionFiles.drawingId, drawingId),
+              inArray(drawingVersionFiles.fileId, version.fileIds),
+            ),
+          ),
+      )
+      .onConflictDoNothing()
+    // Last: this may drop the oldest version, which can be the one restored.
+    await keepVersion(tx, drawingId, new Date(), liveElements)
+  })
 }
 
 const RESTORED_SUFFIX = " (restored)"

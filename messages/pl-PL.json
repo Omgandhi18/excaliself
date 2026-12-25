@@ -1292,12 +1292,16 @@
   "slides_dismiss": "Odrzuć",
   "slides_ended": "Prezentacja się zakończyła",
   "versions_title": "Historia wersji",
-  "versions_description": "Wersja jest zachowywana, gdy wracasz do edycji po przerwie, oraz co 30 minut podczas edycji. Zachowywanych jest ostatnich {count}.",
+  "versions_description": "Wersja jest zachowywana, gdy wracasz do edycji po przerwie, co 30 minut podczas edycji oraz przed przywróceniem. Zachowywanych jest ostatnich {count}.",
   "versions_empty": "Nie ma jeszcze wersji. Pierwsza zostanie zachowana, gdy wrócisz do edycji po przerwie.",
   "versions_preview_label": "Podgląd wybranej wersji",
   "versions_preview_failed": "Nie można wyświetlić tej wersji.",
   "versions_restoring": "Przywracanie…",
   "versions_restore_copy": "Przywróć jako kopię",
   "versions_restored_copy": "Przywrócono jako kopię w Prywatne",
-  "versions_restore_failed": "Nie udało się przywrócić wersji"
+  "versions_restore_failed": "Nie udało się przywrócić wersji",
+  "versions_restore": "Przywróć",
+  "versions_restore_hint": "Przywrócenie zastępuje rysunek u wszystkich, którzy mają go otwartego. Obecny stan zostanie najpierw zachowany na tej liście.",
+  "versions_restored": "Przywrócono wersję",
+  "versions_restored_hint": "Poprzedni stan rysunku jest w historii wersji."
 }

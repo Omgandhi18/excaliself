@@ -1254,12 +1254,16 @@
   "slides_dismiss": "Descartar",
   "slides_ended": "La presentación ha terminado",
   "versions_title": "Historial de versiones",
-  "versions_description": "Se guarda una versión cuando vuelves a editar tras una pausa y cada 30 minutos mientras editas. Se conservan las últimas {count}.",
+  "versions_description": "Se guarda una versión cuando vuelves a editar tras una pausa y cada 30 minutos mientras editas, y antes de restaurar. Se conservan las últimas {count}.",
   "versions_empty": "Aún no hay versiones. La primera se guarda cuando vuelves a editar tras una pausa.",
   "versions_preview_label": "Vista previa de la versión seleccionada",
   "versions_preview_failed": "No se puede mostrar esta versión.",
   "versions_restoring": "Restaurando…",
   "versions_restore_copy": "Restaurar como copia",
   "versions_restored_copy": "Restaurada como copia en Privado",
-  "versions_restore_failed": "No se pudo restaurar la versión"
+  "versions_restore_failed": "No se pudo restaurar la versión",
+  "versions_restore": "Restaurar",
+  "versions_restore_hint": "Restaurar reemplaza el dibujo para todas las personas que lo tienen abierto. El dibujo actual se guarda antes en esta lista.",
+  "versions_restored": "Versión restaurada",
+  "versions_restored_hint": "El dibujo tal como estaba está en el historial de versiones."
 }

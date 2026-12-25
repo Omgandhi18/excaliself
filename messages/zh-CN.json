@@ -1178,12 +1178,16 @@
   "slides_dismiss": "忽略",
   "slides_ended": "演示已结束",
   "versions_title": "版本历史",
-  "versions_description": "在你中断后重新编辑时，以及编辑期间每隔 30 分钟，都会保留一个版本。最多保留最近 {count} 个。",
+  "versions_description": "在你中断后重新编辑时，编辑期间每隔 30 分钟，以及恢复之前，都会保留一个版本。最多保留最近 {count} 个。",
   "versions_empty": "还没有版本。当你中断后回来继续编辑时，会保留第一个版本。",
   "versions_preview_label": "所选版本的预览",
   "versions_preview_failed": "无法显示此版本。",
   "versions_restoring": "正在恢复…",
   "versions_restore_copy": "恢复为副本",
   "versions_restored_copy": "已恢复为“私人”中的副本",
-  "versions_restore_failed": "无法恢复该版本"
+  "versions_restore_failed": "无法恢复该版本",
+  "versions_restore": "恢复",
+  "versions_restore_hint": "恢复会为所有打开此绘图的人替换其内容。当前的绘图会先保留在此列表中。",
+  "versions_restored": "版本已恢复",
+  "versions_restored_hint": "恢复前的绘图已保存在版本历史中。"
 }

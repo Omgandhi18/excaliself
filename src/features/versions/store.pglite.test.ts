@@ -19,7 +19,12 @@ import { loadRoomScene, saveRoomScene } from "@/features/collab/scene-store"
 import { insertDrawing } from "@/features/drawings/create"
 import { writeDrawingScene } from "@/features/drawings/scene-write"
 import { MAX_VERSIONS } from "./limits"
-import { listVersions, readVersion, restoreVersionAsCopy } from "./store"
+import {
+  listVersions,
+  prepareRestore,
+  readVersion,
+  restoreVersionAsCopy,
+} from "./store"
 
 const MINUTE = 60 * 1000
 const MAX_IMAGE_BYTES = 1024
@@ -245,4 +250,78 @@ test("only members who can edit the drawing get its history", async () => {
     .set({ permission: "view" })
     .where(eq(spaceMembers.userId, mate.id))
   expect(await listVersions(db, mate.id, shared)).toEqual([])
+})
+
+test("before a restore, the drawing as it is now is kept, live edits included", async () => {
+  const id = await drawingWith([rect("a"), image("img")], 11 * MINUTE)
+  await storeImage(id, "img")
+  await save(id, [rect("b")])
+  const [version] = await listVersions(db, demoAdmin.id, id)
+  expect(await storedImageBytes(db, id)).toBe(0)
+
+  // Its Room has an edit that isn't stored yet.
+  await prepareRestore(
+    db,
+    demoAdmin.id,
+    { drawingId: id, versionId: version.id },
+    [rect("b"), rect("unsaved"), rect("gone", { isDeleted: true })],
+  )
+  expect(await versionScenes(id)).toEqual([
+    ["a", "img"],
+    ["b", "unsaved"],
+  ])
+  // The image is the drawing's own again, for everyone who opens it.
+  expect(await storedImageBytes(db, id)).toBeGreaterThan(0)
+})
+
+test("the oldest version can be restored, though keeping the current one drops it", async () => {
+  const id = await drawingWith([rect("now")], MINUTE)
+  const oldest = randomUUID()
+  await db.insert(drawingVersions).values(
+    Array.from({ length: MAX_VERSIONS }, (_, i) => ({
+      id: i === 0 ? oldest : randomUUID(),
+      drawingId: id,
+      data: JSON.stringify({ elements: [image(`img-${i}`)] }),
+      fileIds: i === 0 ? ["img-0"] : [],
+      savedAt: new Date(Date.now() - (MAX_VERSIONS - i) * MINUTE),
+      createdAt: new Date(Date.now() - (MAX_VERSIONS - i) * MINUTE),
+    })),
+  )
+  await db.insert(drawingVersionFiles).values({
+    drawingId: id,
+    fileId: "img-0",
+    mimeType: "image/png",
+    bytes: Buffer.from("png"),
+  })
+  await prepareRestore(
+    db,
+    demoAdmin.id,
+    { drawingId: id, versionId: oldest },
+    null,
+  )
+  expect(await storedImageBytes(db, id)).toBe(3)
+  expect(await listVersions(db, demoAdmin.id, id)).toHaveLength(MAX_VERSIONS)
+})
+
+test("a version can't be restored into another drawing, or by someone else", async () => {
+  const id = await drawingWith([rect("a")], 11 * MINUTE)
+  await save(id, [rect("b")])
+  const [version] = await listVersions(db, demoAdmin.id, id)
+  const other = await drawingWith([rect("x")], MINUTE)
+  await expect(
+    prepareRestore(
+      db,
+      demoAdmin.id,
+      { drawingId: other, versionId: version.id },
+      null,
+    ),
+  ).rejects.toThrow("Version not found")
+  await expect(
+    prepareRestore(
+      db,
+      "stranger",
+      { drawingId: id, versionId: version.id },
+      null,
+    ),
+  ).rejects.toThrow("Version not found")
 })

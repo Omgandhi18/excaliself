@@ -1254,12 +1254,16 @@
   "slides_dismiss": "Ignorer",
   "slides_ended": "La présentation est terminée",
   "versions_title": "Historique des versions",
-  "versions_description": "Une version est conservée lorsque vous reprenez vos modifications après une pause, puis toutes les 30 minutes pendant que vous modifiez. Les {count} dernières sont conservées.",
+  "versions_description": "Une version est conservée lorsque vous reprenez vos modifications après une pause, puis toutes les 30 minutes pendant que vous modifiez, et avant chaque restauration. Les {count} dernières sont conservées.",
   "versions_empty": "Aucune version pour l'instant. La première est conservée lorsque vous revenez modifier le dessin après une pause.",
   "versions_preview_label": "Aperçu de la version sélectionnée",
   "versions_preview_failed": "Cette version ne peut pas être affichée.",
   "versions_restoring": "Restauration…",
   "versions_restore_copy": "Restaurer comme copie",
   "versions_restored_copy": "Restaurée comme copie dans Privé",
-  "versions_restore_failed": "Impossible de restaurer la version"
+  "versions_restore_failed": "Impossible de restaurer la version",
+  "versions_restore": "Restaurer",
+  "versions_restore_hint": "Restaurer remplace le dessin pour toutes les personnes qui l'ont ouvert. Le dessin actuel est d'abord conservé dans cette liste.",
+  "versions_restored": "Version restaurée",
+  "versions_restored_hint": "Le dessin tel qu'il était se trouve dans l'historique des versions."
 }
