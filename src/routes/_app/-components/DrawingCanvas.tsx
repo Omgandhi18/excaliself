@@ -523,8 +523,7 @@ export function DrawingCanvas({
   const deviceHolds = device.holdsLatest
   const isUnsavedInRoom = room.isUnsaved
   const isAtRisk = useCallback(
-    () =>
-      isLive ? canEdit && isUnsavedInRoom() : isUnsaved() && !deviceHolds(),
+    () => (isLive ? isUnsavedInRoom(canEdit) : isUnsaved() && !deviceHolds()),
     [isLive, canEdit, isUnsavedInRoom, isUnsaved, deviceHolds],
   )
   const flushRoomScene = room.flushScene

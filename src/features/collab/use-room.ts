@@ -256,9 +256,13 @@ export function useRoom(options: {
   /** Whether this tab has an edit the Room may not have. */
   const isUnsaved = useCallback(() => deliveryRef.current.isUnsaved(), [])
 
-  /** The same, workshop notes included: what leaving now could lose. */
+  /**
+   * What leaving now could lose. Members who can only view write workshop notes
+   * too, so only the scene depends on `canEdit`.
+   */
   const hasUnsaved = useCallback(
-    () => isUnsaved() || workshopChannel.hasUnsent(),
+    (canEdit: boolean) =>
+      (canEdit && isUnsaved()) || workshopChannel.hasUnsent(),
     [isUnsaved, workshopChannel],
   )
 

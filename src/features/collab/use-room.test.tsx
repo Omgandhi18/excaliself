@@ -254,7 +254,11 @@ function renderRoom(
     onSceneUnreadable,
     status: () => status,
     flushUploads: () => flushUploads(),
-    isUnsaved: () => room.isUnsaved(),
+    isUnsaved: (canEdit = true) => room.isUnsaved(canEdit),
+    addNote: (id: string, text: string) =>
+      act(() => {
+        room.workshopChannel.act({ do: "note", id, text })
+      }),
     flushScene: () => room.flushScene(),
     showsUnsaved: () => room.unsaved,
     present: (slideId: string | null) => act(() => room.present(slideId)),
@@ -617,6 +621,35 @@ test("edits made while disconnected stay unsaved until the rejoin delivers them"
   expect(isUnsaved()).toBe(true)
   act(() => latest().acknowledge())
   expect(isUnsaved()).toBe(false)
+})
+
+test("an unsent workshop note counts for a member who can only view, an edit doesn't", () => {
+  const { socket, change, isUnsaved, addNote } = renderRoom(
+    fakeExcalidraw([element("a", 1)]),
+  )
+  act(() => socket.receive(joined()))
+  act(() =>
+    socket.receive({
+      type: "SCENE_INIT",
+      payload: {
+        elements: [element("a", 1)],
+        workshop: {
+          id: "workshop-1",
+          facilitators: [],
+          timerMs: null,
+          noteCount: 0,
+          votesEach: null,
+          votes: {},
+        },
+        own: { notes: [], votes: {} },
+      },
+    }),
+  )
+  act(() => socket.close(1006))
+  change([element("a", 2)])
+  expect(isUnsaved(false)).toBe(false)
+  addNote("note-0000000000000001", "Builds are slow")
+  expect(isUnsaved(false)).toBe(true)
 })
 
 test("edits made before the first join count, and an untouched scene doesn't", () => {

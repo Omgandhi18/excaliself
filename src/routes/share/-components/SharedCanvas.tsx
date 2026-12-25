@@ -153,7 +153,7 @@ export function SharedCanvas({
   const unsaved = canEdit && room.unsaved
   const isUnsavedInRoom = room.isUnsaved
   const isAtRisk = useCallback(
-    () => canEdit && isUnsavedInRoom(),
+    () => isUnsavedInRoom(canEdit),
     [canEdit, isUnsavedInRoom],
   )
   const guestColor = room.self?.color ?? null
