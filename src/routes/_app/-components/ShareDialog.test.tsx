@@ -5,6 +5,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react"
 import type { ReactNode } from "react"
 import { toast } from "sonner"
@@ -51,7 +52,12 @@ function renderDialog(
   {
     isTeam = false,
     onBeforeCreate,
-  }: { isTeam?: boolean; onBeforeCreate?: () => Promise<void> } = {},
+    hasWorkshop,
+  }: {
+    isTeam?: boolean
+    onBeforeCreate?: () => Promise<void>
+    hasWorkshop?: boolean
+  } = {},
 ) {
   // staleTime pins the seeded cache: with the default 0 the mounted query
   // refetches in the background against the unconfigured getDrawingShare
@@ -70,6 +76,7 @@ function renderDialog(
       open
       onOpenChange={vi.fn()}
       onBeforeCreate={onBeforeCreate}
+      hasWorkshop={hasWorkshop}
     />,
     { wrapper },
   )
@@ -327,4 +334,24 @@ test("the dialog stays busy while the autosave flush is still in the air", async
 
   release()
   await waitFor(() => expect(createShare).toHaveBeenCalledTimes(1))
+})
+
+test("a running workshop is mentioned before sharing a Private drawing stops", async () => {
+  vi.mocked(stopSharing).mockResolvedValue(undefined as never)
+  renderDialog(SHARE, { hasWorkshop: true })
+  fireEvent.click(screen.getByRole("button", { name: "Stop sharing" }))
+  const warning = await screen.findByRole("alertdialog")
+  expect(warning.textContent).toContain("A workshop is running here")
+  expect(stopSharing).not.toHaveBeenCalled()
+
+  fireEvent.click(within(warning).getByRole("button", { name: "Stop sharing" }))
+  await waitFor(() => expect(stopSharing).toHaveBeenCalledTimes(1))
+})
+
+test("in a shared space the workshop goes on, so there is nothing to warn of", async () => {
+  vi.mocked(stopSharing).mockResolvedValue(undefined as never)
+  renderDialog(SHARE, { hasWorkshop: true, isTeam: true })
+  fireEvent.click(screen.getByRole("button", { name: "Stop sharing" }))
+  await waitFor(() => expect(stopSharing).toHaveBeenCalledTimes(1))
+  expect(screen.queryByRole("alertdialog")).toBeNull()
 })

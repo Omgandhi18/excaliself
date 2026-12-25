@@ -944,6 +944,7 @@ export function DrawingCanvas({
           open={shareOpen}
           onOpenChange={setShareOpen}
           onBeforeCreate={flushToServer}
+          hasWorkshop={room.workshop !== null}
         />
       )}
       {canEdit && historyMounted && (

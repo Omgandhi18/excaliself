@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { Check, Copy, Link2, RefreshCw, Users } from "lucide-react"
 import { useState } from "react"
+import { DangerConfirmDialog } from "@/components/danger-confirm-dialog"
 import { useSpaceInfo } from "@/components/space-label"
 import { Button } from "@/components/ui/button"
 import {
@@ -210,6 +211,8 @@ type Props = {
   onOpenChange: (open: boolean) => void
   /** Flushes autosave; once shared, the server refuses classic writes. */
   onBeforeCreate?: () => Promise<void>
+  /** A workshop runs in the drawing now. */
+  hasWorkshop?: boolean
 }
 
 export function ShareDialog({
@@ -218,6 +221,7 @@ export function ShareDialog({
   open,
   onOpenChange,
   onBeforeCreate,
+  hasWorkshop = false,
 }: Props) {
   const { data: share } = useQuery(drawingShareQueryOptions(drawingId))
   const createMutation = useCreateShare(drawingId, {
@@ -271,6 +275,18 @@ export function ShareDialog({
       : viewOnly
         ? m.share_description_view()
         : m.share_description()
+
+  const stopButton = (onClick?: () => void) => (
+    <Button
+      variant="ghost"
+      size="sm"
+      onClick={onClick}
+      disabled={busy}
+      className="text-destructive hover:text-destructive"
+    >
+      {stopMutation.isPending ? m.share_stopping() : m.share_stop()}
+    </Button>
+  )
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -331,15 +347,19 @@ export function ShareDialog({
         </div>
         {shared && (
           <div className="flex min-w-0 items-center justify-between border-t border-border/60 bg-muted/40 px-5 py-3">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => stopMutation.mutate()}
-              disabled={busy}
-              className="text-destructive hover:text-destructive"
-            >
-              {stopMutation.isPending ? m.share_stopping() : m.share_stop()}
-            </Button>
+            {/* Without a link a Private drawing has no Room, and so no workshop. */}
+            {hasWorkshop && !isTeam ? (
+              <DangerConfirmDialog
+                trigger={stopButton()}
+                title={m.share_stop_workshop_title()}
+                description={m.share_stop_workshop_description()}
+                confirmLabel={m.share_stop()}
+                pendingLabel={m.share_stopping()}
+                onConfirm={() => stopMutation.mutateAsync()}
+              />
+            ) : (
+              stopButton(() => stopMutation.mutate())
+            )}
             <Button
               variant="outline"
               size="sm"

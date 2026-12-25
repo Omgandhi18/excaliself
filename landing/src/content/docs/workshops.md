@@ -56,6 +56,12 @@ voting.
 - Guests on a view-only link see the timer and the votes, and can't write or
   vote.
 
+## If the connection drops
+
+The bar and the note you are writing stay. You can go on writing notes: they are
+marked **Not sent yet**, and go out when the connection is back. If a note can't
+be delivered, because the workshop ended meanwhile, the app shows you its text.
+
 ## Good to know
 
 - **End workshop** clears the votes and deletes notes that were not revealed.
@@ -66,3 +72,6 @@ voting.
 - A guest gets their own notes and votes back when they reload, in the same
   browser.
 - One workshop runs in a drawing at a time.
+- A Private drawing needs a share link for a workshop. If you stop sharing it,
+  the workshop disappears for everyone, you included. The app asks first. Hidden
+  notes and votes are kept, and are back when you share the drawing again.
