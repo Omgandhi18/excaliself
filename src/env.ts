@@ -16,6 +16,10 @@ const list = () =>
     )
     .default([])
 
+const iceUrl = z
+  .string()
+  .regex(/^(stun|stuns|turn|turns):\S+$/, "Expected a stun: or turn: address")
+
 // Read up front because the flag decides the shape of the schema below.
 // Empty string counts as unset, matching emptyStringAsUndefined.
 const previewMode = flag().parse(process.env.PREVIEW_MODE || undefined)
@@ -106,6 +110,28 @@ export const env = createEnv({
     MAX_IMAGE_MB: z.coerce.number().int().min(1).max(20).default(4),
     // Seats in one live drawing. One is kept for its owner, so at least 2.
     LIVE_DRAWING_SEATS: z.coerce.number().int().min(2).default(25),
+    // STUN and TURN servers for calls, as the JSON `RTCPeerConnection` takes:
+    // [{"urls":"turn:turn.example.com:3478","username":"u","credential":"p"}]
+    ICE_SERVERS: z
+      .string()
+      .default("[]")
+      .transform((value, ctx) => {
+        try {
+          return JSON.parse(value)
+        } catch {
+          ctx.addIssue({ code: "custom", message: "Expected JSON" })
+          return z.NEVER
+        }
+      })
+      .pipe(
+        z.array(
+          z.strictObject({
+            urls: z.union([iceUrl, z.array(iceUrl).min(1)]),
+            username: z.string().optional(),
+            credential: z.string().optional(),
+          }),
+        ),
+      ),
     // AI in the editor, with the instance's own key. Without one it is hidden.
     ANTHROPIC_API_KEY: z.string().optional(),
     AI_MODEL: z.string().default("claude-opus-5-6"),

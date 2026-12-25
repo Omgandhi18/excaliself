@@ -1281,5 +1281,39 @@
         "countPlural=*": "Vous avez utilisé vos {count} demandes d'IA pour aujourd'hui. Le compteur est remis à zéro à minuit UTC."
       }
     }
-  ]
+  ],
+  "call_title": "Appel",
+  "call_start": "Démarrer un appel",
+  "call_join": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Rejoindre l'appel ({count} personne)",
+        "countPlural=many": "Rejoindre l'appel ({count} personnes)",
+        "countPlural=*": "Rejoindre l'appel ({count} personnes)"
+      }
+    }
+  ],
+  "call_leave": "Quitter l'appel",
+  "call_mic_on": "Activer le micro",
+  "call_mic_off": "Désactiver le micro",
+  "call_screen_on": "Partager votre écran",
+  "call_screen_off": "Arrêter le partage d'écran",
+  "call_screen_taken": "{name} partage son écran. Une seule personne peut partager à la fois.",
+  "call_screen_of": "Écran de {name}",
+  "call_screen_larger": "Agrandir",
+  "call_screen_smaller": "Réduire",
+  "call_you": "Vous",
+  "call_connecting": "Connexion…",
+  "call_person_talking": "{name} : micro activé",
+  "call_person_muted": "{name} : micro désactivé",
+  "call_person_connecting": "{name} : connexion en cours",
+  "call_person_failed": "{name} : aucune connexion. Un réseau entre vous bloque les appels directs. Un administrateur peut configurer un serveur TURN.",
+  "call_limit": "{count} sur {max}. Chaque personne envoie sa voix et son écran directement à toutes les autres : un appel compte donc {max} personnes au plus.",
+  "call_problem_full": "L'appel est complet. Chaque personne s'y connecte directement à toutes les autres : il ne peut pas en accueillir davantage.",
+  "call_problem_denied": "Vous ne pouvez pas rejoindre les appels dans ce dessin.",
+  "call_problem_mic": "Aucun micro. Vérifiez qu'un micro est branché et que votre navigateur autorise ce site à l'utiliser.",
+  "call_problem_insecure": "Les navigateurs n'autorisent le micro et le partage d'écran qu'en HTTPS. Vous pouvez tout de même écouter.",
+  "call_problem_screen": "Votre écran n'a pas pu être partagé."
 }

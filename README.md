@@ -50,6 +50,7 @@ Data lives in memory and is gone when the container stops. For real use, see
 - **The full Excalidraw editor**, with auto-save. Images pasted into a drawing are stored too.
 - **Live collaboration.** Share a drawing by link and edit it together in real time, with live cursors and follow mode. Links can be for members only or for anyone, including guests without an account.
 - **Presentations.** Every frame is a slide: reorder and skip slides, add speaker notes, present full screen or live to the people in the drawing, and export to PDF or PowerPoint.
+- **Calls.** Talk and share a screen with up to 6 people in a live drawing, straight from browser to browser, with no media server.
 - **Team and shared spaces.** A Team space for everyone, next to each member's private space. Admins can add more shared spaces, for a client or a smaller group, and pick who is in each and who can edit or only view. Shared drawings are always live.
 - **Team library.** One Library panel of shapes and icons for the whole team, saved on the server and updated live. Libraries from [libraries.excalidraw.com](https://libraries.excalidraw.com) install into it.
 - **Folders, stars, and recents.** Nest folders and drag drawings between them in the sidebar.
@@ -148,6 +149,7 @@ Docker Compose reads these from `.env`. Coolify sets them for you.
 | `IMAGE_UPLOADS_PER_MINUTE` | No | Image uploads allowed per minute, per IP, in each live drawing (default `30`). See [Environment variables](https://excaliself.com/docs/environment/#limits) |
 | `MAX_IMAGE_MB` | No | Largest image a drawing accepts, in MB, from `1` to `20` (default `4`) |
 | `LIVE_DRAWING_SEATS` | No | People who can be in one live drawing at once (default `25`) |
+| `ICE_SERVERS` | No | STUN and TURN servers for [calls](https://excaliself.com/docs/calls/) between networks, as JSON |
 | `ANTHROPIC_API_KEY` | No | Turns on [AI in the editor](https://excaliself.com/docs/ai/), billed to this key |
 | `AI_MODEL` | No | The Claude model that answers (default `claude-opus-5-6`) |
 | `AI_REQUESTS_PER_DAY` | No | AI requests each member can make in a day (default `50`) |

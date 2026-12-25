@@ -8,8 +8,10 @@ import type {
   ExcalidrawProps,
 } from "@excalidraw/excalidraw/types"
 import { useNavigate } from "@tanstack/react-router"
-import { LogInIcon, PresentationIcon } from "lucide-react"
+import { LogInIcon, PhoneIcon, PresentationIcon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
+import { CallBar } from "@/components/call/CallBar"
+import { CallButton, callLabel, canCall } from "@/components/call/CallButton"
 import { FooterRightPortal } from "@/components/excalidraw-portal"
 import { useFollowStatusFrame } from "@/components/follow-status-frame"
 import { MenuParticipants } from "@/components/menu-participants"
@@ -188,6 +190,15 @@ export function SharedCanvas({
             <MainMenu.Separator />
           </div>
           {isGuest && <MenuSignIn token={token} />}
+          {canCall(room) && room.callState.status === "out" && (
+            <MainMenu.Item
+              className={PRESENCE_MENU_ROW_CLASS}
+              icon={<PhoneIcon className="h-4 w-4" />}
+              onSelect={() => room.call.join()}
+            >
+              {callLabel(room)}
+            </MainMenu.Item>
+          )}
           <MainMenu.Item
             icon={<PresentationIcon className="h-4 w-4" />}
             onSelect={() => setSlidesOpen((open) => !open)}
@@ -209,6 +220,10 @@ export function SharedCanvas({
           <ReconnectingIndicator
             status={connectionStatus}
             unsaved={unsaved}
+            className="order-first mr-3 h-auto self-stretch"
+          />
+          <CallButton
+            room={room}
             className="order-first mr-3 h-auto self-stretch"
           />
           <GuestAttribution token={token} showSignIn={isGuest} />
@@ -261,6 +276,7 @@ export function SharedCanvas({
         {canvasChildren}
       </Excalidraw>
       {embeds.controls}
+      <CallBar room={room} />
       <Presentations
         excalidrawAPI={excalidrawAPI}
         room={room}

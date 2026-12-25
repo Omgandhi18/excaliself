@@ -1281,5 +1281,39 @@
         "countPlural=*": "Ya has usado tus {count} solicitudes de IA de hoy. Se restablecen a medianoche UTC."
       }
     }
-  ]
+  ],
+  "call_title": "Llamada",
+  "call_start": "Iniciar una llamada",
+  "call_join": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Unirse a la llamada ({count} persona)",
+        "countPlural=many": "Unirse a la llamada ({count} personas)",
+        "countPlural=*": "Unirse a la llamada ({count} personas)"
+      }
+    }
+  ],
+  "call_leave": "Salir de la llamada",
+  "call_mic_on": "Activar el micrófono",
+  "call_mic_off": "Desactivar el micrófono",
+  "call_screen_on": "Compartir tu pantalla",
+  "call_screen_off": "Dejar de compartir tu pantalla",
+  "call_screen_taken": "{name} está compartiendo su pantalla. Solo puede compartir una persona a la vez.",
+  "call_screen_of": "Pantalla de {name}",
+  "call_screen_larger": "Ampliar",
+  "call_screen_smaller": "Reducir",
+  "call_you": "Tú",
+  "call_connecting": "Conectando…",
+  "call_person_talking": "{name}: micrófono activado",
+  "call_person_muted": "{name}: micrófono desactivado",
+  "call_person_connecting": "{name}: conectando",
+  "call_person_failed": "{name}: sin conexión. Una red entre ustedes bloquea las llamadas directas. Un administrador puede configurar un servidor TURN.",
+  "call_limit": "{count} de {max}. Cada persona envía su voz y su pantalla directamente a las demás, por eso una llamada tiene {max} personas como máximo.",
+  "call_problem_full": "La llamada está completa. En ella todos se conectan directamente entre sí, por lo que no admite a más personas.",
+  "call_problem_denied": "No puedes unirte a llamadas en este dibujo.",
+  "call_problem_mic": "No hay micrófono. Comprueba que haya uno conectado y que el navegador permita que este sitio lo use.",
+  "call_problem_insecure": "Los navegadores solo permiten el micrófono y compartir pantalla mediante HTTPS. Aun así, puedes escuchar.",
+  "call_problem_screen": "No se pudo compartir tu pantalla."
 }

@@ -1203,5 +1203,37 @@
         "countPlural=*": "你今天的 {count} 次 AI 请求已用完。将于 UTC 午夜重置。"
       }
     }
-  ]
+  ],
+  "call_title": "通话",
+  "call_start": "发起通话",
+  "call_join": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "加入通话（{count} 人）"
+      }
+    }
+  ],
+  "call_leave": "离开通话",
+  "call_mic_on": "打开麦克风",
+  "call_mic_off": "关闭麦克风",
+  "call_screen_on": "共享屏幕",
+  "call_screen_off": "停止共享屏幕",
+  "call_screen_taken": "{name} 正在共享屏幕。一次只能由一人共享。",
+  "call_screen_of": "{name} 的屏幕",
+  "call_screen_larger": "放大",
+  "call_screen_smaller": "缩小",
+  "call_you": "你",
+  "call_connecting": "正在连接…",
+  "call_person_talking": "{name}：麦克风已打开",
+  "call_person_muted": "{name}：麦克风已关闭",
+  "call_person_connecting": "{name}：正在连接",
+  "call_person_failed": "{name}：无法连接。你们之间的网络阻止了直接通话。管理员可以设置 TURN 服务器。",
+  "call_limit": "{count} / {max}。每个人都会将语音和屏幕直接发送给其他所有人，因此一次通话最多 {max} 人。",
+  "call_problem_full": "通话人数已满。通话中的每个人都与其他人直接连接，因此无法再加入更多人。",
+  "call_problem_denied": "你无法加入此绘图中的通话。",
+  "call_problem_mic": "没有麦克风。请检查是否已连接麦克风，以及浏览器是否允许此网站使用它。",
+  "call_problem_insecure": "浏览器仅允许通过 HTTPS 使用麦克风和屏幕共享。你仍然可以收听。",
+  "call_problem_screen": "无法共享你的屏幕。"
 }

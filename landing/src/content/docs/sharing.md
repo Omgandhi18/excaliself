@@ -4,7 +4,9 @@ description: Edit a drawing together in real time, with members or with guests w
 ---
 
 Everyone in a drawing sees the cursors and edits of the others as they happen.
-Follow mode lets you watch a collaborator's view.
+Follow mode lets you watch a collaborator's view. You can also
+[present slides](/docs/presentations/#present-live) and
+[talk](/docs/calls/) to each other.
 
 ## Private drawings
 

@@ -82,6 +82,14 @@ Optional.
 | `MAX_IMAGE_MB` | Largest image a drawing accepts, in MB: a whole number from `1` to `20` (default `4`). A drawing stores up to 20 MB of images in all, whatever this is. Behind nginx, the `client_max_body_size 32m` from the [reverse proxy](/docs/docker-compose/#reverse-proxy) example is enough for images added in the editor, at any value |
 | `LIVE_DRAWING_SEATS` | People who can be in one [live drawing](/docs/sharing/) at once (default `25`, at least `2`). One seat is kept for the owner. Each person's edits and pointer go to everyone else, so a bigger drawing asks more of the server and of each browser |
 
+## Calls
+
+Optional. See [Calls and screen sharing](/docs/calls/#set-it-up).
+
+| Variable | Description |
+|---|---|
+| `ICE_SERVERS` | STUN and TURN servers for calls between networks, as JSON: `[{"urls":"turn:turn.example.com:3478","username":"u","credential":"p"}]`. Without it, calls work on one network only |
+
 ## AI in the editor
 
 Optional. The tools are hidden until the key is set. See

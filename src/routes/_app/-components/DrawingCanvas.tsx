@@ -12,12 +12,15 @@ import {
   HistoryIcon,
   MessageSquareIcon,
   PanelLeftIcon,
+  PhoneIcon,
   PresentationIcon,
   Share2Icon,
   Users,
 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
+import { CallBar } from "@/components/call/CallBar"
+import { CallButton, callLabel, canCall } from "@/components/call/CallButton"
 import { FooterRightPortal } from "@/components/excalidraw-portal"
 import { useFollowStatusFrame } from "@/components/follow-status-frame"
 import { MenuParticipants } from "@/components/menu-participants"
@@ -111,6 +114,9 @@ const SHARE_LABEL_CLASS = "@max-6xl/canvas:hidden"
 const SHARE_MENU_ITEM_CLASS = "@5xl/canvas:hidden!"
 const PRESENCE_CLASS = "@max-[77rem]/canvas:hidden"
 const PRESENCE_MENU_ROW_CLASS = "@min-[77rem]/canvas:hidden!"
+// From where it fits beside a full row of avatars.
+const SLIDES_BUTTON_CLASS = "@max-[84rem]/canvas:hidden"
+const SLIDES_MENU_ITEM_CLASS = "@min-[84rem]/canvas:hidden!"
 // On a phone, view mode shows a button to leave it, which a read-only canvas
 // can't do.
 const READ_ONLY_CLASS = "[&_button.disable-view-mode]:hidden!"
@@ -625,7 +631,7 @@ export function DrawingCanvas({
             aria-label={m.slides_title()}
             aria-pressed={slidesOpen}
             title={m.slides_title()}
-            className={cn("px-2.5", SHARE_BUTTON_CLASS)}
+            className={cn("px-2.5", SLIDES_BUTTON_CLASS)}
           >
             <PresentationIcon className="h-3.5 w-3.5" />
           </Button>
@@ -693,8 +699,17 @@ export function DrawingCanvas({
           >
             {m.comments_title()}
           </MainMenu.Item>
+          {canCall(room) && room.callState.status === "out" && (
+            <MainMenu.Item
+              className={SHARE_MENU_ITEM_CLASS}
+              icon={<PhoneIcon className="h-4 w-4" />}
+              onSelect={() => room.call.join()}
+            >
+              {callLabel(room)}
+            </MainMenu.Item>
+          )}
           <MainMenu.Item
-            className={readOnly ? undefined : SHARE_MENU_ITEM_CLASS}
+            className={readOnly ? undefined : SLIDES_MENU_ITEM_CLASS}
             icon={<PresentationIcon className="h-4 w-4" />}
             onSelect={toggleSlides}
           >
@@ -745,6 +760,10 @@ export function DrawingCanvas({
             <ReconnectingIndicator
               status={connectionStatus}
               unsaved={unsaved}
+              className="order-first mr-2 h-auto self-stretch"
+            />
+            <CallButton
+              room={room}
               className="order-first mr-2 h-auto self-stretch"
             />
             {canEdit && (
@@ -829,6 +848,7 @@ export function DrawingCanvas({
         panelOpen={commentsOpen}
         onPanelOpenChange={setCommentsOpen}
       />
+      <CallBar room={room} />
       <Presentations
         excalidrawAPI={excalidrawAPI}
         room={room}

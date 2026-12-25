@@ -8,8 +8,8 @@ put what you want to show in it, and it is in the deck.
 
 ## The Slides panel
 
-Click **Slides** in the top-right corner of the drawing. On a narrow window,
-open the main menu and click **Slides**.
+Open the main menu and click **Slides**. On a wide window, it is also a button
+in the top-right corner of the drawing.
 
 - **Order.** New slides come in the order they lie on the canvas: row by row,
   left to right. Drag a slide to move it, or use its arrows. After you move

@@ -16,11 +16,13 @@ import type {
   UserToFollow,
 } from "@excalidraw/excalidraw/types"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCall } from "@/features/call/use-call"
 import { createReconnectBackoff } from "@/lib/socket/backoff"
 import { createHeartbeat, type Heartbeat } from "@/lib/socket/heartbeat"
 import { toCollaborators } from "./collaborators"
 import { createDelivery } from "./delivery"
 import type {
+  CallMember,
   ClientMessage,
   Participant,
   PointerUpdate,
@@ -47,6 +49,8 @@ import { useRoomFiles } from "./use-room-files"
 
 /** Drop (not queue) cursor/viewport frames past this; they supersede themselves. */
 const BACKPRESSURE_BYTES = 8 * 1024
+
+const NO_CALL: CallMember[] = []
 
 /** How often `unsaved` is worked out. */
 const UNSAVED_CHECK_MS = 1_000
@@ -115,6 +119,7 @@ export function useRoom(options: {
   const [canEdit, setCanEdit] = useState<boolean | null>(null)
   const [unsaved, setUnsaved] = useState(false)
   const [presentation, setPresentation] = useState<Presentation | null>(null)
+  const [callMembers, setCallMembers] = useState(NO_CALL)
 
   const socketRef = useRef<WebSocket | null>(null)
   const broadcasterRef = useRef(createSceneBroadcaster())
@@ -188,6 +193,18 @@ export function useRoom(options: {
   const send = useCallback(
     (message: ClientMessage) => sendFrame(JSON.stringify(message)),
     [sendFrame],
+  )
+
+  const { state: callState, call } = useCall(send)
+
+  /** What the Room says is going on besides drawing. */
+  const setActivity = useCallback(
+    (activity: { presentation?: Presentation; call?: CallMember[] }) => {
+      setPresentation(activity.presentation ?? null)
+      setCallMembers(activity.call ?? NO_CALL)
+      call.roster(activity.call ?? NO_CALL)
+    },
+    [call],
   )
 
   const isBackedUp = useCallback(
@@ -356,7 +373,8 @@ export function useRoom(options: {
   const forgetConnection = useCallback(() => {
     selfConnectionIdRef.current = null
     setSelfConnectionId(null)
-    setPresentation(null)
+    call.disconnected()
+    setActivity({})
     pointersRef.current.clear()
     heldRef.current = []
     setRoster([])
@@ -368,7 +386,7 @@ export function useRoom(options: {
     broadcasterRef.current = createSceneBroadcaster()
     deliveryRef.current.disconnected()
     sceneInitializedRef.current = false
-  }, [setRoster])
+  }, [setRoster, call, setActivity])
 
   useEffect(() => {
     if (!room) return
@@ -441,7 +459,8 @@ export function useRoom(options: {
             setSelfConnectionId(message.payload.connectionId)
             setRoster(message.payload.participants)
             setCanEdit(message.payload.canEdit)
-            setPresentation(message.payload.presentation ?? null)
+            call.connected(message.payload.connectionId)
+            setActivity(message.payload)
             if (presentingRef.current !== null)
               send({
                 type: "PRESENT",
@@ -451,7 +470,13 @@ export function useRoom(options: {
 
           case "PARTICIPANTS":
             setRoster(message.payload.participants)
-            setPresentation(message.payload.presentation ?? null)
+            setActivity(message.payload)
+            return
+
+          case "CALL_JOINED":
+          case "CALL_REFUSED":
+          case "SIGNAL":
+            call.receive(message)
             return
 
           case "MOUSE_LOCATION": {
@@ -477,6 +502,13 @@ export function useRoom(options: {
 
         // Terminal only before the first join; a rejoining tab may beat the
         // server's release of its old seat and must keep its canvas.
+        const isFinal =
+          (event.code === ROOM_FULL_CLOSE_CODE && !everJoined) ||
+          event.code === LINK_DEAD_CLOSE_CODE ||
+          event.code === DRAWING_TRASHED_CLOSE_CODE ||
+          event.code === SCENE_UNREADABLE_CLOSE_CODE
+        // Nobody is there to talk to, so the microphone goes off.
+        if (isFinal) call.leave()
         if (event.code === ROOM_FULL_CLOSE_CODE && !everJoined) {
           onRoomFullRef.current()
           return
@@ -509,6 +541,7 @@ export function useRoom(options: {
       socketRef.current?.close()
       socketRef.current = null
       participantsRef.current = []
+      call.leave()
       forgetConnection()
       // A stopped share must not leave "Reconnecting…" up.
       setConnectionStatus("connecting")
@@ -521,6 +554,8 @@ export function useRoom(options: {
     applyToCanvas,
     forgetConnection,
     settleFlushes,
+    call,
+    setActivity,
   ])
 
   // Polled, as edits and answers come too often for React state.
@@ -622,6 +657,9 @@ export function useRoom(options: {
       imagesLoaded,
       presentation,
       present,
+      call,
+      callState,
+      callMembers,
     }),
     [
       self,
@@ -643,6 +681,9 @@ export function useRoom(options: {
       imagesLoaded,
       presentation,
       present,
+      call,
+      callState,
+      callMembers,
     ],
   )
 }

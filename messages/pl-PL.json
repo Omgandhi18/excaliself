@@ -1320,5 +1320,40 @@
         "countPlural=*": "Wykorzystano dzisiejsze {count} prośby do AI. Limit odnowi się o północy UTC."
       }
     }
-  ]
+  ],
+  "call_title": "Rozmowa",
+  "call_start": "Rozpocznij rozmowę",
+  "call_join": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Dołącz do rozmowy ({count} osoba)",
+        "countPlural=few": "Dołącz do rozmowy ({count} osoby)",
+        "countPlural=many": "Dołącz do rozmowy ({count} osób)",
+        "countPlural=*": "Dołącz do rozmowy ({count} osoby)"
+      }
+    }
+  ],
+  "call_leave": "Opuść rozmowę",
+  "call_mic_on": "Włącz mikrofon",
+  "call_mic_off": "Wyłącz mikrofon",
+  "call_screen_on": "Udostępnij ekran",
+  "call_screen_off": "Zakończ udostępnianie ekranu",
+  "call_screen_taken": "{name} udostępnia ekran. Naraz może udostępniać tylko jedna osoba.",
+  "call_screen_of": "Ekran: {name}",
+  "call_screen_larger": "Powiększ",
+  "call_screen_smaller": "Pomniejsz",
+  "call_you": "Ty",
+  "call_connecting": "Łączenie…",
+  "call_person_talking": "{name}: mikrofon włączony",
+  "call_person_muted": "{name}: mikrofon wyłączony",
+  "call_person_connecting": "{name}: łączenie",
+  "call_person_failed": "{name}: brak połączenia. Sieć między wami blokuje bezpośrednie rozmowy. Administrator może skonfigurować serwer TURN.",
+  "call_limit": "{count} z {max}. Każdy wysyła głos i ekran bezpośrednio do wszystkich pozostałych, dlatego w rozmowie może być najwyżej {max} osób.",
+  "call_problem_full": "Rozmowa jest pełna. Wszyscy łączą się w niej bezpośrednio ze sobą, więc nie zmieści się więcej osób.",
+  "call_problem_denied": "Nie możesz dołączać do rozmów w tym rysunku.",
+  "call_problem_mic": "Brak mikrofonu. Sprawdź, czy jest podłączony i czy przeglądarka pozwala tej stronie go używać.",
+  "call_problem_insecure": "Przeglądarki pozwalają na mikrofon i udostępnianie ekranu tylko przez HTTPS. Nadal możesz słuchać.",
+  "call_problem_screen": "Nie udało się udostępnić ekranu."
 }

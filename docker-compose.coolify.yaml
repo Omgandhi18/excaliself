@@ -31,6 +31,8 @@ services:
       - IMAGE_UPLOADS_PER_MINUTE=${IMAGE_UPLOADS_PER_MINUTE:-}
       - MAX_IMAGE_MB=${MAX_IMAGE_MB:-}
       - LIVE_DRAWING_SEATS=${LIVE_DRAWING_SEATS:-}
+      # Optional STUN and TURN servers for calls, see https://excaliself.com/docs/calls/
+      - ICE_SERVERS=${ICE_SERVERS:-}
       # Optional AI tools, see https://excaliself.com/docs/ai/
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - AI_MODEL=${AI_MODEL:-}

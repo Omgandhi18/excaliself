@@ -42,6 +42,7 @@ docker run --rm -p 127.0.0.1:3000:3000 -e PREVIEW_MODE=true ghcr.io/maciekzygmun
 - **完整的 Excalidraw 编辑功能**：绘图会自动保存，粘贴到画布中的图片也会一并保存。
 - **实时协作**：通过链接分享绘图，即可多人同时编辑，查看彼此的光标位置，并使用跟随模式。分享链接既可以设为仅限成员访问，也可以向所有人开放，包括没有账号的访客。
 - **演示文稿**：每个画框就是一张幻灯片。可以调整顺序、跳过幻灯片、添加演讲者备注，全屏演示或向绘图中的其他人实时演示，并导出为 PDF 或 PowerPoint。
+- **通话**：在实时绘图中，最多 6 人可以语音通话并共享屏幕。数据直接在浏览器之间传输，无需媒体服务器。
 - **团队空间**：每位成员都有自己的私人空间，也可以在所有成员均可查看和编辑的团队空间中协作。团队空间中的绘图始终开启实时协作。
 - **团队素材库**：全体成员共用一个素材库面板，其中的图形和图标保存在服务器上，并实时同步更新。也可以从 [libraries.excalidraw.com](https://libraries.excalidraw.com) 安装素材库。
 - **文件夹、收藏与最近使用**：支持在侧边栏中创建多级文件夹，通过拖放在文件夹之间移动绘图。
@@ -108,6 +109,7 @@ Coolify 会创建数据库、生成密钥并分配域名，因此不需要额外
 | `IMAGE_UPLOADS_PER_MINUTE` | 否 | 每个实时绘图中每个 IP 每分钟可上传的图片数，默认为 `30`，参阅[英文环境变量文档](https://excaliself.com/docs/environment/#limits) |
 | `MAX_IMAGE_MB` | 否 | 绘图可接受的单张图片大小上限，单位为 MB，取值 `1` 到 `20`，默认为 `4` |
 | `LIVE_DRAWING_SEATS` | 否 | 一个实时绘图可同时容纳的人数，默认为 `25` |
+| `ICE_SERVERS` | 否 | 跨网络[通话](https://excaliself.com/docs/calls/)所用的 STUN 和 TURN 服务器，JSON 格式 |
 | `ANTHROPIC_API_KEY` | 否 | 启用[编辑器中的 AI](https://excaliself.com/docs/ai/)，费用计入此密钥 |
 | `AI_MODEL` | 否 | 用于回答的 Claude 模型，默认为 `claude-opus-5-6` |
 | `AI_REQUESTS_PER_DAY` | 否 | 每位成员每天可发起的 AI 请求数，默认为 `50` |

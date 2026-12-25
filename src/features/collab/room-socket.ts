@@ -35,6 +35,8 @@ import {
   SERVER_RESTART_CLOSE_REASON,
 } from "@/lib/socket/shutdown"
 
+rooms.iceServers = env.ICE_SERVERS
+
 /** Keyed by drawing, not crossws's default pathname, so a new token keeps the room. */
 const namespaceFor = (roomId: string) => `room:${roomId}`
 

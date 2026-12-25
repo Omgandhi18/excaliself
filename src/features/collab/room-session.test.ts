@@ -6,6 +6,7 @@ import type { SceneElement, ServerMessage } from "./protocol"
 import {
   DRAWING_TRASHED_CLOSE_CODE,
   LINK_DEAD_CLOSE_CODE,
+  MAX_CALL_PARTICIPANTS,
   ROOM_TOPIC,
   SCENE_UNREADABLE_CLOSE_CODE,
   SCENE_UNREADABLE_CLOSE_REASON,
@@ -2590,4 +2591,112 @@ test("a presentation ends when its presenter leaves", async () => {
 
   await receiveFromPeer(registry, ROOM, grace, present("frame-3"))
   expect(registry.rooms.get(ROOM)?.presentation?.slideId).toBe("frame-3")
+})
+
+// --- calls ---------------------------------------------------------------
+
+const inCall = (state: { mic?: boolean; screen?: boolean } | null) =>
+  JSON.stringify({ type: "CALL", payload: { state } })
+const signalTo = (to: string) =>
+  JSON.stringify({
+    type: "SIGNAL",
+    payload: { to, signal: { description: { type: "offer", sdp: "v=0" } } },
+  })
+const callIn = (registry: RoomRegistry) => [
+  ...(registry.rooms.get(ROOM)?.call.keys() ?? []),
+]
+
+test("joining a call answers with the servers, then tells the room", async () => {
+  const registry = emptyRegistry()
+  registry.iceServers = [{ urls: "turn:turn.example.com", credential: "p" }]
+  const ada = fakePeer("peer-ada")
+  const grace = fakePeer("peer-grace")
+  await joinRoom(registry, ROOM, ada, member("Ada"))
+  await joinRoom(registry, ROOM, grace, member("Grace"))
+  await receiveFromPeer(registry, ROOM, ada, inCall({}))
+
+  expect(framesOf(ada, "CALL_JOINED")).toEqual([
+    { type: "CALL_JOINED", payload: { iceServers: registry.iceServers } },
+  ])
+  const roster = ada.published.at(-1)?.data
+  expect(roster?.payload).toMatchObject({
+    call: [{ connectionId: "peer-ada", mic: false, screen: false }],
+  })
+  // The credential is for those in the call.
+  expect(JSON.stringify([ada.published, grace.sent])).not.toContain("turn:")
+
+  await receiveFromPeer(registry, ROOM, ada, inCall({ mic: true }))
+  expect(framesOf(ada, "CALL_JOINED")).toHaveLength(1)
+  expect(ada.published.at(-1)?.data.payload).toMatchObject({
+    call: [{ connectionId: "peer-ada", mic: true, screen: false }],
+  })
+
+  await leaveRoom(registry, ROOM, ada)
+  expect(ada.published.at(-1)?.data.payload).not.toHaveProperty("call")
+})
+
+test("members and guests who can edit may call; view-only guests may not", async () => {
+  const registry = emptyRegistry()
+  const seats = [
+    ["viewer", { ...member("Vera"), canEdit: false }, true],
+    ["editor-guest", guest, true],
+    ["view-guest", { ...guest, canEdit: false }, false],
+  ] as const
+  for (const [id, identity, allowed] of seats) {
+    const peer = fakePeer(id)
+    await joinRoom(registry, ROOM, peer, identity)
+    await receiveFromPeer(registry, ROOM, peer, inCall({ mic: true }))
+    expect(callIn(registry).includes(id)).toBe(allowed)
+    expect(framesOf(peer, "CALL_REFUSED")).toEqual(
+      allowed ? [] : [{ type: "CALL_REFUSED", payload: { full: false } }],
+    )
+  }
+})
+
+test("a full call refuses the next person until someone leaves", async () => {
+  const registry = emptyRegistry()
+  const peers = await Promise.all(
+    Array.from({ length: MAX_CALL_PARTICIPANTS + 1 }, async (_, i) => {
+      const peer = fakePeer(`peer-${i}`)
+      await joinRoom(registry, ROOM, peer, member(`P${i}`))
+      await receiveFromPeer(registry, ROOM, peer, inCall({}))
+      return peer
+    }),
+  )
+  const last = peers[MAX_CALL_PARTICIPANTS]
+  expect(callIn(registry)).toHaveLength(MAX_CALL_PARTICIPANTS)
+  expect(framesOf(last, "CALL_REFUSED")).toEqual([
+    { type: "CALL_REFUSED", payload: { full: true } },
+  ])
+
+  await receiveFromPeer(registry, ROOM, peers[0], inCall(null))
+  await receiveFromPeer(registry, ROOM, last, inCall({}))
+  expect(callIn(registry)).toContain(last.id)
+})
+
+test("a signal reaches one person, and only between people in the call", async () => {
+  const registry = emptyRegistry()
+  const [ada, grace, outsider] = ["ada", "grace", "outsider"].map((id) =>
+    fakePeer(id),
+  )
+  for (const peer of [ada, grace, outsider])
+    await joinRoom(registry, ROOM, peer, member(peer.id))
+  await receiveFromPeer(registry, ROOM, ada, inCall({}))
+  await receiveFromPeer(registry, ROOM, ada, signalTo("grace"))
+  expect(framesOf(grace, "SIGNAL")).toEqual([])
+
+  await receiveFromPeer(registry, ROOM, grace, inCall({}))
+  await receiveFromPeer(registry, ROOM, ada, signalTo("grace"))
+  await receiveFromPeer(registry, ROOM, outsider, signalTo("grace"))
+  await receiveFromPeer(registry, ROOM, ada, signalTo("outsider"))
+  expect(framesOf(grace, "SIGNAL")).toEqual([
+    {
+      type: "SIGNAL",
+      payload: {
+        from: "ada",
+        signal: { description: { type: "offer", sdp: "v=0" } },
+      },
+    },
+  ])
+  expect(framesOf(outsider, "SIGNAL")).toEqual([])
 })

@@ -28,12 +28,14 @@ instance:
    reopens the slot.
 7. A presentation started by one peer reaches the other and a later joiner,
    and ends when its presenter's socket closes.
-8. A joiner is handed the room's scene as `SCENE_INIT`.
-9. An edit by one peer reaches the other, is never echoed back to its sender,
+8. Two peers in a call get the call's settings and each other's signals, and a
+   third peer gets neither.
+9. A joiner is handed the room's scene as `SCENE_INIT`.
+10. An edit by one peer reaches the other, is never echoed back to its sender,
    and is what a third peer joining afterwards is initialized from.
-10. An edit that loses reconciliation is refused, and the room hands its sender
+11. An edit that loses reconciliation is refused, and the room hands its sender
    the version that won.
-11. The last socket out flushes the room's scene to `drawings.data`,
+12. The last socket out flushes the room's scene to `drawings.data`,
     and the flush is elements-only — `appState` comes through untouched. This
     one reads Postgres directly, so it is skipped when `DATABASE_URL` is unset.
 

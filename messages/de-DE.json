@@ -1242,5 +1242,38 @@
         "countPlural=*": "Du hast alle {count} KI-Anfragen für heute verbraucht. Um Mitternacht (UTC) geht es weiter."
       }
     }
-  ]
+  ],
+  "call_title": "Anruf",
+  "call_start": "Anruf starten",
+  "call_join": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Am Anruf teilnehmen ({count} Person)",
+        "countPlural=*": "Am Anruf teilnehmen ({count} Personen)"
+      }
+    }
+  ],
+  "call_leave": "Anruf verlassen",
+  "call_mic_on": "Mikrofon einschalten",
+  "call_mic_off": "Mikrofon ausschalten",
+  "call_screen_on": "Bildschirm teilen",
+  "call_screen_off": "Bildschirmfreigabe beenden",
+  "call_screen_taken": "{name} teilt gerade den Bildschirm. Es kann immer nur eine Person teilen.",
+  "call_screen_of": "Bildschirm von {name}",
+  "call_screen_larger": "Vergrößern",
+  "call_screen_smaller": "Verkleinern",
+  "call_you": "Du",
+  "call_connecting": "Verbindung wird hergestellt…",
+  "call_person_talking": "{name}: Mikrofon an",
+  "call_person_muted": "{name}: Mikrofon aus",
+  "call_person_connecting": "{name}: wird verbunden",
+  "call_person_failed": "{name}: keine Verbindung. Ein Netzwerk zwischen euch blockiert direkte Anrufe. Ein Admin kann einen TURN-Server einrichten.",
+  "call_limit": "{count} von {max}. Alle senden Ton und Bildschirm direkt an alle anderen, daher hat ein Anruf höchstens {max} Personen.",
+  "call_problem_full": "Der Anruf ist voll. Alle darin sind direkt miteinander verbunden, daher passt niemand mehr hinein.",
+  "call_problem_denied": "Du kannst in dieser Zeichnung nicht an Anrufen teilnehmen.",
+  "call_problem_mic": "Kein Mikrofon. Prüfe, ob eines angeschlossen ist und ob dein Browser dieser Seite den Zugriff erlaubt.",
+  "call_problem_insecure": "Browser erlauben Mikrofon und Bildschirmfreigabe nur über HTTPS. Zuhören kannst du trotzdem.",
+  "call_problem_screen": "Dein Bildschirm konnte nicht geteilt werden."
 }

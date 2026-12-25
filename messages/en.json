@@ -1242,5 +1242,38 @@
         "countPlural=*": "You have used all {count} of your AI requests for today. They reset at midnight UTC."
       }
     }
-  ]
+  ],
+  "call_title": "Call",
+  "call_start": "Start a call",
+  "call_join": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Join the call ({count} person)",
+        "countPlural=*": "Join the call ({count} people)"
+      }
+    }
+  ],
+  "call_leave": "Leave the call",
+  "call_mic_on": "Turn on microphone",
+  "call_mic_off": "Turn off microphone",
+  "call_screen_on": "Share your screen",
+  "call_screen_off": "Stop sharing your screen",
+  "call_screen_taken": "{name} is sharing their screen. One person can share at a time.",
+  "call_screen_of": "{name}'s screen",
+  "call_screen_larger": "Make larger",
+  "call_screen_smaller": "Make smaller",
+  "call_you": "You",
+  "call_connecting": "Connecting…",
+  "call_person_talking": "{name}: microphone on",
+  "call_person_muted": "{name}: microphone off",
+  "call_person_connecting": "{name}: connecting",
+  "call_person_failed": "{name}: no connection. A network between you blocks direct calls. An admin can set up a TURN server.",
+  "call_limit": "{count} of {max}. Everyone sends their voice and screen straight to everyone else, so a call has up to {max} people.",
+  "call_problem_full": "The call is full. Everyone in it connects straight to everyone else, so it can't take more people.",
+  "call_problem_denied": "You can't join calls in this drawing.",
+  "call_problem_mic": "No microphone. Check that one is connected and that your browser lets this site use it.",
+  "call_problem_insecure": "Browsers allow the microphone and screen sharing only over HTTPS. You can still listen.",
+  "call_problem_screen": "Your screen couldn't be shared."
 }

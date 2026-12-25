@@ -438,6 +438,30 @@ const checks: {
     },
   },
   {
+    name: "two people in a call reach each other, and a bystander hears nothing",
+    run: async (token, url) => {
+      const [a, b, bystander] = await Promise.all(
+        [0, 1, 2].map(() => Peer.connect(socketUrl(url, token))),
+      )
+      const [aId, bId] = await Promise.all(
+        [a, b].map(
+          async (peer) =>
+            (await peer.expect("ROOM_JOINED")).payload.connectionId as string,
+        ),
+      )
+      const state = { mic: false, screen: false }
+      a.send({ type: "CALL", payload: { state } })
+      b.send({ type: "CALL", payload: { state } })
+      await Promise.all([a.expect("CALL_JOINED"), b.expect("CALL_JOINED")])
+      const signal = { description: { type: "offer", sdp: "smoke" } }
+      a.send({ type: "SIGNAL", payload: { to: bId, signal } })
+      await b.expect("SIGNAL", (f) => f.payload.from === aId)
+      if (bystander.frames.some((f) => /^(SIGNAL|CALL_)/.test(f.type)))
+        throw new Error("a bystander was sent call traffic")
+      for (const peer of [a, b, bystander]) peer.close()
+    },
+  },
+  {
     name: "a joiner is handed the room's scene",
     run: async (token, url) => {
       const peer = await Peer.connect(socketUrl(url, token))

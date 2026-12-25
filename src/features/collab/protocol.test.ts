@@ -380,3 +380,45 @@ test("the roster carries a presentation, and drops a malformed one", () => {
   })
   expect(parse({ connectionId: 1 })?.payload).toEqual({ participants: [] })
 })
+
+test("a signal is rebuilt from known fields, within its size", () => {
+  const parse = (signal: unknown) =>
+    parseClientMessage(
+      JSON.stringify({ type: "SIGNAL", payload: { to: "peer-b", signal } }),
+    )
+  expect(
+    parse({ description: { type: "offer", sdp: "v=0", extra: 1 } })?.payload,
+  ).toEqual({
+    to: "peer-b",
+    signal: { description: { type: "offer", sdp: "v=0" } },
+  })
+  expect(parse({ candidate: { candidate: "c", sdpMid: 5 } })?.payload).toEqual({
+    to: "peer-b",
+    signal: {
+      candidate: {
+        candidate: "c",
+        sdpMid: null,
+        sdpMLineIndex: null,
+        usernameFragment: null,
+      },
+    },
+  })
+  for (const bad of [
+    null,
+    {},
+    { description: { type: "rollback", sdp: "" } },
+    { description: { type: "offer", sdp: "x".repeat(64_001) } },
+    { candidate: { candidate: "x".repeat(1_001) } },
+  ])
+    expect(parse(bad)).toBeNull()
+})
+
+test("a call state is two flags, or null to leave", () => {
+  const parse = (state: unknown) =>
+    parseClientMessage(JSON.stringify({ type: "CALL", payload: { state } }))
+  expect(parse({ mic: true, screen: "yes" })?.payload).toEqual({
+    state: { mic: true, screen: false },
+  })
+  expect(parse(null)?.payload).toEqual({ state: null })
+  expect(parse("on")).toBeNull()
+})

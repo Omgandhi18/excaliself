@@ -58,6 +58,36 @@ export type SceneBounds = readonly [number, number, number, number]
 /** Who presents to the Room now, and the frame they are on. */
 export type Presentation = { connectionId: string; slideId: string }
 
+/** What someone in the call sends: their voice, their screen, or neither. */
+export type CallPresence = { mic: boolean; screen: boolean }
+
+/**
+ * Everyone in a call sends their voice and screen to everyone else, as no
+ * server mixes them. Past this, a usual home upload can't keep up.
+ */
+export const MAX_CALL_PARTICIPANTS = 6
+
+export type CallMember = CallPresence & { connectionId: string }
+
+/** A STUN or TURN server, as `RTCPeerConnection` takes it. */
+export type IceServer = {
+  urls: string | string[]
+  username?: string
+  credential?: string
+}
+
+/** What two people in a call tell each other to connect directly. */
+export type Signal =
+  | { description: { type: "offer" | "answer"; sdp: string } }
+  | {
+      candidate: {
+        candidate: string
+        sdpMid: string | null
+        sdpMLineIndex: number | null
+        usernameFragment: string | null
+      }
+    }
+
 export type ClientMessage =
   /** Sent once on open with the guest's stored name. */
   | { type: "JOIN"; payload: { name: string } }
@@ -73,6 +103,10 @@ export type ClientMessage =
   | { type: "USER_VISIBLE_SCENE_BOUNDS"; payload: { bounds: SceneBounds } }
   /** The slide this tab presents to the Room now; null when it stopped. */
   | { type: "PRESENT"; payload: { slideId: string | null } }
+  /** Joins the Room's call, or changes what this tab sends; null leaves. */
+  | { type: "CALL"; payload: { state: CallPresence | null } }
+  /** For one other person in the call. The Room passes it on unread. */
+  | { type: "SIGNAL"; payload: { to: string; signal: Signal } }
   /** Empty payload, so every message has the same shape. */
   | { type: "PING"; payload: Record<string, never> }
 
@@ -86,15 +120,19 @@ export type ServerMessage =
         canEdit: boolean
         /** Missing when nobody presents. */
         presentation?: Presentation
+        /** Missing when there is no call. */
+        call?: CallMember[]
       }
     }
-  /** Carries the presentation, as whoever gives it may be who just left. */
+  /** Carries the presentation and the call, which end as people leave. */
   | {
       type: "PARTICIPANTS"
       payload: {
         participants: Participant[]
         /** Missing when nobody presents. */
         presentation?: Presentation
+        /** Missing when there is no call. */
+        call?: CallMember[]
       }
     }
   | {
@@ -116,6 +154,11 @@ export type ServerMessage =
       type: "USER_VISIBLE_SCENE_BOUNDS"
       payload: { connectionId: string; bounds: SceneBounds }
     }
+  /** This tab is in the call. Only it gets these, as they can hold a password. */
+  | { type: "CALL_JOINED"; payload: { iceServers: IceServer[] } }
+  /** `full`, or this seat may not call (any more). */
+  | { type: "CALL_REFUSED"; payload: { full: boolean } }
+  | { type: "SIGNAL"; payload: { from: string; signal: Signal } }
   /** Keeps traffic flowing both ways for one-way idle timeouts. */
   | { type: "PONG"; payload: Record<string, never> }
 
@@ -124,6 +167,10 @@ export const MAX_NAME_LENGTH = 40
 
 /** Excalidraw's ids are 21 characters; imported scenes may bring others. */
 const MAX_SLIDE_ID_LENGTH = 128
+
+/** Far more than a session description of one voice and one screen. */
+const MAX_SDP_LENGTH = 64_000
+const MAX_CANDIDATE_LENGTH = 1_000
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -296,7 +343,71 @@ export function parseClientMessage(raw: string): ClientMessage | null {
     return { type: "PRESENT", payload: { slideId } }
   }
 
+  if (decoded.type === "CALL") {
+    if (!isRecord(decoded.payload)) return null
+    const { state } = decoded.payload
+    if (state === null) return { type: "CALL", payload: { state } }
+    if (!isRecord(state)) return null
+    return {
+      type: "CALL",
+      payload: {
+        state: { mic: state.mic === true, screen: state.screen === true },
+      },
+    }
+  }
+
+  if (decoded.type === "SIGNAL") {
+    if (!isRecord(decoded.payload)) return null
+    const { to } = decoded.payload
+    const signal = parseSignal(decoded.payload.signal)
+    return typeof to === "string" && signal
+      ? { type: "SIGNAL", payload: { to, signal } }
+      : null
+  }
+
   return null
+}
+
+const stringOrNull = (value: unknown) =>
+  typeof value === "string" ? value : null
+
+/** Rebuilt field by field, so a peer can't pass anything else along. */
+function parseSignal(value: unknown): Signal | null {
+  if (!isRecord(value)) return null
+  const { description, candidate } = value
+  if (isRecord(description)) {
+    const { type, sdp } = description
+    if (type !== "offer" && type !== "answer") return null
+    if (typeof sdp !== "string" || sdp.length > MAX_SDP_LENGTH) return null
+    return { description: { type, sdp } }
+  }
+  if (!isRecord(candidate)) return null
+  const { sdpMLineIndex } = candidate
+  if (typeof candidate.candidate !== "string") return null
+  if (candidate.candidate.length > MAX_CANDIDATE_LENGTH) return null
+  return {
+    candidate: {
+      candidate: candidate.candidate,
+      sdpMid: stringOrNull(candidate.sdpMid),
+      sdpMLineIndex: isFiniteNumber(sdpMLineIndex) ? sdpMLineIndex : null,
+      usernameFragment: stringOrNull(candidate.usernameFragment),
+    },
+  }
+}
+
+function parseCall(value: unknown): CallMember[] | null {
+  if (!Array.isArray(value)) return null
+  return value.flatMap((entry) =>
+    isRecord(entry) && typeof entry.connectionId === "string"
+      ? [
+          {
+            connectionId: entry.connectionId,
+            mic: entry.mic === true,
+            screen: entry.screen === true,
+          },
+        ]
+      : [],
+  )
 }
 
 function parsePresentation(value: unknown): Presentation | null {
@@ -355,9 +466,13 @@ export function parseServerMessage(raw: string): ServerMessage | null {
     const participants = parseParticipants(payload.participants)
     if (!participants) return null
     const presentation = parsePresentation(payload.presentation)
-    const presenting = presentation && { presentation }
+    const call = parseCall(payload.call)
+    const activity = {
+      ...(presentation && { presentation }),
+      ...(call && { call }),
+    }
     if (decoded.type === "PARTICIPANTS")
-      return { type: "PARTICIPANTS", payload: { participants, ...presenting } }
+      return { type: "PARTICIPANTS", payload: { participants, ...activity } }
     if (typeof payload.connectionId !== "string") return null
     return {
       type: "ROOM_JOINED",
@@ -365,9 +480,27 @@ export function parseServerMessage(raw: string): ServerMessage | null {
         connectionId: payload.connectionId,
         participants,
         canEdit: payload.canEdit !== false,
-        ...presenting,
+        ...activity,
       },
     }
+  }
+
+  if (decoded.type === "CALL_JOINED") {
+    // The instance's own setting, which the browser checks when it uses it.
+    if (!Array.isArray(payload.iceServers)) return null
+    return {
+      type: "CALL_JOINED",
+      payload: { iceServers: payload.iceServers as IceServer[] },
+    }
+  }
+
+  if (decoded.type === "CALL_REFUSED")
+    return { type: "CALL_REFUSED", payload: { full: payload.full === true } }
+
+  if (decoded.type === "SIGNAL") {
+    const signal = parseSignal(payload.signal)
+    if (!signal || typeof payload.from !== "string") return null
+    return { type: "SIGNAL", payload: { from: payload.from, signal } }
   }
 
   if (decoded.type === "MOUSE_LOCATION") {

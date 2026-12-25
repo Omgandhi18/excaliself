@@ -126,3 +126,35 @@ test.each([
   vi.spyOn(console, "error").mockImplementation(() => {})
   await expect(import("./env")).rejects.toThrow("Invalid environment variables")
 })
+
+test("ICE_SERVERS takes the browser's own format, and nothing else", async () => {
+  vi.stubEnv("MCP_STDIO", "")
+  vi.stubEnv(
+    "ICE_SERVERS",
+    '[{"urls":["stun:stun.example.com:3478","turns:turn.example.com:5349?transport=tcp"],"username":"u","credential":"p"}]',
+  )
+  const { env } = await import("./env")
+  expect(env.ICE_SERVERS).toEqual([
+    {
+      urls: [
+        "stun:stun.example.com:3478",
+        "turns:turn.example.com:5349?transport=tcp",
+      ],
+      username: "u",
+      credential: "p",
+    },
+  ])
+
+  vi.spyOn(console, "error").mockImplementation(() => {})
+  for (const bad of [
+    "stun:stun.example.com",
+    '[{"urls":"https://example.com"}]',
+    '[{"url":"stun:stun.example.com"}]',
+  ]) {
+    vi.resetModules()
+    vi.stubEnv("ICE_SERVERS", bad)
+    await expect(import("./env")).rejects.toThrow(
+      "Invalid environment variables",
+    )
+  }
+})

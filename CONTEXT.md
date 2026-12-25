@@ -83,6 +83,9 @@ A frame of a Drawing, seen as one page of its deck. Every frame is one. Its orde
 ### Live presentation
 A Participant showing the Drawing's Slides to its Room, one at a time. At most one per Room, and only from a seat that can edit. The others are told and choose to watch; like Following, nobody can be made to. Without it, a presentation is the presenter's own screen only.
 
+### Call
+The Participants of a Room who talk or share a screen with each other, at most 6. Joining is a click, muted. Their browsers connect to each other directly; the Room keeps who is in it and passes their signals on (ADR 0005). Open to members, and to guests whose Share link lets them edit.
+
 ### Live badge
 What a member sees on a Drawing they can see that has a Room with someone *else* in it — any Team Drawing, or a Private one they created: a stack of Participant avatars on the Gallery card, a count on the sidebar row. Their own connections never count, so a Drawing they alone have open wears no badge. Ambient rather than exact — it trails joins and leaves by a moment, or by up to half a minute while the tab's lists socket is down, and it is not a control: clicking a badged card just opens the Drawing, which joins the Room.
 

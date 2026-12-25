@@ -16,6 +16,8 @@ import {
 import { utf8ByteLength } from "./frame-cap"
 import { guestNameForConnection, pickParticipantColor } from "./identity"
 import type {
+  CallPresence,
+  IceServer,
   Participant,
   Presentation,
   SceneElement,
@@ -25,6 +27,7 @@ import {
   DRAWING_TRASHED_CLOSE_CODE,
   LINK_DEAD_CLOSE_CODE,
   LINK_DEAD_CLOSE_REASON,
+  MAX_CALL_PARTICIPANTS,
   parseClientMessage,
   ROOM_TOPIC,
   SCENE_UNREADABLE_CLOSE_CODE,
@@ -112,6 +115,8 @@ export type Room = {
   followersByLeader: Map<string, Set<string>>
   /** One at a time: a second presenter waits until the first stops. */
   presentation: Presentation | null
+  /** Who is in the call, by connection id, and what they send. */
+  call: Map<string, CallPresence>
   loaded: Promise<void>
   /** The scene, iterated in scene order. */
   elementsById: Map<string, SceneElement>
@@ -148,6 +153,8 @@ export type RoomRegistry = {
    * read it again before it is seated.
    */
   accessEpoch: number
+  /** For the calls in its Rooms. Empty: people reach each other directly or not at all. */
+  iceServers: IceServer[]
 }
 
 /** The scene as a new array, in scene order. */
@@ -167,6 +174,7 @@ export function createRoomRegistry(
     now,
     closing: false,
     accessEpoch: 0,
+    iceServers: [],
   }
 }
 
@@ -181,6 +189,7 @@ function ensureRoom(registry: RoomRegistry, roomId: string): Room {
     follows: new Map(),
     followersByLeader: new Map(),
     presentation: null,
+    call: new Map(),
     loaded: Promise.resolve(),
     elementsById: new Map(),
     maxVersion: 0,
@@ -351,13 +360,22 @@ function rosterOf(room: Room): Participant[] {
   return [...room.seats.values()].map((seat) => seat.participant)
 }
 
+/** What goes on in the Room besides drawing. Left out while there is none. */
+const activityOf = (room: Room) => ({
+  presentation: room.presentation ?? undefined,
+  call:
+    room.call.size > 0
+      ? [...room.call].map(([connectionId, state]) => ({
+          connectionId,
+          ...state,
+        }))
+      : undefined,
+})
+
 const rosterFrame = (room: Room) =>
   frameOf({
     type: "PARTICIPANTS",
-    payload: {
-      participants: rosterOf(room),
-      presentation: room.presentation ?? undefined,
-    },
+    payload: { participants: rosterOf(room), ...activityOf(room) },
   })
 
 function broadcastRoster(peer: RoomPeer, room: Room) {
@@ -429,11 +447,13 @@ function clearSeats(room: Room) {
   room.follows.clear()
   room.followersByLeader.clear()
   room.presentation = null
+  room.call.clear()
 }
 
 function forgetConnection(room: Room, connectionId: string) {
   room.seats.delete(connectionId)
-  // Every caller sends the new roster, which carries this.
+  // Every caller sends the new roster, which carries these.
+  room.call.delete(connectionId)
   if (room.presentation?.connectionId === connectionId) room.presentation = null
 
   const wasFollowing = room.follows.get(connectionId) ?? null
@@ -517,7 +537,7 @@ export async function joinRoom(
         connectionId: peer.id,
         participants: rosterOf(room),
         canEdit: identity.canEdit,
-        presentation: room.presentation ?? undefined,
+        ...activityOf(room),
       },
     }),
   )
@@ -605,6 +625,43 @@ function setPresentation(room: Room, seat: Seat, slideId: string | null) {
   if (current && current.connectionId !== connectionId) return
   if ((current?.slideId ?? null) === slideId) return
   room.presentation = slideId === null ? null : { connectionId, slideId }
+  broadcastRoster(seat.peer, room)
+}
+
+/**
+ * Members, and guests on a link that lets them edit. A view-only link can be
+ * public, so its guests can't listen in.
+ */
+const mayCall = (seat: Seat) => seat.userId !== null || seat.canEdit
+
+function setCallState(
+  registry: RoomRegistry,
+  room: Room,
+  seat: Seat,
+  state: CallPresence | null,
+) {
+  const { connectionId } = seat.participant
+  if (state === null) {
+    if (room.call.delete(connectionId)) broadcastRoster(seat.peer, room)
+    return
+  }
+  if (!room.call.has(connectionId)) {
+    const full = room.call.size >= MAX_CALL_PARTICIPANTS
+    // Answered, or a tab whose permission changed would wait with its
+    // microphone on.
+    if (full || !mayCall(seat)) {
+      seat.peer.send(frameOf({ type: "CALL_REFUSED", payload: { full } }))
+      return
+    }
+    // Before the roster, which makes the tab connect to the others.
+    seat.peer.send(
+      frameOf({
+        type: "CALL_JOINED",
+        payload: { iceServers: registry.iceServers },
+      }),
+    )
+  }
+  room.call.set(connectionId, state)
   broadcastRoster(seat.peer, room)
 }
 
@@ -818,6 +875,22 @@ export async function receiveFromPeer(
     case "PRESENT":
       setPresentation(room, seat, message.payload.slideId)
       return "ok"
+
+    case "CALL":
+      setCallState(registry, room, seat, message.payload.state)
+      return "ok"
+
+    case "SIGNAL": {
+      const { to, signal } = message.payload
+      // Both in the call: it carries addresses, which others must not get.
+      if (!room.call.has(peer.id) || !room.call.has(to)) return "ok"
+      room.seats
+        .get(to)
+        ?.peer.send(
+          frameOf({ type: "SIGNAL", payload: { from: peer.id, signal } }),
+        )
+      return "ok"
+    }
 
     case "SCENE_UPDATE": {
       // Wait for the stored scene, or the merge would drop it.
