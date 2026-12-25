@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises"
 import { createRequire } from "node:module"
 import { afterEach, expect, test, vi } from "vitest"
 import { exportImage } from "./image"
+import { DrawingTooHeavyError } from "./time-limit"
 
 const label = {
   id: "label",
@@ -186,3 +187,52 @@ test("draws an image at its own size in a wider PNG", async () => {
     [...pixels.subarray((y * 1200 + x) * 4, (y * 1200 + x) * 4 + 3)].join()
   expect([rgb(100, 150), rgb(300, 150)]).toEqual(["255,0,0", "0,0,255"])
 })
+
+test("a drawing that takes too long is given up on, with images or without", async () => {
+  const hatched = {
+    id: "huge",
+    type: "rectangle",
+    x: 0,
+    y: 0,
+    width: 1e12,
+    height: 1e12,
+    strokeColor: "#1e1e1e",
+    backgroundColor: "#ffc9c9",
+    fillStyle: "hachure",
+    strokeWidth: 1,
+    roughness: 1,
+  }
+  const load = vi.fn(async () => new Map())
+  for (const files of [new Map(), load])
+    for (const format of ["svg", "png"] as const) {
+      const started = performance.now()
+      await expect(
+        exportImage([hatched], files, { ...options, format, scale: 1 }),
+      ).rejects.toThrow(DrawingTooHeavyError)
+      expect(performance.now() - started).toBeLessThan(10_000)
+    }
+}, 60_000)
+
+test("the time limit covers what is drawn after the images are loaded", async () => {
+  // Every element is read while it is drawn, long after the files are asked for.
+  let reads = 0
+  const files = new Map([["f", { mimeType: "image/png", dataURL: "data:," }]])
+  const slow = Object.assign(files, {
+    get: () => {
+      reads++
+      for (;;);
+    },
+  })
+  const picture = {
+    ...label,
+    id: "picture",
+    type: "image",
+    fileId: "f",
+    status: "saved",
+    scale: [1, 1],
+  }
+  await expect(
+    exportImage([picture], async () => slow, { ...options, format: "png" }),
+  ).rejects.toThrow(DrawingTooHeavyError)
+  expect(reads).toBe(1)
+}, 60_000)

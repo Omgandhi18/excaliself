@@ -96,6 +96,9 @@ message for people:
 
 A drawing you cannot see and one that does not exist get the same answer.
 
+An export that takes too long to draw answers `drawing_too_heavy`. A very large
+shape with a hatched or dotted fill is the usual reason.
+
 ## What it can't do
 
 - **Change what is in a drawing.** People edit in the app, and an AI client

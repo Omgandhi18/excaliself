@@ -8,10 +8,12 @@ import { drawings, spaceMembers, spaces, users } from "@/db/schema"
 import { createAccessToken } from "@/features/access-tokens/tokens"
 import { rooms } from "@/features/collab/room-registry"
 import { joinRoom } from "@/features/collab/room-session"
+import * as mcpSpaces from "@/features/mcp/spaces"
 import { handleApiRequest } from "./handler"
 import { operations } from "./operations"
 
 vi.mock("@/db", () => ({ db: undefined }))
+vi.mock("@/features/mcp/spaces", { spy: true })
 
 const origin = "http://localhost"
 const member = { id: "api-member", email: "m@example.com", name: "M" }
@@ -353,3 +355,56 @@ test("the OpenAPI document is public and has every operation", async () => {
     schema: { type: "integer", maximum: 200, default: 50 },
   })
 })
+
+test("a database that fails is an error of ours, and keeps its words to itself", async () => {
+  const logged = vi.spyOn(console, "error").mockImplementation(() => {})
+  vi.mocked(mcpSpaces.mcpSpaces).mockRejectedValueOnce(
+    new Error('Failed query: select "id" from "spaces" params: secret'),
+  )
+  const response = await send("GET", "/folders?space=design")
+  expect(response.status).toBe(500)
+  expect(await response.json()).toEqual({
+    error: { code: "internal", message: "Something went wrong." },
+  })
+  logged.mockRestore()
+})
+
+test("a name that two Spaces share is not a Space that's missing", async () => {
+  await db.insert(spaces).values([
+    { id: "twin-1", name: "Twin" },
+    { id: "twin-2", name: "twin" },
+  ])
+  await db.insert(spaceMembers).values([
+    { spaceId: "twin-1", userId: member.id },
+    { spaceId: "twin-2", userId: member.id },
+  ])
+  const response = await send("GET", "/folders?space=Twin")
+  expect(response.status).toBe(400)
+  const { error } = await response.json()
+  expect(error).toMatchObject({ code: "invalid_request" })
+  expect(error.message).toMatch(/twin-1/)
+  expect(error.message).toMatch(/twin-2/)
+})
+
+test("an export that takes too long says why", async () => {
+  await db.insert(drawings).values({
+    id: "heavy",
+    name: "Heavy",
+    createdBy: member.id,
+    data: JSON.stringify({
+      elements: [
+        {
+          id: "huge",
+          type: "rectangle",
+          width: 1e12,
+          height: 1e12,
+          fillStyle: "hachure",
+          backgroundColor: "#ffc9c9",
+        },
+      ],
+    }),
+  })
+  const response = await send("GET", "/drawings/heavy/export?format=svg")
+  expect(response.status).toBe(422)
+  expect((await response.json()).error.code).toBe("drawing_too_heavy")
+}, 30_000)

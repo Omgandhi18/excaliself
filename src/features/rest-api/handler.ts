@@ -5,6 +5,7 @@
 import type { z } from "zod"
 import type { Db } from "@/db"
 import { memberForToken } from "@/features/access-tokens/tokens"
+import { DrawingTooHeavyError } from "@/features/mcp/export/time-limit"
 import { SceneInputError } from "@/features/mcp/scene/skeleton"
 import { readCappedBody } from "@/lib/capped-body"
 import { openApiDocument } from "./openapi"
@@ -79,6 +80,8 @@ function toApiError(error: unknown): ApiError | null {
   if (error instanceof ApiError) return error
   if (error instanceof SceneInputError)
     return new ApiError(422, "invalid_scene", error.message)
+  if (error instanceof DrawingTooHeavyError)
+    return new ApiError(422, "drawing_too_heavy", error.message)
   if (!(error instanceof Error)) return null
   const missing = error.message.match(/^(Drawing|Folder|Space) not found$/)?.[1]
   if (missing)

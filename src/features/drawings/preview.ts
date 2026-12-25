@@ -1,13 +1,12 @@
 // A drawing's Gallery preview: its stored scene as an SVG, for an <img>.
 
 import { promisify } from "node:util"
-import { runInNewContext } from "node:vm"
 import { gzip } from "node:zlib"
 import { and, eq } from "drizzle-orm"
 import type { Db } from "@/db"
 import { drawings, templates } from "@/db/schema"
-import { fontFilesFor } from "@/features/mcp/export/fonts"
 import { renderSvg } from "@/features/mcp/export/svg"
+import { drawWithin } from "@/features/mcp/export/time-limit"
 import { inSpacesOf, visibleTo } from "@/features/spaces/access"
 import { previewScene } from "./preview-scene"
 import { parseSceneElements } from "./search"
@@ -17,8 +16,7 @@ const compress = promisify(gzip)
 // Excalidraw's own export padding.
 const PADDING = 10
 
-// Rendering blocks the server, and a small scene can ask for endless work
-// (a huge hatched shape). A usual preview takes some 40 ms.
+// A usual preview takes some 40 ms.
 const RENDER_LIMIT_MS = 500
 
 // One of these makes the whole XML document, and so the image, unreadable.
@@ -42,16 +40,9 @@ export async function renderPreview(data: string): Promise<string | null> {
       scale: 1,
       target: "svg",
     })
-  // Builds the fonts' index, which every export shares, on the first call.
-  // Stopped halfway, it would lack fonts until the server restarts.
-  fontFilesFor(new Map([[5, " "]]), "svg")
-  // Only `vm` can stop running code. The limit covers all the drawing: the
-  // renderer first awaits when it reads the fonts, after that.
-  const rendered: Awaited<ReturnType<typeof render>> = await runInNewContext(
-    "render()",
-    { render },
-    { timeout: RENDER_LIMIT_MS },
-  )
+  // The limit covers all the drawing: the renderer first awaits when it reads
+  // the fonts, after that.
+  const rendered = await drawWithin(RENDER_LIMIT_MS, render)
   return rendered?.svg.replace(INVALID_XML_CHARS, "") ?? null
 }
 
