@@ -2924,3 +2924,78 @@ test.each(REPEATABLE)(
     expect(stalled.sent.length - queued).toBeLessThanOrEqual(1)
   },
 )
+/** Ben's tab lost its socket unnoticed, and is back on a new one. */
+async function backOnNewSocket(
+  registry: RoomRegistry,
+  identity: Parameters<typeof joinRoom>[3] = member("Ben"),
+) {
+  const back = fakePeer("ben-2")
+  await joinRoom(registry, ROOM, back, identity)
+  await receiveFromPeer(
+    registry,
+    ROOM,
+    back,
+    JSON.stringify({ type: "RESUME", payload: { connectionId: "ben" } }),
+  )
+  return back
+}
+const presentedIn = (registry: RoomRegistry) =>
+  registry.rooms.get(ROOM)?.presentation
+
+test("a presenter back on a new connection carries on, though the old one still has its seat", async () => {
+  const { registry, ada, ben } = await workshopRoom()
+  const show = (peer: RoomPeer, slideId: string | null) =>
+    receiveFromPeer(
+      registry,
+      ROOM,
+      peer,
+      JSON.stringify({ type: "PRESENT", payload: { slideId } }),
+    )
+  await show(ben, "slide-1")
+  const back = await backOnNewSocket(registry)
+  expect(presentedIn(registry)).toEqual({
+    connectionId: "ben-2",
+    slideId: "slide-1",
+  })
+  await show(back, "slide-2")
+  expect(presentedIn(registry)?.slideId).toBe("slide-2")
+  // One Ben, and the abandoned socket is hung up on.
+  expect(rosterOf(back.sent.at(-1))).toEqual(["Ada", expect.any(String), "Ben"])
+  expect(ben.closes).toEqual([{ code: 1000, reason: "Rejoin" }])
+  // Its late close takes nothing away.
+  await leaveRoom(registry, ROOM, ben)
+  expect(presentedIn(registry)?.slideId).toBe("slide-2")
+  expect(ada.closes).toEqual([])
+})
+
+test("nobody resumes someone else's seat", async () => {
+  const { registry, ben } = await workshopRoom()
+  for (const identity of [member("Eve"), guest]) {
+    const other = await backOnNewSocket(registry, identity)
+    expect(registry.rooms.get(ROOM)?.seats.has("ben")).toBe(true)
+    await leaveRoom(registry, ROOM, other)
+  }
+  expect(ben.closes).toEqual([])
+})
+
+test("a caller's own old seat doesn't fill the call", async () => {
+  const registry = emptyRegistry()
+  const inCall = JSON.stringify({
+    type: "CALL",
+    payload: { state: { mic: true, screen: false } },
+  })
+  const names = [
+    "ben",
+    ...Array.from({ length: MAX_CALL_PARTICIPANTS - 1 }, (_, i) => `p${i}`),
+  ]
+  for (const name of names) {
+    const peer = fakePeer(name)
+    await joinRoom(registry, ROOM, peer, member(name === "ben" ? "Ben" : name))
+    await receiveFromPeer(registry, ROOM, peer, inCall)
+  }
+  const back = await backOnNewSocket(registry)
+  await receiveFromPeer(registry, ROOM, back, inCall)
+  expect(framesOf(back, "CALL_REFUSED")).toEqual([])
+  expect(registry.rooms.get(ROOM)?.call.has("ben-2")).toBe(true)
+  expect(registry.rooms.get(ROOM)?.call.has("ben")).toBe(false)
+})

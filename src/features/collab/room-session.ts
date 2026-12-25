@@ -422,6 +422,27 @@ const personOf = ({ userId, guestKey, participant }: Seat) =>
     ? `user:${userId}`
     : `guest:${guestKey ?? participant.connectionId}`
 
+/**
+ * A tab is back on a new socket, and its old one still has a seat: it died
+ * without a close, which only a missed heartbeat tells. What the tab was doing
+ * moves to its new seat, and the old one goes, so it can't block its own
+ * presentation or fill the call.
+ */
+function resumeSeat(room: Room, seat: Seat, previousId: string) {
+  const { connectionId } = seat.participant
+  const previous = room.seats.get(previousId)
+  const person = personOf(seat)
+  if (!previous || previous === seat) return
+  // Connection ids are public, so anyone could name anyone's.
+  if (personOf(previous) !== person) return
+  const { presentation } = room
+  forgetConnection(room, previousId)
+  if (presentation?.connectionId === previousId && seat.canEdit)
+    room.presentation = { ...presentation, connectionId }
+  closeToRejoin(previous.peer)
+  broadcastRoster(seat.peer, room)
+}
+
 const sendOwnWorkshop = (room: Room, seat: Seat) =>
   sendTo(
     room,
@@ -1007,6 +1028,10 @@ export async function receiveFromPeer(
 
     case "CALL":
       setCallState(registry, room, seat, message.payload.state)
+      return "ok"
+
+    case "RESUME":
+      resumeSeat(room, seat, message.payload.connectionId)
       return "ok"
 
     case "WORKSHOP": {

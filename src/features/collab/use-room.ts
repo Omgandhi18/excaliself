@@ -136,6 +136,8 @@ export function useRoom(options: {
   const pointersRef = useRef(new Map<string, PointerUpdate>())
   const participantsRef = useRef<Participant[]>([])
   const selfConnectionIdRef = useRef<string | null>(null)
+  /** The last connection this tab had, for the Room to clear up after. */
+  const previousConnectionRef = useRef<string | null>(null)
   /** The slide this tab presents, kept over a reconnect. */
   const presentingRef = useRef<string | null>(null)
   // Refs keep the socket effect keyed on the room only; a rename must not reconnect.
@@ -466,6 +468,12 @@ export function useRoom(options: {
             everJoined = true
             setConnectionStatus("connected")
             setUnsaved(false)
+            if (previousConnectionRef.current !== null)
+              send({
+                type: "RESUME",
+                payload: { connectionId: previousConnectionRef.current },
+              })
+            previousConnectionRef.current = message.payload.connectionId
             selfConnectionIdRef.current = message.payload.connectionId
             setSelfConnectionId(message.payload.connectionId)
             setRoster(message.payload.participants)
@@ -573,6 +581,7 @@ export function useRoom(options: {
       socketRef.current?.close()
       socketRef.current = null
       participantsRef.current = []
+      previousConnectionRef.current = null
       call.leave()
       forgetConnection()
       // A stopped share must not leave "Reconnecting…" up.

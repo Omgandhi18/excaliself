@@ -119,6 +119,11 @@ export type ClientMessage =
   | { type: "CALL"; payload: { state: CallPresence | null } }
   /** For one other person in the call. The Room passes it on unread. */
   | { type: "SIGNAL"; payload: { to: string; signal: Signal } }
+  /**
+   * Sent first after a reconnect: this tab's last connection id. The Room may
+   * not have noticed yet that the old socket is dead.
+   */
+  | { type: "RESUME"; payload: { connectionId: string } }
   /** Something this person does in the Room's workshop. */
   | { type: "WORKSHOP"; payload: WorkshopAction }
   /** Empty payload, so every message has the same shape. */
@@ -379,6 +384,14 @@ export function parseClientMessage(raw: string): ClientMessage | null {
         state: { mic: state.mic === true, screen: state.screen === true },
       },
     }
+  }
+
+  if (decoded.type === "RESUME") {
+    if (!isRecord(decoded.payload)) return null
+    const { connectionId } = decoded.payload
+    return typeof connectionId === "string"
+      ? { type: "RESUME", payload: { connectionId } }
+      : null
   }
 
   if (decoded.type === "WORKSHOP") {

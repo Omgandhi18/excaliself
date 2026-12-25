@@ -369,9 +369,9 @@ test("nothing is sent while the socket is closed", () => {
 // --- reconnect, heartbeat, and the closes that end the loop --------------
 
 /** The one frame that says "the room accepted this socket". */
-const joined = (): ServerMessage => ({
+const joined = (connectionId = "self"): ServerMessage => ({
   type: "ROOM_JOINED",
-  payload: { connectionId: "self", participants: [], canEdit: true },
+  payload: { connectionId, participants: [], canEdit: true },
 })
 
 test("a dropped socket is dialed again, and again", () => {
@@ -1171,4 +1171,21 @@ test("a presenter who drops out presents again once back", () => {
   act(() => latest().open())
   act(() => latest().receive(joined()))
   expect(presented(latest())).toEqual([])
+})
+
+test("a tab back on a new socket names its old one before it says anything else", () => {
+  const { socket, latest, present } = renderRoom(fakeExcalidraw())
+  act(() => socket.receive(joined("first")))
+  // The first join has nothing to resume.
+  expect(socket.typesSent).not.toContain("RESUME")
+  present("frame-1")
+
+  act(() => socket.close(1006))
+  waitOutBackoff()
+  act(() => latest().open())
+  act(() => latest().receive(joined("second")))
+  const sent = latest().sent.map((frame) => JSON.parse(frame))
+  // After its name and key, which prove who it is.
+  expect(sent.map(({ type }) => type)).toEqual(["JOIN", "RESUME", "PRESENT"])
+  expect(sent[1].payload).toEqual({ connectionId: "first" })
 })
