@@ -370,9 +370,25 @@ function publish(room: Room, peer: RoomPeer, frame: string) {
   for (const seat of room.seats.values()) closeIfBehind(room, seat.peer)
 }
 
+/**
+ * Every frame to one seat goes through here. A tab can make the Room answer as
+ * often as it likes and never read a word, so each answer checks how much is
+ * waiting.
+ */
+function sendTo(room: Room, peer: RoomPeer, frame: string) {
+  if (hungUpOn.has(peer)) return
+  peer.send(frame)
+  closeIfBehind(room, peer)
+}
+
+/** Told to go; they keep their seat until their socket has closed. */
+const hungUpOn = new WeakSet<RoomPeer>()
+
 function closeIfBehind(room: Room, peer: RoomPeer) {
-  if (peer.bufferedAmount > room.bytes + MAX_SEAT_BUFFERED_BYTES)
-    closeToRejoin(peer)
+  if (peer.bufferedAmount <= room.bytes + MAX_SEAT_BUFFERED_BYTES) return
+  if (hungUpOn.has(peer)) return
+  hungUpOn.add(peer)
+  closeToRejoin(peer)
 }
 
 function rosterOf(room: Room): Participant[] {
@@ -407,7 +423,9 @@ const personOf = ({ userId, guestKey, participant }: Seat) =>
     : `guest:${guestKey ?? participant.connectionId}`
 
 const sendOwnWorkshop = (room: Room, seat: Seat) =>
-  seat.peer.send(
+  sendTo(
+    room,
+    seat.peer,
     frameOf({
       type: "WORKSHOP_OWN",
       payload: ownPartOf(room.workshop, personOf(seat)),
@@ -429,7 +447,9 @@ function takeWorkshopAction(
   if (action.do === "reveal") {
     // They stay here until this tab says they are in the scene.
     if (workshop && isFacilitator(workshop, actor))
-      seat.peer.send(
+      sendTo(
+        room,
+        seat.peer,
         frameOf({
           type: "WORKSHOP_NOTES",
           payload: { notes: notesToReveal(workshop) },
@@ -466,7 +486,7 @@ const rosterFrame = (room: Room) =>
 
 function broadcastRoster(peer: RoomPeer, room: Room) {
   const frame = rosterFrame(room)
-  peer.send(frame)
+  sendTo(room, peer, frame)
   publish(room, peer, frame)
 }
 
@@ -525,7 +545,7 @@ async function settleAfterForget(registry: RoomRegistry, room: Room) {
     return
   }
   const frame = rosterFrame(room)
-  for (const { peer } of room.seats.values()) peer.send(frame)
+  for (const { peer } of room.seats.values()) sendTo(room, peer, frame)
 }
 
 function clearSeats(room: Room) {
@@ -616,7 +636,9 @@ export async function joinRoom(
 
   peer.subscribe(ROOM_TOPIC)
   // Presence before the scene read, so avatars never wait on the db.
-  peer.send(
+  sendTo(
+    room,
+    peer,
     frameOf({
       type: "ROOM_JOINED",
       payload: {
@@ -635,11 +657,11 @@ export async function joinRoom(
     // copy; a joiner never needs them.
     const now = registry.now()
     const elements = sceneOf(room).filter((el) => isSyncableElement(el, now))
-    peer.send(frameOf({ type: "SCENE_INIT", payload: { elements } }))
+    sendTo(room, peer, frameOf({ type: "SCENE_INIT", payload: { elements } }))
     const seat = room.seats.get(peer.id)
     if (room.workshop && seat) {
       // The first one in was told of the Room before it had loaded.
-      peer.send(rosterFrame(room))
+      sendTo(room, peer, rosterFrame(room))
       sendOwnWorkshop(room, seat)
     }
   }
@@ -680,7 +702,11 @@ function upstreamOf(room: Room, peerId: string): Set<string> {
 
 /** A peer relays its viewport only while this list is non-empty. */
 function sendFollowedBy(room: Room, followedId: string) {
-  room.seats.get(followedId)?.peer.send(
+  const leader = room.seats.get(followedId)
+  if (!leader) return
+  sendTo(
+    room,
+    leader.peer,
     frameOf({
       type: "FOLLOWED_BY",
       payload: { connectionIds: followersOf(room, followedId) },
@@ -742,11 +768,17 @@ function setCallState(
     // Answered, or a tab whose permission changed would wait with its
     // microphone on.
     if (full || !mayCall(seat)) {
-      seat.peer.send(frameOf({ type: "CALL_REFUSED", payload: { full } }))
+      sendTo(
+        room,
+        seat.peer,
+        frameOf({ type: "CALL_REFUSED", payload: { full } }),
+      )
       return
     }
     // Before the roster, which makes the tab connect to the others.
-    seat.peer.send(
+    sendTo(
+      room,
+      seat.peer,
       frameOf({
         type: "CALL_JOINED",
         payload: { iceServers: registry.iceServers },
@@ -874,8 +906,7 @@ function applySceneUpdate(
     ? corrections
     : corrections.filter((el) => isSyncableElement(el, now))
   if (corrected.length) {
-    peer.send(frameOf(sceneUpdate(corrected)))
-    closeIfBehind(room, peer)
+    sendTo(room, peer, frameOf(sceneUpdate(corrected)))
   }
 
   return changes.length > 0
@@ -899,7 +930,7 @@ function adoptStored(room: Room, stored: SceneElement[], now: number) {
   room.bytes = sceneBytes(merged)
   const shown = newer.filter((el) => isSyncableElement(el, now))
   const frame = frameOf(sceneUpdate(shown))
-  for (const { peer } of room.seats.values()) peer.send(frame)
+  for (const { peer } of room.seats.values()) sendTo(room, peer, frame)
 }
 
 const sceneUpdate = (elements: SceneElement[]): ServerMessage => ({
@@ -932,7 +963,7 @@ export async function receiveFromPeer(
   switch (message.type) {
     case "PING":
       // Only seated peers get a PONG, so an evicted client never looks healthy.
-      peer.send(PONG_FRAME)
+      sendTo(room, peer, PONG_FRAME)
       return "ok"
 
     case "JOIN": {
@@ -964,7 +995,8 @@ export async function receiveFromPeer(
       })
       for (const followerId of followers) {
         if (upstream.has(followerId)) continue
-        room.seats.get(followerId)?.peer.send(frame)
+        const follower = room.seats.get(followerId)
+        if (follower) sendTo(room, follower.peer, frame)
       }
       return "ok"
     }
@@ -990,9 +1022,11 @@ export async function receiveFromPeer(
       const { to, signal } = message.payload
       // Both in the call: it carries addresses, which others must not get.
       if (!room.call.has(peer.id) || !room.call.has(to)) return "ok"
-      room.seats
-        .get(to)
-        ?.peer.send(
+      const other = room.seats.get(to)
+      if (other)
+        sendTo(
+          room,
+          other.peer,
           frameOf({ type: "SIGNAL", payload: { from: peer.id, signal } }),
         )
       return "ok"
@@ -1008,7 +1042,7 @@ export async function receiveFromPeer(
       const changed = applySceneUpdate(room, peer, elements, registry.now())
       if (changed) markDirty(registry, room)
       if (changed !== null && seq !== undefined)
-        peer.send(frameOf({ type: "SCENE_ACK", payload: { seq } }))
+        sendTo(room, peer, frameOf({ type: "SCENE_ACK", payload: { seq } }))
       return "ok"
     }
 

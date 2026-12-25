@@ -2703,6 +2703,7 @@ test("a signal reaches one person, and only between people in the call", async (
 
 // --- workshop ---
 
+const IN_CALL = { state: { mic: false, screen: false } }
 const NOTE = { do: "note", id: "note-0000000000000001", text: "secret idea" }
 
 /** A Room with a workshop led by Ada, and Ben and a guest in it. */
@@ -2830,3 +2831,96 @@ test("a workshop is saved with the scene and outlives everyone leaving", async (
     payload: { notes: [{ text: "secret idea" }] },
   })
 })
+
+// --- seats that stopped reading, and seats left behind ---
+
+/** Each frame a tab can repeat, who gets the Room's answer, and who sends it. */
+const REPEATABLE: [what: string, to: string, from: string, message: object][] =
+  [
+    ["a pong", "ada", "ada", { type: "PING" }],
+    [
+      "a refused call",
+      "watcher",
+      "watcher",
+      { type: "CALL", payload: IN_CALL },
+    ],
+    [
+      "an accepted call",
+      "visitor",
+      "visitor",
+      { type: "CALL", payload: IN_CALL },
+    ],
+    [
+      "a signal",
+      "ben",
+      "ada",
+      {
+        type: "SIGNAL",
+        payload: {
+          to: "ben",
+          signal: { description: { type: "offer", sdp: "x" } },
+        },
+      },
+    ],
+    [
+      "the notes",
+      "ada",
+      "ada",
+      { type: "WORKSHOP", payload: { do: "reveal" } },
+    ],
+    ["a note", "ben", "ben", { type: "WORKSHOP", payload: NOTE }],
+    ["a refusal", "ben", "ben", { type: "WORKSHOP", payload: { do: "end" } }],
+    [
+      "a list of followers",
+      "ben",
+      "ada",
+      { type: "USER_FOLLOW", payload: { followedConnectionId: "ben" } },
+    ],
+    [
+      "a viewport",
+      "watcher",
+      "ben",
+      {
+        type: "USER_VISIBLE_SCENE_BOUNDS",
+        payload: { bounds: [0, 0, 1, 1] },
+      },
+    ],
+    [
+      "an ack",
+      "ben",
+      "ben",
+      { type: "SCENE_UPDATE", payload: { elements: [], seq: 1 } },
+    ],
+  ]
+
+test.each(REPEATABLE)(
+  "%s doesn't pile up for a tab that stopped reading",
+  async (_what, to, from, message) => {
+    const { registry, ada, ben, visitor, act } = await workshopRoom()
+    const watcher = fakePeer("watcher")
+    await joinRoom(registry, ROOM, watcher, { ...guest, canEdit: false })
+    const peers = { ada, ben, visitor, watcher }
+    const send = (name: string, frame: object) =>
+      receiveFromPeer(
+        registry,
+        ROOM,
+        peers[name as keyof typeof peers],
+        JSON.stringify(frame),
+      )
+    await act(ben, { ...NOTE, id: "note-0000000000000002" })
+    for (const name of ["ada", "ben"])
+      await send(name, { type: "CALL", payload: IN_CALL })
+    await send("watcher", {
+      type: "USER_FOLLOW",
+      payload: { followedConnectionId: "ben" },
+    })
+
+    const stalled = peers[to as keyof typeof peers]
+    stalled.bufferedAmount = MAX_SEAT_BUFFERED_BYTES * 2
+    const queued = stalled.sent.length
+    for (let i = 0; i < 5; i++) await send(from, message)
+    expect(stalled.closes).toEqual([{ code: 1000, reason: "Rejoin" }])
+    // Nothing more once it was told to go.
+    expect(stalled.sent.length - queued).toBeLessThanOrEqual(1)
+  },
+)
