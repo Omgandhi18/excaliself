@@ -66,7 +66,8 @@ is off until you set a webhook.
 2. Set its address as `SLACK_WEBHOOK_URL` in `.env` (or in your host's
    settings), and recreate the app container.
 
-Each comment that mentions someone posts one message with a link to it. Only
+Each comment that mentions someone posts one message with a link to it. The link
+needs [`BASE_URL`](/docs/environment/): without it, the message has none. Only
 mentions are posted, not every comment.
 
 The channel can have readers who can't see the drawing. So for a drawing in

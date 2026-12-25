@@ -4,13 +4,12 @@
 // the drawing to refetch, except the caller's, which does so by itself.
 
 import { createMiddleware, createServerFn } from "@tanstack/react-start"
-import { getRequest, getRequestHeader } from "@tanstack/react-start/server"
+import { getRequestHeader } from "@tanstack/react-start/server"
 import { z } from "zod"
 import { db } from "@/db"
 import { listUpdates } from "@/features/list-updates/hub"
 import { notifyComments } from "@/features/list-updates/notify"
 import { commentsChanged, TAB_HEADER } from "@/features/list-updates/protocol"
-import { originOf } from "@/features/oauth/endpoints"
 import { authMiddleware } from "@/middleware/auth"
 import { m } from "@/paraglide/messages"
 import { announceMentions } from "./announce"
@@ -63,7 +62,7 @@ const callerTab = () => getRequestHeader(TAB_HEADER)
 /** After the text of a comment changed. Slack can be slow, so nobody waits. */
 async function announceComment(drawingId: string) {
   await notifyComments(db, drawingId, callerTab())
-  void announceMentions(db, originOf(getRequest()))
+  void announceMentions(db)
 }
 
 // The store trims and checks the limit; this only bounds the payload.

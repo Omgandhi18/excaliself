@@ -26,6 +26,7 @@ import {
 
 const settings = vi.hoisted(() => ({
   SLACK_WEBHOOK_URL: undefined as string | undefined,
+  BASE_URL: undefined as string | undefined,
 }))
 vi.mock("@/env", () => ({ env: settings }))
 
@@ -90,6 +91,7 @@ beforeEach(() => {
   posted.length = 0
   slackStatus = 200
   settings.SLACK_WEBHOOK_URL = undefined
+  settings.BASE_URL = `${ORIGIN}/`
   notified.mockClear()
   logged.mockClear()
 })
@@ -180,21 +182,21 @@ test(
   "an edit adds and drops mentions, and tells nobody twice",
   async () => {
     const threadId = await comment("hello @Cat", "roadmap")
-    await announceMentions(db, ORIGIN)
+    await announceMentions(db)
     notified.mockClear()
     const [{ comments }] = (await listThreads(db, ann, "roadmap")).filter(
       ({ id }) => id === threadId,
     )
     const { id } = comments[0]
     await editComment(db, ann, id, "hello again @Cat")
-    await announceMentions(db, ORIGIN)
+    await announceMentions(db)
     expect(notified).not.toHaveBeenCalled()
     expect(await inbox(cat)).toEqual([["hello again @Cat", true]])
 
     await editComment(db, ann, id, "never mind")
     expect(await inbox(cat)).toEqual([])
     await editComment(db, ann, id, "or yes @Cat")
-    await announceMentions(db, ORIGIN)
+    await announceMentions(db)
     expect(notified).toHaveBeenCalledExactlyOnceWith("mentions", { to: [cat] })
     await deleteComment(db, ann, id)
     expect(await inbox(cat)).toEqual([])
@@ -206,15 +208,12 @@ test(
   "Slack gets nothing without a webhook, and each mention once with one",
   async () => {
     await comment("quiet @Cat", "roadmap")
-    await announceMentions(db, ORIGIN)
+    await announceMentions(db)
     expect(posted).toEqual([])
 
     slackOn()
     const threadId = await comment("see <!channel> & @Cat\nplease", "roadmap")
-    await Promise.all([
-      announceMentions(db, ORIGIN),
-      announceMentions(db, ORIGIN),
-    ])
+    await Promise.all([announceMentions(db), announceMentions(db)])
     expect(posted).toHaveLength(1)
     expect(posted[0].text).toBe(
       `Ann Lee mentioned Cat in <${ORIGIN}/draw/roadmap?thread=${threadId}|Road &lt;map&gt; &amp; co>\n> see &lt;!channel&gt; &amp; @Cat\n> please`,
@@ -228,10 +227,27 @@ test(
   async () => {
     slackOn()
     const threadId = await comment("the numbers are bad @ben")
-    await announceMentions(db, ORIGIN)
+    await announceMentions(db)
     expect(posted).toHaveLength(1)
     expect(posted[0].text).toContain(`/draw/plan?thread=${threadId}`)
     expect(posted[0].text).not.toMatch(/merger|numbers/)
+  },
+  TEST_TIMEOUT,
+)
+
+test(
+  "without a BASE_URL, Slack gets no link rather than a guessed one",
+  async () => {
+    slackOn()
+    settings.BASE_URL = undefined
+    await comment("look @Cat", "roadmap")
+    await announceMentions(db)
+    await comment("look @ben")
+    await announceMentions(db)
+    expect(posted.map(({ text }) => text)).toEqual([
+      "Ann Lee mentioned Cat in Road &lt;map&gt; &amp; co\n> look @Cat",
+      "Ann Lee mentioned ben in a comment.",
+    ])
   },
   TEST_TIMEOUT,
 )
@@ -242,10 +258,10 @@ test(
     slackOn()
     slackStatus = 403
     await comment("one @ben")
-    await announceMentions(db, ORIGIN)
+    await announceMentions(db)
     settings.SLACK_WEBHOOK_URL = `http://127.0.0.1:1${SECRET_PATH}`
     await comment("two @ben")
-    await announceMentions(db, ORIGIN)
+    await announceMentions(db)
     expect(logged).toHaveBeenCalledTimes(2)
     expect(JSON.stringify(logged.mock.calls)).not.toContain("secret")
     // Told once all the same: a retry could post it twice.

@@ -23,9 +23,9 @@ import { postToSlack, slackEscape } from "./slack"
 /**
  * Announces every mention nobody was told about yet. Claims them first, so two
  * requests at once can't announce one twice. Never throws: the comment is
- * stored, and must not look failed. `origin`: where the app's links go.
+ * stored, and must not look failed.
  */
-export async function announceMentions(db: Db, origin: string): Promise<void> {
+export async function announceMentions(db: Db): Promise<void> {
   try {
     const claimed = await db
       .update(commentMentions)
@@ -41,10 +41,23 @@ export async function announceMentions(db: Db, origin: string): Promise<void> {
       to: [...new Set(claimed.map(({ userId }) => userId))],
     })
     if (env.SLACK_WEBHOOK_URL)
-      await tellSlack(db, env.SLACK_WEBHOOK_URL, claimed, origin)
+      await tellSlack(db, env.SLACK_WEBHOOK_URL, claimed)
   } catch (error) {
     console.error("[mentions] could not announce", error)
   }
+}
+
+/**
+ * The text as a link to the comment. Plain text without a BASE_URL: the address
+ * in a request is whatever its sender says, and a channel trusts its links.
+ */
+function commentLink(
+  { drawingId, threadId }: { drawingId: string; threadId: string },
+  text: string,
+) {
+  if (!env.BASE_URL) return slackEscape(text)
+  const { origin } = new URL(env.BASE_URL)
+  return `<${origin}${drawingLink(drawingId)}?thread=${threadId}|${slackEscape(text)}>`
 }
 
 /**
@@ -57,7 +70,6 @@ async function tellSlack(
   db: Db,
   webhook: string,
   mentions: { commentId: string; name: string }[],
-  origin: string,
 ) {
   const rows = await db
     .select({
@@ -81,7 +93,7 @@ async function tellSlack(
     )
   await Promise.all(
     rows.map((row) => {
-      const url = `${origin}${drawingLink(row.drawingId)}?thread=${row.threadId}`
+      const linkTo = (text: string) => commentLink(row, text)
       const people = {
         author: slackEscape(userDisplayName(row.author)),
         names: slackEscape(
@@ -94,10 +106,13 @@ async function tellSlack(
       if (row.space !== TEAM_SPACE)
         return postToSlack(
           webhook,
-          m.slack_mention({
-            ...people,
-            link: `<${url}|${slackEscape(m.slack_mention_open())}>`,
-          }),
+          m
+            .slack_mention({
+              ...people,
+              // Of no use without one.
+              link: env.BASE_URL ? linkTo(m.slack_mention_open()) : "",
+            })
+            .trim(),
         )
       const quote = slackEscape(row.body.slice(0, EXCERPT_LENGTH))
         .split("\n")
@@ -107,7 +122,7 @@ async function tellSlack(
         webhook,
         `${m.slack_mention_in({
           ...people,
-          link: `<${url}|${slackEscape(row.drawingName)}>`,
+          link: linkTo(row.drawingName),
         })}\n${quote}`,
       )
     }),

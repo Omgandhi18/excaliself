@@ -108,7 +108,7 @@ what is posted.
 
 | Variable | Description |
 |---|---|
-| `SLACK_WEBHOOK_URL` | A Slack incoming webhook. Mentions in comments are posted to its channel. Treat it like a password |
+| `SLACK_WEBHOOK_URL` | A Slack incoming webhook. Mentions in comments are posted to its channel, with links when `BASE_URL` is set. Treat it like a password |
 
 ## GitLab cards
 

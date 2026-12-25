@@ -25,7 +25,7 @@ const handler = createMcpHandler(({ authInfo }) => {
   // mcpHandler always passes authInfo, so a missing one is a bug.
   if (!authInfo?.extra) throw new Error("MCP request without a caller")
   const { member, origin } = authInfo.extra as Caller
-  return createMcpServer(db, member, origin, () => announceMentions(db, origin))
+  return createMcpServer(db, member, origin, () => announceMentions(db))
 })
 
 // RFC 9728 §5.1. error="invalid_token" only when a token was sent (RFC 6750).
