@@ -1410,5 +1410,6 @@
   "workshop_vote_remove": "Take back a vote",
   "workshop_end": "End workshop",
   "workshop_end_title": "End the workshop?",
-  "workshop_end_description": "This clears the votes and deletes the notes that are still hidden ({count}). Revealed notes stay on the canvas."
+  "workshop_end_description": "This clears the votes and deletes the notes that are still hidden ({count}). Revealed notes stay on the canvas.",
+  "slides_unavailable": "This slide can't be shown"
 }

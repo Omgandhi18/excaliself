@@ -1455,5 +1455,6 @@
   "workshop_vote_remove": "Retirar un voto",
   "workshop_end": "Terminar taller",
   "workshop_end_title": "¿Terminar el taller?",
-  "workshop_end_description": "Se borran los votos y las notas que siguen ocultas ({count}). Las reveladas se quedan en el lienzo."
+  "workshop_end_description": "Se borran los votos y las notas que siguen ocultas ({count}). Las reveladas se quedan en el lienzo.",
+  "slides_unavailable": "No se puede mostrar esta diapositiva"
 }

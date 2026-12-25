@@ -1410,5 +1410,6 @@
   "workshop_vote_remove": "Stimme zurücknehmen",
   "workshop_end": "Workshop beenden",
   "workshop_end_title": "Workshop beenden?",
-  "workshop_end_description": "Die Stimmen werden gelöscht, ebenso die noch verdeckten Notizen ({count}). Aufgedeckte Notizen bleiben auf der Zeichenfläche."
+  "workshop_end_description": "Die Stimmen werden gelöscht, ebenso die noch verdeckten Notizen ({count}). Aufgedeckte Notizen bleiben auf der Zeichenfläche.",
+  "slides_unavailable": "Diese Folie kann nicht angezeigt werden"
 }

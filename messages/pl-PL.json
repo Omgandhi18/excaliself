@@ -1500,5 +1500,6 @@
   "workshop_vote_remove": "Cofnij głos",
   "workshop_end": "Zakończ warsztat",
   "workshop_end_title": "Zakończyć warsztat?",
-  "workshop_end_description": "Głosy zostaną wyczyszczone, a wciąż ukryte notatki ({count}) usunięte. Odkryte notatki zostają na płótnie."
+  "workshop_end_description": "Głosy zostaną wyczyszczone, a wciąż ukryte notatki ({count}) usunięte. Odkryte notatki zostają na płótnie.",
+  "slides_unavailable": "Nie można pokazać tego slajdu"
 }

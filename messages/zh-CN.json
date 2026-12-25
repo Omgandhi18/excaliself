@@ -1365,5 +1365,6 @@
   "workshop_vote_remove": "撤回一票",
   "workshop_end": "结束工作坊",
   "workshop_end_title": "结束工作坊？",
-  "workshop_end_description": "投票将被清除，仍隐藏的便签（{count}）将被删除。已揭示的便签会保留在画布上。"
+  "workshop_end_description": "投票将被清除，仍隐藏的便签（{count}）将被删除。已揭示的便签会保留在画布上。",
+  "slides_unavailable": "无法显示此幻灯片"
 }

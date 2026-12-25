@@ -1455,5 +1455,6 @@
   "workshop_vote_remove": "Retirer un vote",
   "workshop_end": "Terminer l'atelier",
   "workshop_end_title": "Terminer l'atelier ?",
-  "workshop_end_description": "Les votes sont effacés et les notes encore cachées ({count}) supprimées. Les notes révélées restent sur le canevas."
+  "workshop_end_description": "Les votes sont effacés et les notes encore cachées ({count}) supprimées. Les notes révélées restent sur le canevas.",
+  "slides_unavailable": "Impossible d'afficher cette diapositive"
 }
