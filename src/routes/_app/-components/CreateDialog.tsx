@@ -26,7 +26,11 @@ import type { Template } from "@/features/templates/queries"
 import { m } from "@/paraglide/messages"
 import { useActiveSpace } from "./ActiveSpace"
 
-const TemplatePicker = lazy(() => import("./TemplatePicker"))
+// Extra: when its code can't be loaded, as after an update of the app, a blank
+// drawing can still be made.
+const TemplatePicker = lazy(() =>
+  import("./TemplatePicker").catch(() => ({ default: () => null })),
+)
 
 export type FolderScope = { id: string; name: string }
 

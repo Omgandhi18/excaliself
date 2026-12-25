@@ -10,8 +10,13 @@ import { HTML_LINK, readEmbed, readHtml } from "./model"
 import { followButton } from "./scene"
 import type { embedPolicy } from "./website"
 
-// Only instances with GitLab set up load it.
-const GitLabCard = lazy(() => import("@/features/gitlab/GitLabCard"))
+// Only instances with GitLab set up load it. When that fails, as after an update
+// of the app, the card is empty and the canvas goes on.
+const GitLabCard = lazy(() =>
+  import("@/features/gitlab/GitLabCard").catch(() => ({
+    default: () => null,
+  })),
+)
 
 const HtmlFrame = memo(function HtmlFrame({
   html,
