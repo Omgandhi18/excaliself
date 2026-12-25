@@ -133,7 +133,9 @@ export async function loadRoomScene(
         clock: { savedAt: drawing.savedAt, keptAt: drawing.keptAt },
       }),
       ...(storedWorkshop && {
-        workshop: JSON.parse(storedWorkshop) as Workshop,
+        // Early ones were stored without an id. Tabs drop a workshop that has
+        // none, and then nobody could end it.
+        workshop: { id: drawingId, ...JSON.parse(storedWorkshop) } as Workshop,
         storedWorkshop,
       }),
     },

@@ -108,6 +108,23 @@ test("a workshop is stored apart from the drawing, and goes with it", async () =
   expect(await db.select().from(workshops)).toEqual([])
 }, 30_000)
 
+test("a workshop stored before it had an id gets one, so it can still be ended", async () => {
+  const db = await createPreviewDb()
+  const id = "older-workshop-drawing"
+  await db.insert(drawings).values({
+    id,
+    name: "Older",
+    space: "team",
+    createdBy: demoAdmin.id,
+  })
+  await db.insert(workshops).values({
+    drawingId: id,
+    data: JSON.stringify({ facilitatorId: demoAdmin.id, notes: [] }),
+  })
+  const { workshop } = (await loadRoomScene(db, id)).saveState
+  expect(workshop).toMatchObject({ id, facilitatorId: demoAdmin.id })
+}, 30_000)
+
 test("a revealed note stays in the stored workshop until the scene has it", async () => {
   const db = await createPreviewDb()
   const [{ id }] = await db.select({ id: drawings.id }).from(drawings).limit(1)
