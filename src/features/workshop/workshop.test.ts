@@ -23,6 +23,8 @@ const watcher: Actor = { userId: null, canEdit: false, key: "guest:2" }
 const scene = {
   now: 1_000,
   has: (id: string) => ["a", "b", "c"].includes(id),
+  knows: (id: string) => ["a", "b", "c"].includes(id),
+  newId: () => "workshop-1",
   isLed: true,
 }
 const noteId = (n: number) => `note-${String(n).padStart(16, "0")}`
@@ -49,7 +51,6 @@ test("the facilitator's actions are refused to everyone else", () => {
     { do: "end" },
     { do: "timer", ms: 1 },
     { do: "voting", votesEach: 3 },
-    { do: "placed", ids: [noteId(1)] },
   ] satisfies WorkshopAction[]) {
     expect(applyWorkshopAction(before, action, mate, scene)).toBe(before)
     // Nor to a facilitator who can no longer edit.
@@ -57,6 +58,17 @@ test("the facilitator's actions are refused to everyone else", () => {
     expect(applyWorkshopAction(before, action, demoted, scene)).toBe(before)
     expect(applyWorkshopAction(before, action, lead, scene)).not.toBe(before)
   }
+})
+
+test("a note leaves the workshop only once its element is in the scene", () => {
+  const before = run([mate, { do: "note", id: noteId(1), text: "x" }])
+  const placed: WorkshopAction = { do: "placed", ids: [noteId(1)] }
+  expect(applyWorkshopAction(before, placed, lead, scene)?.notes).toHaveLength(
+    1,
+  )
+  const there = { ...scene, knows: () => true }
+  expect(applyWorkshopAction(before, placed, lead, there)?.notes).toEqual([])
+  expect(applyWorkshopAction(before, placed, mate, there)).toBe(before)
 })
 
 test("another editor takes over only when the facilitator is away", () => {
@@ -99,7 +111,8 @@ test("only its author changes or removes a note, and nobody replaces an element"
   expect(applyWorkshopAction(state, edit, guest, scene)).toBe(state)
   const removed = applyWorkshopAction(state, { ...edit, text: "" }, mate, scene)
   expect(removed?.notes).toEqual([])
-  const taken = { ...scene, has: () => true }
+  // Deleted ones too: a note that was revealed, then thrown away.
+  const taken = { ...scene, knows: () => true }
   const next = { do: "note", id: noteId(9), text: "x" } as const
   expect(applyWorkshopAction(state, next, mate, taken)).toBe(state)
 })

@@ -1411,5 +1411,18 @@
   "workshop_end": "Workshop beenden",
   "workshop_end_title": "Workshop beenden?",
   "workshop_end_description": "Die Stimmen werden gelöscht, ebenso die noch verdeckten Notizen ({count}). Aufgedeckte Notizen bleiben auf der Zeichenfläche.",
-  "slides_unavailable": "Diese Folie kann nicht angezeigt werden"
+  "slides_unavailable": "Diese Folie kann nicht angezeigt werden",
+  "workshop_note_unsent": "Noch nicht gesendet",
+  "workshop_notes_lost": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 Workshop-Notiz ist nicht bei der Zeichnung angekommen",
+        "countPlural=*": "{count} Workshop-Notizen sind nicht bei der Zeichnung angekommen"
+      }
+    }
+  ],
+  "share_stop_workshop_title": "Freigabe während eines Workshops beenden?",
+  "share_stop_workshop_description": "Hier läuft ein Workshop. Er braucht einen Freigabelink und verschwindet daher für dich und alle anderen. Verdeckte Notizen und Stimmen bleiben gespeichert und sind wieder da, wenn du die Zeichnung erneut freigibst."
 }

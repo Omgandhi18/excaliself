@@ -46,9 +46,15 @@ export const votesLeft = ({ workshop, ownWorkshop }: WorkshopRoom) =>
   (workshop?.votesEach ?? 0) -
   Object.values(ownWorkshop.votes).reduce((sum, count) => sum + count, 0)
 
+/** Stays up while the connection is gone, so nobody loses what they write. */
 export function WorkshopBar({ room }: { room: WorkshopRoom }) {
-  const { self, others, canEdit, workshop, ownWorkshop, workshopChannel } = room
+  const { others, canEdit, workshop, ownWorkshop, workshopChannel } = room
   const [notesOpen, setNotesOpen] = useState(false)
+  const [draft, setDraft] = useState("")
+  // The Room knows this tab by no name while it is away.
+  const [self, setSelf] = useState(room.self)
+  if (room.self && room.self !== self) setSelf(room.self)
+  const isOffline = room.self === null
   if (!workshop || !self) return null
 
   const { act } = workshopChannel
@@ -66,7 +72,7 @@ export function WorkshopBar({ room }: { room: WorkshopRoom }) {
         aria-label={m.workshop_title()}
         className="pointer-events-auto flex max-w-full flex-wrap items-center justify-center gap-1.5 rounded-xl bg-popover p-1.5 shadow-lg ring-1 ring-border"
       >
-        {!leads && (
+        {!leads && !isOffline && (
           <span className="max-w-48 truncate px-2 text-sm text-muted-foreground">
             {leader
               ? m.workshop_led_by({ name: leader.name })
@@ -77,7 +83,7 @@ export function WorkshopBar({ room }: { room: WorkshopRoom }) {
           <Countdown
             endsAt={timerEndsAt}
             onAddMinute={
-              leads
+              leads && !isOffline
                 ? (left) =>
                     act({
                       do: "timer",
@@ -106,7 +112,7 @@ export function WorkshopBar({ room }: { room: WorkshopRoom }) {
               : m.workshop_vote_open()}
           </span>
         )}
-        {leads ? (
+        {leads && !isOffline && (
           <>
             <Button
               variant="secondary"
@@ -178,22 +184,24 @@ export function WorkshopBar({ room }: { room: WorkshopRoom }) {
               />
             )}
           </>
-        ) : (
-          !leader &&
-          !self.isGuest &&
-          canEdit && (
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => act({ do: "lead" })}
-            >
-              {m.workshop_take_over()}
-            </Button>
-          )
+        )}
+        {!leads && !leader && !isOffline && !self.isGuest && canEdit && (
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => act({ do: "lead" })}
+          >
+            {m.workshop_take_over()}
+          </Button>
         )}
       </section>
       {takesPart && notesOpen && (
-        <OwnNotes room={room} onClose={() => setNotesOpen(false)} />
+        <OwnNotes
+          room={room}
+          text={draft}
+          onType={setDraft}
+          onClose={() => setNotesOpen(false)}
+        />
       )}
     </div>
   )
@@ -286,18 +294,21 @@ function Countdown({
 /** What this person wrote. Nobody else gets it from the Room until the reveal. */
 function OwnNotes({
   room: { ownWorkshop, workshopChannel },
+  text,
+  onType,
   onClose,
 }: {
   room: WorkshopRoom
+  /** The note being written. Kept outside, as this list can be closed. */
+  text: string
+  onType: (text: string) => void
   onClose: () => void
 }) {
-  const [text, setText] = useState("")
   const { act } = workshopChannel
   const full = ownWorkshop.notes.length >= MAX_NOTES_EACH
   const canAdd = text.trim() !== "" && !full
   const add = () => {
-    // Kept in the box when there is no connection to send it on.
-    if (canAdd && act({ do: "note", id: randomId(), text })) setText("")
+    if (canAdd && act({ do: "note", id: randomId(), text })) onType("")
   }
   return (
     <section
@@ -332,7 +343,7 @@ function OwnNotes({
           rows={2}
           aria-label={m.workshop_note_placeholder()}
           placeholder={m.workshop_note_placeholder()}
-          onChange={(event) => setText(event.target.value)}
+          onChange={(event) => onType(event.target.value)}
           onKeyDown={(event) => {
             if (event.key !== "Enter" || event.shiftKey) return
             event.preventDefault()
@@ -360,6 +371,12 @@ function OwnNotes({
             >
               <span className="min-w-0 flex-1 py-0.5 break-words whitespace-pre-wrap">
                 {note.text}
+                {!note.isSent && (
+                  // Later than the Room's usual answer.
+                  <span className="block animate-in text-xs fade-in-0 fill-mode-backwards text-[#1e1e1e]/60 delay-1000">
+                    {m.workshop_note_unsent()}
+                  </span>
+                )}
               </span>
               <button
                 type="button"

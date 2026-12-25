@@ -1501,5 +1501,20 @@
   "workshop_end": "Zakończ warsztat",
   "workshop_end_title": "Zakończyć warsztat?",
   "workshop_end_description": "Głosy zostaną wyczyszczone, a wciąż ukryte notatki ({count}) usunięte. Odkryte notatki zostają na płótnie.",
-  "slides_unavailable": "Nie można pokazać tego slajdu"
+  "slides_unavailable": "Nie można pokazać tego slajdu",
+  "workshop_note_unsent": "Jeszcze nie wysłano",
+  "workshop_notes_lost": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 notatka z warsztatu nie dotarła do rysunku",
+        "countPlural=few": "{count} notatki z warsztatu nie dotarły do rysunku",
+        "countPlural=many": "{count} notatek z warsztatu nie dotarło do rysunku",
+        "countPlural=*": "{count} notatki z warsztatu nie dotarło do rysunku"
+      }
+    }
+  ],
+  "share_stop_workshop_title": "Zakończyć udostępnianie w trakcie warsztatu?",
+  "share_stop_workshop_description": "Trwa tu warsztat. Wymaga linku do udostępniania, więc zniknie dla Ciebie i wszystkich innych. Ukryte notatki i głosy zostaną zachowane i wrócą, gdy ponownie udostępnisz rysunek."
 }

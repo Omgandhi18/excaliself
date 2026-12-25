@@ -162,8 +162,20 @@ export type ServerMessage =
       type: "MOUSE_LOCATION"
       payload: PointerUpdate & { connectionId: string }
     }
-  /** The Room's whole scene, once per join. */
-  | { type: "SCENE_INIT"; payload: { elements: SceneElement[] } }
+  /**
+   * The Room's whole scene, once per join, and the workshop that is stored
+   * with it. Until this comes, a roster without a workshop says nothing: the
+   * Room may still be loading.
+   */
+  | {
+      type: "SCENE_INIT"
+      payload: {
+        elements: SceneElement[]
+        /** Missing when there is none. */
+        workshop?: WorkshopView
+        own?: OwnWorkshop
+      }
+    }
   /** Changed elements; the Room's copy wherever the incoming one lost. */
   | { type: "SCENE_UPDATE"; payload: { elements: SceneElement[] } }
   /**
@@ -569,9 +581,16 @@ export function parseServerMessage(raw: string): ServerMessage | null {
   if (decoded.type === "SCENE_INIT" || decoded.type === "SCENE_UPDATE") {
     const scene = parseSceneMessage(payload)
     if (!scene) return null
-    return decoded.type === "SCENE_INIT"
-      ? { type: "SCENE_INIT", payload: scene }
-      : { type: "SCENE_UPDATE", payload: scene }
+    if (decoded.type === "SCENE_UPDATE")
+      return { type: "SCENE_UPDATE", payload: scene }
+    const workshop = parseWorkshopView(payload.workshop)
+    return {
+      type: "SCENE_INIT",
+      payload: {
+        ...scene,
+        ...(workshop && { workshop, own: parseOwnWorkshop(payload.own) }),
+      },
+    }
   }
 
   if (decoded.type === "FOLLOWED_BY") {

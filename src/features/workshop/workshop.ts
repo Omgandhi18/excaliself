@@ -15,6 +15,7 @@ const MAX_VOTERS = 500
 
 /** Everything about a running workshop. Kept as JSON next to the drawing. */
 export type Workshop = {
+  id: string
   /** The member who leads it. */
   facilitatorId: string
   /** Epoch ms. In the past once time is up. */
@@ -42,6 +43,10 @@ export type Scene = {
   now: number
   /** Whether a live element has this id. */
   has: (elementId: string) => boolean
+  /** Whether an element ever had it: deleted ones count. */
+  knows: (elementId: string) => boolean
+  /** For a new workshop. */
+  newId: () => string
   /** Whether the facilitator is here and can still edit. */
   isLed: boolean
 }
@@ -71,6 +76,7 @@ export function applyWorkshopAction(
     if (action.do !== "start" || !actor.canEdit || actor.userId === null)
       return null
     return {
+      id: scene.newId(),
       facilitatorId: actor.userId,
       timerEndsAt: null,
       notes: [],
@@ -106,7 +112,8 @@ export function applyWorkshopAction(
         timerEndsAt: action.ms === null ? null : scene.now + action.ms,
       }
     case "placed": {
-      const placed = new Set(action.ids)
+      // Only what is in the scene, whatever the tab says (ADR 0006).
+      const placed = new Set(action.ids.filter(scene.knows))
       return {
         ...workshop,
         notes: workshop.notes.filter(({ id }) => !placed.has(id)),
@@ -133,7 +140,7 @@ function putNote(
   const { notes } = workshop
   const existing = notes.find((note) => note.id === id)
   if (existing) {
-    if (existing.author !== author) return workshop
+    if (existing.author !== author || existing.text === text) return workshop
     return {
       ...workshop,
       notes: text
@@ -146,8 +153,9 @@ function putNote(
     !text ||
     own.length >= MAX_NOTES_EACH ||
     notes.length >= MAX_NOTES ||
-    // Its element would replace that one.
-    scene.has(id)
+    // Revealed already, and sent again by a tab that was away. Or made up, to
+    // replace that element.
+    scene.knows(id)
   )
     return workshop
   return { ...workshop, notes: [...notes, { id, text, author }] }
@@ -192,6 +200,7 @@ export function viewOf(
     for (const [id, count] of Object.entries(ballot))
       votes[id] = (votes[id] ?? 0) + count
   return {
+    id: workshop.id,
     facilitators,
     timerMs:
       workshop.timerEndsAt === null

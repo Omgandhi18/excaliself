@@ -19,7 +19,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useCall } from "@/features/call/use-call"
 import { placeNotes } from "@/features/workshop/place-notes"
 import type { WorkshopView } from "@/features/workshop/protocol"
-import { useWorkshop } from "@/features/workshop/use-workshop"
+import { toastLostNotes, useWorkshop } from "@/features/workshop/use-workshop"
 import { createReconnectBackoff } from "@/lib/socket/backoff"
 import { createHeartbeat, type Heartbeat } from "@/lib/socket/heartbeat"
 import { toCollaborators } from "./collaborators"
@@ -256,6 +256,12 @@ export function useRoom(options: {
   /** Whether this tab has an edit the Room may not have. */
   const isUnsaved = useCallback(() => deliveryRef.current.isUnsaved(), [])
 
+  /** The same, workshop notes included: what leaving now could lose. */
+  const hasUnsaved = useCallback(
+    () => isUnsaved() || workshopChannel.hasUnsent(),
+    [isUnsaved, workshopChannel],
+  )
+
   /** For autosave, while there is no Room; see `createDelivery`. */
   const saving = useCallback(() => deliveryRef.current.saving(), [])
 
@@ -386,6 +392,7 @@ export function useRoom(options: {
     selfConnectionIdRef.current = null
     setSelfConnectionId(null)
     call.disconnected()
+    workshopChannel.disconnected()
     setActivity({})
     pointersRef.current.clear()
     heldRef.current = []
@@ -398,7 +405,7 @@ export function useRoom(options: {
     broadcasterRef.current = createSceneBroadcaster()
     deliveryRef.current.disconnected()
     sceneInitializedRef.current = false
-  }, [setRoster, call, setActivity])
+  }, [setRoster, call, setActivity, workshopChannel])
 
   useEffect(() => {
     if (!room) return
@@ -498,9 +505,16 @@ export function useRoom(options: {
             call.receive(message)
             return
 
-          case "WORKSHOP_OWN":
-            workshopChannel.receiveOwn(message.payload)
+          case "WORKSHOP_OWN": {
+            const text = workshopChannel.receiveOwn(message.payload)
+            const { refused } = message.payload
+            // One that is on the canvas was revealed while this tab was away.
+            const isPlaced = apiRef.current
+              ?.getSceneElementsIncludingDeleted()
+              .some(({ id }) => id === refused)
+            if (text && !isPlaced) toastLostNotes([text])
             return
+          }
 
           case "WORKSHOP_NOTES": {
             const { notes } = message.payload
@@ -527,6 +541,10 @@ export function useRoom(options: {
           }
 
           default:
+            if (message.type === "SCENE_INIT") {
+              const { workshop = null, own } = message.payload
+              workshopChannel.joined(workshop, own ?? { notes: [], votes: {} })
+            }
             if (!canvasReadyRef.current) heldRef.current.push(message)
             else {
               applyToCanvas(message)
@@ -582,6 +600,7 @@ export function useRoom(options: {
       socketRef.current = null
       participantsRef.current = []
       previousConnectionRef.current = null
+      workshopChannel.reset()
       call.leave()
       forgetConnection()
       // A stopped share must not leave "Reconnecting…" up.
@@ -685,9 +704,9 @@ export function useRoom(options: {
       connectionStatus,
       /** Null until the first join. */
       canEdit,
-      /** For the status: `isUnsaved`, once the Room's answer is late. */
+      /** For the status: an edit is unsaved, and the Room's answer is late. */
       unsaved,
-      isUnsaved,
+      isUnsaved: hasUnsaved,
       saving,
       flushScene,
       onChange,
@@ -714,7 +733,7 @@ export function useRoom(options: {
       connectionStatus,
       canEdit,
       unsaved,
-      isUnsaved,
+      hasUnsaved,
       saving,
       flushScene,
       onChange,

@@ -1366,5 +1366,17 @@
   "workshop_end": "结束工作坊",
   "workshop_end_title": "结束工作坊？",
   "workshop_end_description": "投票将被清除，仍隐藏的便签（{count}）将被删除。已揭示的便签会保留在画布上。",
-  "slides_unavailable": "无法显示此幻灯片"
+  "slides_unavailable": "无法显示此幻灯片",
+  "workshop_note_unsent": "尚未发送",
+  "workshop_notes_lost": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{count} 条工作坊便签未送达绘图"
+      }
+    }
+  ],
+  "share_stop_workshop_title": "在工作坊进行时停止分享？",
+  "share_stop_workshop_description": "此处正在进行工作坊。它需要分享链接，因此对你和其他所有人都会消失。隐藏的便签和投票会保留，再次分享绘图时即可恢复。"
 }

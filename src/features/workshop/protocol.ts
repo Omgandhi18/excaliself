@@ -33,6 +33,8 @@ export type WorkshopAction =
 
 /** What everyone in the Room sees. Of the hidden notes, only how many. */
 export type WorkshopView = {
+  /** Tells one workshop in a drawing from the next. */
+  id: string
   /** The facilitator's connections. Empty while they are away. */
   facilitators: string[]
   /** Until the timer ends, when the frame was sent; null without a timer. */
@@ -50,6 +52,8 @@ export type WorkshopNote = { id: string; text: string }
 export type OwnWorkshop = {
   notes: WorkshopNote[]
   votes: Record<string, number>
+  /** A note that was just sent and not taken. */
+  refused?: string
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -127,8 +131,10 @@ export function parseNotes(value: unknown): WorkshopNote[] {
 
 export function parseWorkshopView(value: unknown): WorkshopView | null {
   if (!isRecord(value)) return null
-  const { facilitators, timerMs, noteCount, votesEach, votes } = value
+  const { id, facilitators, timerMs, noteCount, votesEach, votes } = value
+  if (typeof id !== "string") return null
   return {
+    id,
     facilitators: Array.isArray(facilitators)
       ? facilitators.filter((id) => typeof id === "string")
       : [],
@@ -139,9 +145,11 @@ export function parseWorkshopView(value: unknown): WorkshopView | null {
   }
 }
 
-export const parseOwnWorkshop = (
-  payload: Record<string, unknown>,
-): OwnWorkshop => ({
-  notes: parseNotes(payload.notes),
-  votes: parseVotes(payload.votes),
-})
+export function parseOwnWorkshop(value: unknown): OwnWorkshop {
+  const { notes, votes, refused } = isRecord(value) ? value : {}
+  return {
+    notes: parseNotes(notes),
+    votes: parseVotes(votes),
+    ...(typeof refused === "string" && { refused }),
+  }
+}

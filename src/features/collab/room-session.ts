@@ -18,6 +18,7 @@ import {
   viewOf,
   type Workshop,
 } from "@/features/workshop/workshop"
+import { randomId } from "@/lib/random-id"
 import {
   SERVER_RESTART_CLOSE_CODE,
   SERVER_RESTART_CLOSE_REASON,
@@ -405,10 +406,13 @@ const activityOf = (room: Room) => ({
           ...state,
         }))
       : undefined,
-  workshop: room.workshop
-    ? viewOf(room.workshop, facilitatorsOf(room, room.workshop), room.now())
-    : undefined,
+  workshop: workshopOf(room),
 })
+
+const workshopOf = (room: Room) =>
+  room.workshop
+    ? viewOf(room.workshop, facilitatorsOf(room, room.workshop), room.now())
+    : undefined
 
 /** The connections of the workshop's facilitator that can still edit. */
 const facilitatorsOf = (room: Room, { facilitatorId }: Workshop) =>
@@ -444,13 +448,13 @@ function resumeSeat(room: Room, seat: Seat, previousId: string) {
   broadcastRoster(seat.peer, room)
 }
 
-const sendOwnWorkshop = (room: Room, seat: Seat) =>
+const sendOwnWorkshop = (room: Room, seat: Seat, refused?: string) =>
   sendTo(
     room,
     seat.peer,
     frameOf({
       type: "WORKSHOP_OWN",
-      payload: ownPartOf(room.workshop, personOf(seat)),
+      payload: { ...ownPartOf(room.workshop, personOf(seat)), refused },
     }),
   )
 
@@ -485,15 +489,24 @@ function takeWorkshopAction(
       const element = room.elementsById.get(id)
       return element !== undefined && !element.isDeleted
     },
+    knows: (id) => room.elementsById.has(id),
+    newId: randomId,
     isLed: workshop !== null && facilitatorsOf(room, workshop).length > 0,
   })
   if (next === workshop) {
-    // Refused: the tab may already show it as done.
-    sendOwnWorkshop(room, seat)
+    // Refused, or nothing new: the tab may already show it as done.
+    const refused =
+      action.do === "note" &&
+      action.text !== "" &&
+      !ownPartOf(next, person).notes.some(({ id }) => id === action.id)
+    sendOwnWorkshop(room, seat, refused ? action.id : undefined)
     return
   }
   room.workshop = next
   markDirty(registry, room)
+  // Notes that were lost in a crash are sent again, but only into this same
+  // workshop. So it is stored before anyone writes one.
+  if (action.do === "start") void flushRoom(registry, room)
   for (const other of room.seats.values())
     if (!OWN_ACTIONS.has(action.do) || personOf(other) === person)
       sendOwnWorkshop(room, other)
@@ -674,18 +687,27 @@ export async function joinRoom(
   publish(room, peer, rosterFrame(room))
 
   await room.loaded
-  if (room.seats.has(peer.id)) {
+  const seat = room.seats.get(peer.id)
+  if (seat) {
     // The Room keeps stale tombstones to correct tabs with a pre-delete
     // copy; a joiner never needs them.
     const now = registry.now()
     const elements = sceneOf(room).filter((el) => isSyncableElement(el, now))
-    sendTo(room, peer, frameOf({ type: "SCENE_INIT", payload: { elements } }))
-    const seat = room.seats.get(peer.id)
-    if (room.workshop && seat) {
-      // The first one in was told of the Room before it had loaded.
-      sendTo(room, peer, rosterFrame(room))
-      sendOwnWorkshop(room, seat)
-    }
+    const workshop = workshopOf(room)
+    sendTo(
+      room,
+      peer,
+      frameOf({
+        type: "SCENE_INIT",
+        payload: {
+          elements,
+          ...(workshop && {
+            workshop,
+            own: ownPartOf(room.workshop, personOf(seat)),
+          }),
+        },
+      }),
+    )
   }
   return { status: "ok" }
 }

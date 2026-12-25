@@ -2741,8 +2741,11 @@ test("a hidden note reaches only its author, until the facilitator reveals it", 
   // Nor whoever joins now, nor anything that reads the live scene.
   const late = fakePeer("late")
   await joinRoom(registry, ROOM, late, member("Cat"))
-  expect(framesOf(late, "PARTICIPANTS").at(-1)).toMatchObject({
-    payload: { workshop: { noteCount: 1, facilitators: ["ada"] } },
+  expect(framesOf(late, "SCENE_INIT").at(-1)).toMatchObject({
+    payload: {
+      workshop: { noteCount: 1, facilitators: ["ada"] },
+      own: { notes: [] },
+    },
   })
   expect(heardBy(late, ...everyone)).not.toContain("secret idea")
   expect(JSON.stringify(await roomElements(registry, ROOM))).not.toContain(
@@ -2762,9 +2765,19 @@ test("a hidden note reaches only its author, until the facilitator reveals it", 
   ])
   expect(heardBy(visitor, ...everyone)).not.toContain("secret idea")
   // Kept until its element is in the scene, so a lost tab loses nothing.
-  expect(registry.rooms.get(ROOM)?.workshop?.notes).toHaveLength(1)
+  const kept = () => registry.rooms.get(ROOM)?.workshop?.notes
   await act(ada, { do: "placed", ids: [NOTE.id] })
-  expect(registry.rooms.get(ROOM)?.workshop?.notes).toHaveLength(0)
+  expect(kept()).toHaveLength(1)
+  await receiveFromPeer(registry, ROOM, ada, sceneUpdate([element(NOTE.id, 1)]))
+  await act(ada, { do: "placed", ids: [NOTE.id] })
+  expect(kept()).toHaveLength(0)
+
+  // Its author was away, and sends it again: it is on the canvas already.
+  await act(ben, NOTE)
+  expect(kept()).toHaveLength(0)
+  expect(framesOf(ben, "WORKSHOP_OWN").at(-1)).toMatchObject({
+    payload: { notes: [], refused: NOTE.id },
+  })
 })
 
 test("a guest finds their notes again with their own key, and only with it", async () => {
@@ -2824,11 +2837,11 @@ test("a workshop is saved with the scene and outlives everyone leaving", async (
   )
   const again = fakePeer("again")
   await joinRoom(reloaded, ROOM, again, member("Ben"))
-  expect(framesOf(again, "PARTICIPANTS").at(-1)).toMatchObject({
-    payload: { workshop: { noteCount: 1, facilitators: [] } },
-  })
-  expect(framesOf(again, "WORKSHOP_OWN").at(-1)).toMatchObject({
-    payload: { notes: [{ text: "secret idea" }] },
+  expect(framesOf(again, "SCENE_INIT").at(-1)).toMatchObject({
+    payload: {
+      workshop: { noteCount: 1, facilitators: [] },
+      own: { notes: [{ text: "secret idea" }] },
+    },
   })
 })
 
@@ -3031,4 +3044,19 @@ test("one guest seat is one voter, whatever keys it sends", async () => {
   expect(Object.keys(workshop()?.ballots ?? {})).toEqual([
     `guest:${"a".repeat(32)}`,
   ])
+})
+
+test("a workshop is stored as soon as it starts, so a crash can't take it", async () => {
+  const save = vi.fn<SceneSaver>(async () => {})
+  await workshopRoom(
+    registryFrom(
+      async () => ({ elements: [], access: null, readable: true }),
+      save,
+    ),
+  )
+  await vi.waitFor(() => expect(save).toHaveBeenCalledTimes(1))
+  expect(save.mock.calls[0][2].workshop).toMatchObject({
+    id: expect.any(String),
+    facilitatorId: "u:Ada",
+  })
 })

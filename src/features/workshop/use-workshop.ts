@@ -1,37 +1,28 @@
-import { useMemo, useState } from "react"
+import { useRef, useState } from "react"
+import { toast } from "sonner"
 import type { ClientMessage } from "@/features/collab/protocol"
-import type { OwnWorkshop, WorkshopAction, WorkshopView } from "./protocol"
+import { m } from "@/paraglide/messages"
+import { createWorkshopChannel, NO_WORKSHOP } from "./channel"
 
-const NOTHING: OwnWorkshop = { notes: [], votes: {} }
+export const toastLostNotes = (texts: string[]) =>
+  toast.error(m.workshop_notes_lost({ count: texts.length }), {
+    // To copy from: nothing else has them.
+    description: texts.join("\n"),
+    duration: Number.POSITIVE_INFINITY,
+    closeButton: true,
+  })
 
-/** The workshop as this tab shows it. */
-export type LiveWorkshop = WorkshopView & {
-  /** By this device's clock, which the Room's may differ from. */
-  timerEndsAt: number | null
-}
-
-/** This tab's half of the Room's workshop. The Room decides; this only shows. */
+/** The workshop of one Room socket. `useRoom` feeds it what the Room says. */
 export function useWorkshop(send: (message: ClientMessage) => boolean) {
-  const [workshop, setWorkshop] = useState<LiveWorkshop | null>(null)
-  const [ownWorkshop, setOwn] = useState(NOTHING)
-  // Stable, so the socket's effect can hold it.
-  const workshopChannel = useMemo(
-    () => ({
-      receiveView(view: WorkshopView | null) {
-        setWorkshop(
-          view && {
-            ...view,
-            timerEndsAt:
-              view.timerMs === null ? null : Date.now() + view.timerMs,
-          },
-        )
-        if (!view) setOwn(NOTHING)
-      },
-      receiveOwn: setOwn,
-      act: (action: WorkshopAction) =>
-        send({ type: "WORKSHOP", payload: action }),
+  const [state, setState] = useState(NO_WORKSHOP)
+  const sendRef = useRef(send)
+  sendRef.current = send
+  const [workshopChannel] = useState(() =>
+    createWorkshopChannel({
+      send: (message) => sendRef.current(message),
+      onChange: setState,
+      onLost: toastLostNotes,
     }),
-    [send],
   )
-  return { workshop, ownWorkshop, workshopChannel }
+  return { ...state, workshopChannel }
 }

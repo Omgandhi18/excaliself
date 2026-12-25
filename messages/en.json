@@ -1411,5 +1411,18 @@
   "workshop_end": "End workshop",
   "workshop_end_title": "End the workshop?",
   "workshop_end_description": "This clears the votes and deletes the notes that are still hidden ({count}). Revealed notes stay on the canvas.",
-  "slides_unavailable": "This slide can't be shown"
+  "slides_unavailable": "This slide can't be shown",
+  "workshop_note_unsent": "Not sent yet",
+  "workshop_notes_lost": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 workshop note didn't reach the drawing",
+        "countPlural=*": "{count} workshop notes didn't reach the drawing"
+      }
+    }
+  ],
+  "share_stop_workshop_title": "Stop sharing during a workshop?",
+  "share_stop_workshop_description": "A workshop is running here. It needs a share link, so it will disappear for you and everyone else. Hidden notes and votes are kept, and come back when you share the drawing again."
 }

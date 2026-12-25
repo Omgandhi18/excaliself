@@ -1456,5 +1456,19 @@
   "workshop_end": "Terminer l'atelier",
   "workshop_end_title": "Terminer l'atelier ?",
   "workshop_end_description": "Les votes sont effacés et les notes encore cachées ({count}) supprimées. Les notes révélées restent sur le canevas.",
-  "slides_unavailable": "Impossible d'afficher cette diapositive"
+  "slides_unavailable": "Impossible d'afficher cette diapositive",
+  "workshop_note_unsent": "Pas encore envoyée",
+  "workshop_notes_lost": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} note d'atelier n'est pas arrivée au dessin",
+        "countPlural=many": "{count} notes d'atelier ne sont pas arrivées au dessin",
+        "countPlural=*": "{count} notes d'atelier ne sont pas arrivées au dessin"
+      }
+    }
+  ],
+  "share_stop_workshop_title": "Arrêter le partage pendant un atelier ?",
+  "share_stop_workshop_description": "Un atelier est en cours ici. Il a besoin d'un lien de partage : il disparaîtra pour vous et pour tous les autres. Les notes cachées et les votes sont conservés et reviendront quand vous partagerez à nouveau le dessin."
 }
