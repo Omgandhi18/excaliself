@@ -1214,5 +1214,14 @@
   "slides_presenting": "{name} präsentiert",
   "slides_watch": "Ansehen",
   "slides_dismiss": "Ausblenden",
-  "slides_ended": "Die Präsentation ist beendet"
+  "slides_ended": "Die Präsentation ist beendet",
+  "versions_title": "Versionsverlauf",
+  "versions_description": "Eine Version wird behalten, wenn du nach einer Pause weiterarbeitest, und alle 30 Minuten während der Bearbeitung. Die letzten {count} werden behalten.",
+  "versions_empty": "Noch keine Versionen. Die erste wird behalten, wenn du nach einer Pause weiterarbeitest.",
+  "versions_preview_label": "Vorschau der ausgewählten Version",
+  "versions_preview_failed": "Diese Version kann nicht angezeigt werden.",
+  "versions_restoring": "Wird wiederhergestellt…",
+  "versions_restore_copy": "Als Kopie wiederherstellen",
+  "versions_restored_copy": "Als Kopie in Privat wiederhergestellt",
+  "versions_restore_failed": "Die Version konnte nicht wiederhergestellt werden"
 }

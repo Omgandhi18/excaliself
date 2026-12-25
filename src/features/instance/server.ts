@@ -3,7 +3,13 @@
 import { createServerFn } from "@tanstack/react-start"
 import { count, isNull, sql } from "drizzle-orm"
 import { db } from "@/db"
-import { drawingFiles, drawings, users } from "@/db/schema"
+import {
+  drawingFiles,
+  drawings,
+  drawingVersionFiles,
+  drawingVersions,
+  users,
+} from "@/db/schema"
 import { adminMiddleware } from "@/middleware/admin"
 import packageJson from "../../../package.json"
 
@@ -12,9 +18,15 @@ export const getInstanceStats = createServerFn({ method: "GET" })
   .handler(async () => {
     // Drawing count matches what users see (trash excluded); storage is the
     // physical bytes held, trash included — scene JSON and the embedded
-    // images in drawing_files. octet_length reads a stored value's size from
+    // images in drawing_files, plus version history. octet_length reads a stored value's size from
     // its header, so neither sum loads the scenes or images.
-    const [[userCount], [drawingStats], [fileStats]] = await Promise.all([
+    const [
+      [userCount],
+      [drawingStats],
+      [fileStats],
+      [versionStats],
+      [versionFileStats],
+    ] = await Promise.all([
       db.select({ value: count() }).from(users),
       db
         .select({
@@ -34,12 +46,32 @@ export const getInstanceStats = createServerFn({ method: "GET" })
             ),
         })
         .from(drawingFiles),
+      db
+        .select({
+          bytes:
+            sql`coalesce(sum(octet_length(${drawingVersions.data})), 0)`.mapWith(
+              Number,
+            ),
+        })
+        .from(drawingVersions),
+      db
+        .select({
+          bytes:
+            sql`coalesce(sum(octet_length(${drawingVersionFiles.bytes})), 0)`.mapWith(
+              Number,
+            ),
+        })
+        .from(drawingVersionFiles),
     ])
 
     return {
       version: packageJson.version,
       userCount: userCount.value,
       drawingCount: drawingStats.live,
-      storageBytes: drawingStats.bytes + fileStats.bytes,
+      storageBytes:
+        drawingStats.bytes +
+        fileStats.bytes +
+        versionStats.bytes +
+        versionFileStats.bytes,
     }
   })

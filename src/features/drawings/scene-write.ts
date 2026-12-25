@@ -10,6 +10,12 @@ import {
   type RoomFileUpload,
 } from "@/features/collab/room-files"
 import { editableBy, isSharedSpace } from "@/features/spaces/access"
+import {
+  keepVersion,
+  keepVersionImages,
+  lastKeptAt,
+  versionIsDue,
+} from "@/features/versions/store"
 import { bodyToBytes, bytesToDataUrl } from "./file-bytes"
 import type { PersistedFile } from "./scene"
 import { sceneRevision, storedSceneRevision } from "./scene-revision"
@@ -82,7 +88,13 @@ export async function writeDrawingScene(
     // One query for both gates, so the share check never answers for a drawing
     // the caller can't access.
     const [target] = await tx
-      .select({ id: drawings.id, space: drawings.space, shareId: shares.id })
+      .select({
+        id: drawings.id,
+        space: drawings.space,
+        shareId: shares.id,
+        savedAt: drawings.updatedAt,
+        keptAt: lastKeptAt,
+      })
       .from(drawings)
       .leftJoin(shares, eq(shares.drawingId, drawings.id))
       .where(
@@ -98,6 +110,8 @@ export async function writeDrawingScene(
     }
     if (target.shareId || isSharedSpace(target.space))
       return { status: "shared" as const }
+
+    if (versionIsDue(target, now)) await keepVersion(tx, id, now)
 
     // Re-check on the UPDATE: another tab may share, trash, or move it to a
     // shared space in between. The join-time reconcile covers what still slips through.
@@ -150,8 +164,10 @@ export async function writeDrawingScene(
       ({ file }) => !existingFileIds.has(file.fileId),
     )
 
-    if (fileIdsToRemove.length > 0)
+    if (fileIdsToRemove.length > 0) {
+      await keepVersionImages(tx, id, rowsOf(fileIdsToRemove))
       await tx.delete(drawingFiles).where(rowsOf(fileIdsToRemove))
+    }
 
     // Removed images free room for new ones.
     const removed = new Set(fileIdsToRemove)
@@ -163,6 +179,7 @@ export async function writeDrawingScene(
     // as an undo may still want them.
     let evictedFiles: PersistedFile[] = []
     if (newFiles.length > 0 && needed > budget && kept.length > 0) {
+      await keepVersionImages(tx, id, rowsOf(kept))
       const evicted = await tx
         .delete(drawingFiles)
         .where(rowsOf(kept))

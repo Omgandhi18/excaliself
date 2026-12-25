@@ -1214,5 +1214,14 @@
   "slides_presenting": "{name} is presenting",
   "slides_watch": "Watch",
   "slides_dismiss": "Dismiss",
-  "slides_ended": "The presentation ended"
+  "slides_ended": "The presentation ended",
+  "versions_title": "Version history",
+  "versions_description": "A version is kept when you edit again after a break, and every 30 minutes while you edit. The last {count} are kept.",
+  "versions_empty": "No versions yet. The first one is kept when you come back to edit after a break.",
+  "versions_preview_label": "Preview of the selected version",
+  "versions_preview_failed": "This version can't be shown.",
+  "versions_restoring": "Restoring…",
+  "versions_restore_copy": "Restore as a copy",
+  "versions_restored_copy": "Restored as a copy in Private",
+  "versions_restore_failed": "Couldn't restore the version"
 }

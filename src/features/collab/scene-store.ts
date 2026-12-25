@@ -6,6 +6,13 @@ import { drawingFiles, drawings } from "@/db/schema"
 import { referencedFileIds } from "@/features/drawings/scene-write"
 import { sceneText } from "@/features/drawings/search"
 import type { AccessRow } from "@/features/spaces/access"
+import {
+  keepVersion,
+  keepVersionImages,
+  lastKeptAt,
+  type VersionClock,
+  versionIsDue,
+} from "@/features/versions/store"
 import type { SceneElement } from "./protocol"
 import { reconcileElements } from "./reconcile"
 import { DELETED_ELEMENT_TIMEOUT_MS } from "./scene-sync"
@@ -25,6 +32,8 @@ export type SaveState = {
   fileIds: ReadonlySet<string> | null
   /** When unused images were last dropped, in epoch ms. */
   sweptAt: number
+  /** Tells when the next version is due. Missing when the drawing is gone. */
+  clock?: VersionClock
 }
 
 /** The stored scene plus what the live badge's access check needs. */
@@ -97,6 +106,8 @@ export async function loadRoomScene(
       data: drawings.data,
       space: drawings.space,
       createdBy: drawings.createdBy,
+      savedAt: drawings.updatedAt,
+      keptAt: lastKeptAt,
     })
     .from(drawings)
     .where(eq(drawings.id, drawingId))
@@ -104,7 +115,14 @@ export async function loadRoomScene(
   return {
     elements,
     readable,
-    saveState: { envelope, fileIds: null, sweptAt: 0 },
+    saveState: {
+      envelope,
+      fileIds: null,
+      sweptAt: 0,
+      ...(drawing && {
+        clock: { savedAt: drawing.savedAt, keptAt: drawing.keptAt },
+      }),
+    },
     access: drawing
       ? { space: drawing.space, createdBy: drawing.createdBy }
       : null,
@@ -150,9 +168,13 @@ export async function saveRoomScene(
       })
       .where(eq(drawings.id, drawingId))
 
+  const { clock } = state
+  const keep = clock !== undefined && versionIsDue(clock, new Date(now))
+
   state.envelope = null
-  if (sweep)
+  if (sweep || keep)
     await db.transaction(async (tx) => {
+      if (keep) await keepVersion(tx, drawingId, new Date(now))
       if (!envelope) {
         const [drawing] = await tx
           .select({ data: drawings.data })
@@ -166,15 +188,14 @@ export async function saveRoomScene(
         used = usedFileIds()
       }
       await write(tx)
-      await tx
-        .delete(drawingFiles)
-        .where(
-          and(
-            eq(drawingFiles.drawingId, drawingId),
-            lt(drawingFiles.createdAt, new Date(now - FILE_GRACE_MS)),
-            notInArray(drawingFiles.fileId, [...used]),
-          ),
-        )
+      if (!sweep) return
+      const unused = and(
+        eq(drawingFiles.drawingId, drawingId),
+        lt(drawingFiles.createdAt, new Date(now - FILE_GRACE_MS)),
+        notInArray(drawingFiles.fileId, [...used]),
+      )
+      await keepVersionImages(tx, drawingId, unused)
+      await tx.delete(drawingFiles).where(unused)
     })
   else await write(db)
 
@@ -182,5 +203,10 @@ export async function saveRoomScene(
   state.envelope = envelope
   state.fileIds = used
   if (sweep) state.sweptAt = now
+  if (clock)
+    state.clock = {
+      savedAt: new Date(now),
+      keptAt: keep ? new Date(now) : clock.keptAt,
+    }
   return stored
 }

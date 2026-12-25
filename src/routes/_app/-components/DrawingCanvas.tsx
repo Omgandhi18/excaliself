@@ -9,6 +9,7 @@ import type {
 } from "@excalidraw/excalidraw/types"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
+  HistoryIcon,
   MessageSquareIcon,
   PanelLeftIcon,
   PresentationIcon,
@@ -82,6 +83,7 @@ import { useMoveToSpaceDialog } from "./MoveToSpaceDialog"
 import { AutoSaveStatusPill } from "./SaveStatusPill"
 import { ShareDialog } from "./ShareDialog"
 import { TopLeftControls } from "./TopLeftControls"
+import { VersionHistorySheet } from "./VersionHistorySheet"
 import { ViewOnlyLabel } from "./ViewOnlyLabel"
 
 import "@excalidraw/excalidraw/index.css"
@@ -176,6 +178,8 @@ export function DrawingCanvas({
 
   const [shareOpen, setShareOpen] = useState(false)
   const shareMounted = useOpenedOnce(shareOpen)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const historyMounted = useOpenedOnce(historyOpen)
   // They share a place, so opening one closes the other.
   const [panel, setPanel] = useState<"comments" | "slides" | null>(null)
   const commentsOpen = panel === "comments"
@@ -686,6 +690,14 @@ export function DrawingCanvas({
           >
             {m.slides_title()}
           </MainMenu.Item>
+          {canEdit && (
+            <MainMenu.Item
+              icon={<HistoryIcon className="h-4 w-4" />}
+              onSelect={() => setHistoryOpen(true)}
+            >
+              {m.versions_title()}
+            </MainMenu.Item>
+          )}
           {canEdit && requestMoveToSpace && moveLabel && (
             <MainMenu.Item
               icon={<Users className="h-4 w-4" />}
@@ -829,6 +841,15 @@ export function DrawingCanvas({
           open={shareOpen}
           onOpenChange={setShareOpen}
           onBeforeCreate={flushToServer}
+        />
+      )}
+      {canEdit && historyMounted && (
+        <VersionHistorySheet
+          drawingId={drawingId}
+          excalidrawAPI={excalidrawAPI}
+          theme={canvasTheme}
+          open={historyOpen}
+          onOpenChange={setHistoryOpen}
         />
       )}
     </div>

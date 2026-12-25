@@ -1,11 +1,18 @@
 import type { SQL } from "drizzle-orm"
 import { PgDialect } from "drizzle-orm/pg-core"
-import { expect, test } from "vitest"
+import { expect, test, vi } from "vitest"
 import { drawingFiles, drawings, type Space } from "@/db/schema"
 import { MAX_DRAWING_IMAGE_BYTES } from "@/features/collab/room-files"
 import { editableBy } from "@/features/spaces/access"
 import { expectCondition } from "@/features/spaces/expect-condition"
 import { writeDrawingScene } from "./scene-write"
+
+// Version history runs its own queries; it has a PGlite test of its own.
+vi.mock("@/features/versions/store", () => ({
+  lastKeptAt: null,
+  versionIsDue: () => false,
+  keepVersionImages: vi.fn(),
+}))
 
 // The instance's cap; each `file()` is 4 bytes.
 const MAX_IMAGE_BYTES = 1024
