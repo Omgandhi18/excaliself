@@ -10,9 +10,12 @@ export const MAX_NAME_LENGTH = 1000
  */
 export const LIST_SEARCH_TEXT_LENGTH = 10_000
 
-/** Every drawing column the client reads: the import source stays on the server. */
-export const { excalidrawPlusId: _drawingSource, ...drawingColumns } =
-  getTableColumns(drawings)
+/** Every drawing column the client reads: the import source and links stay on the server. */
+export const {
+  excalidrawPlusId: _drawingSource,
+  linkedIds: _drawingLinks,
+  ...drawingColumns
+} = getTableColumns(drawings)
 
 const { excalidrawPlusId: _folderSource, ...folderTableColumns } =
   getTableColumns(folders)

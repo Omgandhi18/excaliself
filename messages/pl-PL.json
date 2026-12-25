@@ -1379,5 +1379,41 @@
   "mobile_code_again": "Napisz ponownie",
   "mobile_code_writing": "Pisanie…",
   "mobile_code_copy": "Kopiuj",
-  "mobile_code_download": "Pobierz"
+  "mobile_code_download": "Pobierz",
+  "links_title": "Połączone rysunki",
+  "links_description": "Rysunki, do których prowadzi ten rysunek, i te, które prowadzą do niego",
+  "links_add": "Połącz zaznaczenie z",
+  "links_select_first": "Najpierw zaznacz element na płótnie, a potem otwórz to okno ponownie.",
+  "links_search": "Szukaj rysunków…",
+  "links_no_match": "Brak rysunku o tej nazwie",
+  "links_added": "Połączono z „{name}”",
+  "links_from": "Prowadzą tutaj",
+  "links_from_none": "Żaden widoczny dla Ciebie rysunek tu nie prowadzi",
+  "links_to": "Prowadzi do",
+  "links_to_none": "Nic tutaj nie prowadzi do rysunku",
+  "links_unknown": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Jeszcze 1 link prowadzi do rysunku usuniętego, w koszu lub nieudostępnionego Tobie",
+        "countPlural=few": "Jeszcze {count} linki prowadzą do rysunków usuniętych, w koszu lub nieudostępnionych Tobie",
+        "countPlural=many": "Jeszcze {count} linków prowadzi do rysunków usuniętych, w koszu lub nieudostępnionych Tobie",
+        "countPlural=*": "Jeszcze {count} linku prowadzi do rysunków usuniętych, w koszu lub nieudostępnionych Tobie"
+      }
+    }
+  ],
+  "links_unavailable": "Ten rysunek został usunięty lub nie jest Ci udostępniony",
+  "links_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 rysunek prowadzi tutaj",
+        "countPlural=few": "{count} rysunki prowadzą tutaj",
+        "countPlural=many": "{count} rysunków prowadzi tutaj",
+        "countPlural=*": "{count} rysunku prowadzi tutaj"
+      }
+    }
+  ]
 }

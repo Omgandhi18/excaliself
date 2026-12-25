@@ -13,8 +13,8 @@ import { lockPlacement } from "@/features/folders/ownership"
 import type { Tx } from "@/features/folders/tree-lock"
 import { type Actor, actorId } from "@/features/spaces/access"
 import { bodyToBytes } from "./file-bytes"
+import { sceneIndex } from "./scene-index"
 import { referencedFileIds } from "./scene-write"
-import { sceneText } from "./search"
 
 /** A scene in the .excalidraw file shape, images inline as data URLs. */
 export const sceneContentSchema = z.object({
@@ -33,6 +33,7 @@ export type SceneContent = z.infer<typeof sceneContentSchema>
 export type PreparedScene = {
   data: string
   searchText: string
+  linkedIds: string[]
   files: { fileId: string; mimeType: string; bytes: Buffer }[]
   skippedImages: number
 }
@@ -84,7 +85,7 @@ export function prepareScene(content: SceneContent): PreparedScene {
       elements,
       appState: content.appState,
     }),
-    searchText: sceneText(elements),
+    ...sceneIndex(elements),
     files,
     skippedImages: [...live].filter((fileId) => !stored.has(fileId)).length,
   }
@@ -113,6 +114,7 @@ export async function insertPreparedDrawing(
     name: row.name.trim() || "Untitled",
     data: prepared.data,
     searchText: prepared.searchText,
+    linkedIds: prepared.linkedIds,
   })
   if (prepared.files.length > 0) {
     const now = new Date()

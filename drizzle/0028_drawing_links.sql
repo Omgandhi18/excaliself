@@ -1,0 +1,1 @@
+ALTER TABLE "drawings" ADD COLUMN "linkedIds" text[] DEFAULT '{}' NOT NULL;

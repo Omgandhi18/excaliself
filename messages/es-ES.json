@@ -1339,5 +1339,39 @@
   "mobile_code_again": "Escribir de nuevo",
   "mobile_code_writing": "Escribiendo…",
   "mobile_code_copy": "Copiar",
-  "mobile_code_download": "Descargar"
+  "mobile_code_download": "Descargar",
+  "links_title": "Dibujos enlazados",
+  "links_description": "Los dibujos a los que enlaza este y los que enlazan a él",
+  "links_add": "Enlazar la selección con",
+  "links_select_first": "Primero selecciona un elemento en el lienzo y vuelve a abrir esto.",
+  "links_search": "Buscar dibujos…",
+  "links_no_match": "No hay ningún dibujo con ese nombre",
+  "links_added": "Enlazado con «{name}»",
+  "links_from": "Enlazado desde",
+  "links_from_none": "Ningún dibujo que puedas ver enlaza aquí",
+  "links_to": "Enlaza con",
+  "links_to_none": "Nada aquí enlaza con un dibujo",
+  "links_unknown": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 enlace más lleva a un dibujo eliminado, en la papelera o no compartido contigo",
+        "countPlural=many": "{count} enlaces más llevan a dibujos eliminados, en la papelera o no compartidos contigo",
+        "countPlural=*": "{count} enlaces más llevan a dibujos eliminados, en la papelera o no compartidos contigo"
+      }
+    }
+  ],
+  "links_unavailable": "Este dibujo se eliminó o no está compartido contigo",
+  "links_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 dibujo enlaza aquí",
+        "countPlural=many": "{count} dibujos enlazan aquí",
+        "countPlural=*": "{count} dibujos enlazan aquí"
+      }
+    }
+  ]
 }

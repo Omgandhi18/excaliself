@@ -18,8 +18,9 @@ import {
 } from "@/features/versions/store"
 import { bodyToBytes, bytesToDataUrl } from "./file-bytes"
 import type { PersistedFile } from "./scene"
+import { sceneIndex } from "./scene-index"
 import { sceneRevision, storedSceneRevision } from "./scene-revision"
-import { parseSceneElements, sceneText } from "./search"
+import { parseSceneElements } from "./search"
 
 export type SceneWriteResult =
   /**
@@ -119,7 +120,7 @@ export async function writeDrawingScene(
       .update(drawings)
       .set({
         data: sceneData,
-        searchText: sceneText(elements ?? []),
+        ...sceneIndex(elements ?? []),
         updatedAt: now,
       })
       .where(

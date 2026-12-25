@@ -1299,5 +1299,37 @@
   "mobile_code_again": "Write again",
   "mobile_code_writing": "Writing…",
   "mobile_code_copy": "Copy",
-  "mobile_code_download": "Download"
+  "mobile_code_download": "Download",
+  "links_title": "Linked drawings",
+  "links_description": "The drawings this one links to, and those that link to it",
+  "links_add": "Link the selection to",
+  "links_select_first": "Select an element on the canvas first, then open this again.",
+  "links_search": "Search drawings…",
+  "links_no_match": "No drawing with that name",
+  "links_added": "Linked to \"{name}\"",
+  "links_from": "Linked from",
+  "links_from_none": "No drawing you can see links here",
+  "links_to": "Links to",
+  "links_to_none": "Nothing here links to a drawing",
+  "links_unknown": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 more link goes to a drawing that is deleted, in the trash, or not shared with you",
+        "countPlural=*": "{count} more links go to drawings that are deleted, in the trash, or not shared with you"
+      }
+    }
+  ],
+  "links_unavailable": "This drawing is deleted or not shared with you",
+  "links_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 drawing links here",
+        "countPlural=*": "{count} drawings link here"
+      }
+    }
+  ]
 }

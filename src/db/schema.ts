@@ -367,6 +367,9 @@ export const drawings = pgTable(
     // The scene's text, derived on every write so lists can search without
     // shipping scenes.
     searchText: text("searchText").notNull().default(""),
+    // The drawings its elements link to, derived on every write like the text.
+    // Not a foreign key: any id can be typed in a link, also one never seen.
+    linkedIds: text("linkedIds").array().notNull().default([]),
     folderId: text("folderId").references(() => folders.id, {
       onDelete: "cascade",
     }),

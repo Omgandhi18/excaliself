@@ -23,8 +23,8 @@ import { bytesToDataUrl } from "@/features/drawings/file-bytes"
 import { MAX_NAME_LENGTH } from "@/features/drawings/list-columns"
 import type { PersistedFile } from "@/features/drawings/scene"
 import { insertPreparedDrawing } from "@/features/drawings/scene-import"
+import { sceneIndex } from "@/features/drawings/scene-index"
 import { referencedFileIds } from "@/features/drawings/scene-write"
-import { sceneText } from "@/features/drawings/search"
 import { lockPlacement } from "@/features/folders/ownership"
 import type { Tx } from "@/features/folders/tree-lock"
 import { editableBy } from "@/features/spaces/access"
@@ -337,7 +337,7 @@ export async function restoreVersionAsCopy(
       tx,
       {
         data: JSON.stringify({ ...scene, elements }),
-        searchText: sceneText(elements),
+        ...sceneIndex(elements),
         files: [...files.values()],
         skippedImages: 0,
       },

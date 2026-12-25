@@ -29,6 +29,7 @@ import {
 } from "@/features/collab/guest-identity"
 import { roomPathForToken } from "@/features/collab/room-url"
 import { useRoom } from "@/features/collab/use-room"
+import { drawingLink } from "@/features/drawing-links/link"
 import { buildInitialSceneData } from "@/features/drawings/scene"
 import { useDrawingViewport } from "@/features/drawings/use-drawing-viewport"
 import { useEmbeds } from "@/features/embeds/use-embeds"
@@ -71,6 +72,14 @@ type Props = {
   onRoomFull: () => void
   onLinkDead: () => void
   onSceneUnreadable: () => void
+}
+
+/**
+ * In a tab of its own, so a guest keeps their seat here. That page answers for
+ * a drawing the visitor can't see as it does for one that doesn't exist.
+ */
+const openLinkedDrawing = (id: string) => {
+  window.open(drawingLink(id), "_blank", "noopener")
 }
 
 export function SharedCanvas({
@@ -133,7 +142,7 @@ export function SharedCanvas({
   // Guests show the local name so the server's stand-in pseudonym never flashes.
   const shownName = isGuest ? name : (room.self?.name ?? name)
   const canEdit = room.canEdit ?? permission === "edit"
-  const embeds = useEmbeds(excalidrawAPI, !canEdit)
+  const embeds = useEmbeds(excalidrawAPI, !canEdit, openLinkedDrawing)
   const embedsMenu = embeds.menu
   const connectionStatus = room.connectionStatus
   const unsaved = canEdit && room.unsaved

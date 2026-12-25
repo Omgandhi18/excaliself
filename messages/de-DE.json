@@ -1299,5 +1299,37 @@
   "mobile_code_again": "Neu schreiben",
   "mobile_code_writing": "Wird geschrieben…",
   "mobile_code_copy": "Kopieren",
-  "mobile_code_download": "Herunterladen"
+  "mobile_code_download": "Herunterladen",
+  "links_title": "Verknüpfte Zeichnungen",
+  "links_description": "Die Zeichnungen, auf die diese verweist, und die, die auf sie verweisen",
+  "links_add": "Auswahl verknüpfen mit",
+  "links_select_first": "Wähle zuerst ein Element auf der Zeichenfläche aus und öffne dies dann erneut.",
+  "links_search": "Zeichnungen suchen…",
+  "links_no_match": "Keine Zeichnung mit diesem Namen",
+  "links_added": "Mit „{name}“ verknüpft",
+  "links_from": "Verknüpft von",
+  "links_from_none": "Keine Zeichnung, die du sehen kannst, verweist hierher",
+  "links_to": "Verweist auf",
+  "links_to_none": "Nichts hier verweist auf eine Zeichnung",
+  "links_unknown": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 weiterer Link führt zu einer Zeichnung, die gelöscht, im Papierkorb oder nicht mit dir geteilt ist",
+        "countPlural=*": "{count} weitere Links führen zu Zeichnungen, die gelöscht, im Papierkorb oder nicht mit dir geteilt sind"
+      }
+    }
+  ],
+  "links_unavailable": "Diese Zeichnung ist gelöscht oder nicht mit dir geteilt",
+  "links_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "1 Zeichnung verweist hierher",
+        "countPlural=*": "{count} Zeichnungen verweisen hierher"
+      }
+    }
+  ]
 }

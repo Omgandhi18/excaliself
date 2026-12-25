@@ -124,7 +124,11 @@ function setup(
   render(
     <>
       {canvas}
-      <DrawingPaletteContext drawingId="d1" onAddComment={addComment} />
+      <DrawingPaletteContext
+        drawingId="d1"
+        onAddComment={addComment}
+        onOpenLinks={vi.fn()}
+      />
     </>,
     { wrapper },
   )
@@ -156,6 +160,7 @@ test("the palette shows a This drawing section above Go to on the canvas", () =>
     "Star",
     "Duplicate",
     "Save as template",
+    "Linked drawings",
     "Move to folder…",
     "Move to trash",
     // The open drawing is also the most recent, so the empty-input launcher

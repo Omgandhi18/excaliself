@@ -4,6 +4,7 @@ import {
   Copy,
   FolderInput,
   LayoutTemplate,
+  Link2,
   MessageSquarePlus,
   Pencil,
   Star,
@@ -33,20 +34,23 @@ type DrawingPaletteContextProps = {
   drawingId: string
   /** Starts placing a comment on the canvas. */
   onAddComment: () => void
+  /** Opens the links between this drawing and others. */
+  onOpenLinks: () => void
 }
 
 /**
  * Contributes the canvas's "This drawing" palette section (spec §5.4):
  * Add comment (starts placing one on the canvas), Rename (closes into the standard rename dialog), Star/Unstar (label follows
- * current state), Duplicate, Save as template, Move to folder… (nested picker, optimistic move), Move to
+ * current state), Duplicate, Save as template, Linked drawings, Move to folder… (nested picker, optimistic move), Move to
  * trash (tier-1: instant, undo toast, lands on Home). In a space the member
- * can only view, just Add comment and Star/Unstar.
+ * can only view, just Add comment, Star/Unstar and Linked drawings.
  * Reads from the live drawings list, so a trashed drawing — whose section is
  * a later slice — contributes nothing.
  */
 export function DrawingPaletteContext({
   drawingId,
   onAddComment,
+  onOpenLinks,
 }: DrawingPaletteContextProps) {
   const navigate = useNavigate()
   const [renameOpen, setRenameOpen] = useState(false)
@@ -88,11 +92,17 @@ export function DrawingPaletteContext({
             data: { id: drawing.id, starred: !drawing.starred },
           }),
       },
+      {
+        id: "drawing:links",
+        label: m.links_title(),
+        icon: Link2,
+        onSelect: onOpenLinks,
+      },
     ]
     // What a view-only member can do; the rest changes the drawing.
     if (!canEditSpace(drawing.space))
       return { title: m.palette_drawing_section(), rows }
-    const [addComment, star] = rows
+    const [addComment, star, links] = rows
     return {
       title: m.palette_drawing_section(),
       rows: [
@@ -118,6 +128,7 @@ export function DrawingPaletteContext({
           icon: LayoutTemplate,
           onSelect: () => setTemplateOpen(true),
         },
+        links,
         {
           id: "drawing:move-folder",
           label: m.palette_drawing_move_folder(),
@@ -152,6 +163,7 @@ export function DrawingPaletteContext({
     drawing,
     canEditSpace,
     onAddComment,
+    onOpenLinks,
     starMutate,
     duplicateMutate,
     flushCanvas,

@@ -7,7 +7,7 @@ import { drawingFiles, drawings } from "@/db/schema"
 import { lockFolderTreeOf } from "@/features/folders/tree-lock"
 import { editableBy } from "@/features/spaces/access"
 import { MAX_NAME_LENGTH } from "./list-columns"
-import { sceneText } from "./search"
+import { sceneIndex } from "./scene-index"
 
 const COPY_SUFFIX = " (copy)"
 
@@ -32,7 +32,7 @@ export async function copyDrawing(
       isNull(drawings.deletedAt),
     )
 
-    let scene: { data: string; searchText: string } | null = null
+    let scene: ({ data: string } & ReturnType<typeof sceneIndex>) | null = null
     if (liveElements) {
       const [source] = await tx
         .select({ data: drawings.data })
@@ -41,7 +41,7 @@ export async function copyDrawing(
       if (!source) throw new Error("Drawing not found")
       scene = {
         data: withElements(source.data, liveElements),
-        searchText: sceneText(liveElements),
+        ...sceneIndex(liveElements),
       }
     }
 
@@ -62,6 +62,13 @@ export async function copyDrawing(
             searchText: scene
               ? sql<string>`${scene.searchText}`.as("searchText")
               : drawings.searchText,
+            linkedIds: scene
+              ? sql<
+                  string[]
+                >`${sql.param(scene.linkedIds, drawings.linkedIds)}::text[]`.as(
+                  "linkedIds",
+                )
+              : drawings.linkedIds,
             folderId: drawings.folderId,
             excalidrawPlusId: sql<null>`null`.as("excalidrawPlusId"),
             space: drawings.space,

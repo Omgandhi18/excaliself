@@ -3,8 +3,8 @@
 import { and, eq, lt, notInArray } from "drizzle-orm"
 import type { Db } from "@/db"
 import { drawingFiles, drawings } from "@/db/schema"
+import { sceneIndex } from "@/features/drawings/scene-index"
 import { referencedFileIds } from "@/features/drawings/scene-write"
-import { sceneText } from "@/features/drawings/search"
 import type { AccessRow } from "@/features/spaces/access"
 import {
   keepVersion,
@@ -163,7 +163,7 @@ export async function saveRoomScene(
       .update(drawings)
       .set({
         data: JSON.stringify({ ...envelope, elements: scene }),
-        searchText: sceneText(scene),
+        ...sceneIndex(scene),
         updatedAt: new Date(now),
       })
       .where(eq(drawings.id, drawingId))

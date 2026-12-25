@@ -1339,5 +1339,39 @@
   "mobile_code_again": "Réécrire",
   "mobile_code_writing": "Écriture…",
   "mobile_code_copy": "Copier",
-  "mobile_code_download": "Télécharger"
+  "mobile_code_download": "Télécharger",
+  "links_title": "Dessins liés",
+  "links_description": "Les dessins vers lesquels celui-ci pointe et ceux qui pointent vers lui",
+  "links_add": "Lier la sélection à",
+  "links_select_first": "Sélectionnez d'abord un élément sur le canevas, puis rouvrez cette fenêtre.",
+  "links_search": "Rechercher des dessins…",
+  "links_no_match": "Aucun dessin de ce nom",
+  "links_added": "Lié à « {name} »",
+  "links_from": "Lié depuis",
+  "links_from_none": "Aucun dessin que vous pouvez voir ne pointe ici",
+  "links_to": "Pointe vers",
+  "links_to_none": "Rien ici ne pointe vers un dessin",
+  "links_unknown": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} autre lien mène à un dessin supprimé, dans la corbeille ou non partagé avec vous",
+        "countPlural=many": "{count} autres liens mènent à des dessins supprimés, dans la corbeille ou non partagés avec vous",
+        "countPlural=*": "{count} autres liens mènent à des dessins supprimés, dans la corbeille ou non partagés avec vous"
+      }
+    }
+  ],
+  "links_unavailable": "Ce dessin est supprimé ou n'est pas partagé avec vous",
+  "links_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} dessin pointe ici",
+        "countPlural=many": "{count} dessins pointent ici",
+        "countPlural=*": "{count} dessins pointent ici"
+      }
+    }
+  ]
 }

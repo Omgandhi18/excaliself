@@ -80,6 +80,9 @@ An earlier scene of a Drawing, kept in its version history: the one from before 
 ### Template
 A Drawing's scene and images, saved to start new Drawings from. Belongs to one Space, the one of the Drawing it was saved from, and follows its Permission: whoever sees the Space can start from it, whoever can edit there can save and delete. A snapshot, not a Drawing: it is in no list, search, or API, never changes, and has no trash. A Drawing made from it keeps no tie to it.
 
+### Drawing link
+A link on an element that goes to another Drawing. It holds the Drawing's id and never its title, as everyone who sees the element can read it, guests included; names are looked up for each member among the Drawings they can see. A *backlink* is the same link seen from its target. Backlinks come from the ids each scene writer stores next to the scene, so they follow the scene and need no upkeep on a rename, a move, or the trash.
+
 ### Slide
 A frame of a Drawing, seen as one page of its deck. Every frame is one. Its order, its skip mark, and its speaker notes are stored on the frame, so they travel with the Drawing (ADR 0004).
 

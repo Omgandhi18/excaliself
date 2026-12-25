@@ -1259,5 +1259,35 @@
   "mobile_code_again": "重新生成",
   "mobile_code_writing": "正在生成…",
   "mobile_code_copy": "复制",
-  "mobile_code_download": "下载"
+  "mobile_code_download": "下载",
+  "links_title": "关联的绘图",
+  "links_description": "此绘图链接到的绘图，以及链接到此绘图的绘图",
+  "links_add": "将所选内容链接到",
+  "links_select_first": "请先在画布上选择一个元素，然后重新打开此窗口。",
+  "links_search": "搜索绘图…",
+  "links_no_match": "没有该名称的绘图",
+  "links_added": "已链接到“{name}”",
+  "links_from": "链接到此处的绘图",
+  "links_from_none": "在你可见的绘图中，没有链接到此处的",
+  "links_to": "链接到",
+  "links_to_none": "此处没有指向绘图的链接",
+  "links_unknown": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "另有 {count} 个链接指向已删除、在回收站中或未与你共享的绘图"
+      }
+    }
+  ],
+  "links_unavailable": "此绘图已删除或未与你共享",
+  "links_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{count} 个绘图链接到此处"
+      }
+    }
+  ]
 }

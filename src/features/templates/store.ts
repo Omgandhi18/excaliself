@@ -12,7 +12,8 @@ import {
   templateFiles,
   templates,
 } from "@/db/schema"
-import { extractSceneText } from "@/features/drawings/search"
+import { sceneIndex } from "@/features/drawings/scene-index"
+import { parseSceneElements } from "@/features/drawings/search"
 import { lockPlacement } from "@/features/folders/ownership"
 import { lockFolderTreeOf } from "@/features/folders/tree-lock"
 import { editableBy, inSpacesOf } from "@/features/spaces/access"
@@ -122,7 +123,7 @@ export async function insertFromTemplate(
       id,
       name: input.name,
       data: template.data,
-      searchText: extractSceneText(template.data),
+      ...sceneIndex(parseSceneElements(template.data) ?? []),
       folderId: input.folderId,
       space,
       createdBy: userId,

@@ -8,8 +8,10 @@ import type {
   ExcalidrawProps,
 } from "@excalidraw/excalidraw/types"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useNavigate } from "@tanstack/react-router"
 import {
   HistoryIcon,
+  Link2Icon,
   MessageSquareIcon,
   PanelLeftIcon,
   PhoneIcon,
@@ -49,6 +51,7 @@ import {
   toastImageCapFull,
   toastImageTooLarge,
 } from "@/features/collab/use-room-files"
+import { drawingLink } from "@/features/drawing-links/link"
 import { useRenameDrawing } from "@/features/drawings/mutations"
 import {
   drawingQueryOptions,
@@ -84,6 +87,7 @@ import { AiTools } from "./AiTools"
 import { CommentsButton } from "./comments/CommentsButton"
 import { COMMENT_TOOL, CommentsLayer } from "./comments/CommentsLayer"
 import { DrawingEditCard } from "./DrawingEditCard"
+import { BacklinksButton, DrawingLinksDialog } from "./DrawingLinks"
 import { DrawingPaletteContext } from "./DrawingPaletteContext"
 import { MobileCodeDialog } from "./MobileCodeDialog"
 import { useMoveToSpaceDialog } from "./MoveToSpaceDialog"
@@ -190,6 +194,9 @@ export function DrawingCanvas({
   const shareMounted = useOpenedOnce(shareOpen)
   const [historyOpen, setHistoryOpen] = useState(false)
   const historyMounted = useOpenedOnce(historyOpen)
+  const [linksOpen, setLinksOpen] = useState(false)
+  const linksMounted = useOpenedOnce(linksOpen)
+  const openLinks = useCallback(() => setLinksOpen(true), [])
   const [mobileCodeOpen, setMobileCodeOpen] = useState(false)
   const mobileCodeMounted = useOpenedOnce(mobileCodeOpen)
   // They share a place, so opening one closes the other.
@@ -271,6 +278,7 @@ export function DrawingCanvas({
   // so only re-reading the drawing flips this tab to read-only. If the same
   // Room is still wanted after that, the server refused it; see below.
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const [refusedRoom, setRefusedRoom] = useState<string | null>(null)
   const handleLinkDead = useCallback(
     (trashedBy: string | null) => {
@@ -590,7 +598,23 @@ export function DrawingCanvas({
 
   const { data: hasAi = false } = useQuery(aiEnabledQueryOptions())
   const aiAPI = hasAi && canEdit ? excalidrawAPI : null
-  const embeds = useEmbeds(excalidrawAPI, !canEdit)
+  const openLinkedDrawing = useCallback(
+    async (id: string, newTab: boolean) => {
+      if (newTab) {
+        window.open(drawingLink(id), "_blank")
+        return
+      }
+      // Asked first: a link to one that is gone, or not theirs to see, must not
+      // cost them their place here.
+      const target = await queryClient
+        .fetchQuery(drawingQueryOptions(id))
+        .catch(() => null)
+      if (target) await navigate({ to: "/draw/$id", params: { id } })
+      else toast.error(m.links_unavailable())
+    },
+    [queryClient, navigate],
+  )
+  const embeds = useEmbeds(excalidrawAPI, !canEdit, openLinkedDrawing)
   const embedsMenu = embeds.menu
   const connectionStatus = room.connectionStatus
   const unsaved = canEdit && room.unsaved
@@ -719,6 +743,12 @@ export function DrawingCanvas({
           >
             {m.slides_title()}
           </MainMenu.Item>
+          <MainMenu.Item
+            icon={<Link2Icon className="h-4 w-4" />}
+            onSelect={openLinks}
+          >
+            {m.links_title()}
+          </MainMenu.Item>
           {canEdit && (
             <MainMenu.Item
               icon={<HistoryIcon className="h-4 w-4" />}
@@ -774,6 +804,11 @@ export function DrawingCanvas({
               unsaved={unsaved}
               className="order-first mr-2 h-auto self-stretch"
             />
+            <BacklinksButton
+              drawingId={drawingId}
+              onClick={openLinks}
+              className="order-first mr-2 h-auto self-stretch"
+            />
             <CallButton
               room={room}
               className="order-first mr-2 h-auto self-stretch"
@@ -804,6 +839,7 @@ export function DrawingCanvas({
       saveStatus,
       onDevice,
       aiAPI,
+      openLinks,
     ],
   )
   if (!drawing || drawingName === undefined || !initialData) return null
@@ -851,6 +887,7 @@ export function DrawingCanvas({
         <DrawingPaletteContext
           drawingId={drawingId}
           onAddComment={addComment}
+          onOpenLinks={openLinks}
         />
       )}
       <CommentsLayer
@@ -895,6 +932,15 @@ export function DrawingCanvas({
           flush={flushForRestore}
           open={historyOpen}
           onOpenChange={setHistoryOpen}
+        />
+      )}
+      {excalidrawAPI && linksMounted && (
+        <DrawingLinksDialog
+          drawingId={drawingId}
+          excalidrawAPI={excalidrawAPI}
+          canEdit={canEdit}
+          open={linksOpen}
+          onOpenChange={setLinksOpen}
         />
       )}
       {aiAPI && mobileCodeMounted && (

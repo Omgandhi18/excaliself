@@ -9,6 +9,7 @@ import { useLoaderData } from "@tanstack/react-router"
 import { CodeXmlIcon, PencilIcon } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
+import { linkedDrawingId } from "@/features/drawing-links/link"
 import { m } from "@/paraglide/messages"
 import { EmbedDialog } from "./EmbedDialog"
 import { embedRenderer } from "./EmbedFrame"
@@ -21,6 +22,8 @@ type Embed = ExcalidrawEmbeddableElement
 export function useEmbeds(
   api: ExcalidrawImperativeAPI | null,
   readOnly: boolean,
+  /** Opens a drawing an element links to. */
+  openDrawing?: (id: string, newTab: boolean) => void,
 ) {
   const canvasRef = useRef<HTMLDivElement>(null)
   const [dialog, setDialog] = useState<Embed | "new">()
@@ -63,10 +66,17 @@ export function useEmbeds(
               !api?.getAppState().viewModeEnabled
             )
               setDialog(element)
+            return
           }
+          const id = linkedDrawingId(element.link, location.origin)
+          // One to a place in a drawing stays the browser's to open.
+          if (!id || element.link?.includes("?") || !openDrawing) return
+          event.preventDefault()
+          const { ctrlKey, metaKey } = event.detail.nativeEvent
+          openDrawing(id, ctrlKey || metaKey)
         },
       }) satisfies ExcalidrawProps,
-    [policy, api, readOnly],
+    [policy, api, readOnly, openDrawing],
   )
   const editableEmbed = useCallback(
     (id: string | undefined): Embed | undefined => {

@@ -6,7 +6,7 @@ import type { Db } from "@/db"
 import { drawings, type Space } from "@/db/schema"
 import { lockPlacement } from "@/features/folders/ownership"
 import { type Actor, actorId } from "@/features/spaces/access"
-import { sceneText } from "./search"
+import { sceneIndex } from "./scene-index"
 
 /**
  * Inside a folder the drawing takes the folder's space, and `space` is
@@ -31,7 +31,7 @@ export async function insertDrawing(
       id,
       name: input.name,
       data: JSON.stringify({ elements: input.elements, appState: {} }),
-      searchText: sceneText(input.elements),
+      ...sceneIndex(input.elements),
       folderId: input.folderId,
       space,
       createdBy: actorId(actor),

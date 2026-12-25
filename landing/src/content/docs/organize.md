@@ -1,6 +1,6 @@
 ---
 title: Organize and find
-description: Folders, stars, copies, templates, failed saves, offline drawings, selecting many drawings, search, the command palette, export, and the trash.
+description: Folders, stars, copies, templates, links between drawings, failed saves, offline drawings, selecting many drawings, search, the command palette, export, and the trash.
 ---
 
 ## Folders and stars
@@ -65,6 +65,34 @@ To change a template, start a drawing from it, edit that, save it as a new
 template, and delete the old one. A deleted template does not go to the trash.
 Drawings made from it stay. An admin can delete a shared space only after its
 templates are deleted too.
+
+## Links between drawings
+
+1. Select one or more elements on the canvas.
+2. Open the main menu, or the command palette, and choose **Linked drawings**.
+3. Under **Link the selection to**, search for the drawing and pick it.
+
+A linked element shows Excalidraw's link icon. Click it to open the drawing.
+You can also paste a drawing's address as the link of an element with **⌘K** or
+**Ctrl+K**. Remove a link there too. Web embeds can't be linked, as their
+link is the page they show.
+
+**Linked drawings** also lists the drawings that link to the open one
+(**Linked from**), and those it links to. When other drawings link to it, a
+button at the bottom right shows how many.
+
+- A link follows its drawing. Rename it or move it to another folder or space,
+  and the link still works.
+- A link to a drawing in the trash opens it there, if you can see it in the
+  trash. Drawings in the trash are left out of **Linked from** until they are
+  restored.
+- You only see the names of drawings you can open. For any other link, the app
+  says that the drawing is deleted, in the trash, or not shared with you, and
+  not which. Guests on a share link see no names at all, and a click takes them
+  to the sign-in page.
+- The element keeps only the address of the other drawing, never its name.
+- Links that you made before this version appear in **Linked from** after the
+  next edit to the drawing they are in.
 
 ## Pick up where you left off
 
