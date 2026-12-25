@@ -257,6 +257,8 @@ function renderRoom(
     isUnsaved: () => room.isUnsaved(),
     flushScene: () => room.flushScene(),
     showsUnsaved: () => room.unsaved,
+    present: (slideId: string | null) => act(() => room.present(slideId)),
+    presentation: () => room.presentation,
     /** The socket the hook is on now — a reconnect makes a new one. */
     latest: () => sockets[sockets.length - 1],
     // The canvas commits the edit before it announces it — which is what
@@ -1133,4 +1135,40 @@ test("a burst of cursors redraws the canvas once per frame", () => {
   expect(api.updateScene).not.toHaveBeenCalled()
   act(() => vi.advanceTimersToNextFrame())
   expect(api.updateScene).toHaveBeenCalledTimes(1)
+})
+
+test("a presenter who drops out presents again once back", () => {
+  const { socket, latest, present, presentation } = renderRoom(fakeExcalidraw())
+  const presented = (on: FakeSocket) =>
+    on.sent
+      .map((frame) => JSON.parse(frame))
+      .filter((message) => message.type === "PRESENT")
+      .map((message) => message.payload.slideId)
+  act(() => socket.receive(joined()))
+  present("frame-1")
+  act(() =>
+    socket.receive({
+      type: "PARTICIPANTS",
+      payload: {
+        participants: [],
+        presentation: { connectionId: "self", slideId: "frame-1" },
+      },
+    }),
+  )
+  expect(presentation()?.slideId).toBe("frame-1")
+
+  act(() => socket.close(1006))
+  expect(presentation()).toBeNull()
+  waitOutBackoff()
+  act(() => latest().open())
+  act(() => latest().receive(joined()))
+  expect(presented(latest())).toEqual(["frame-1"])
+
+  // Stopped: the next connection has nothing to say.
+  present(null)
+  act(() => latest().close(1006))
+  waitOutBackoff()
+  act(() => latest().open())
+  act(() => latest().receive(joined()))
+  expect(presented(latest())).toEqual([])
 })

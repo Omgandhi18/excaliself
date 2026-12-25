@@ -15,7 +15,12 @@ import {
 } from "@/lib/socket/shutdown"
 import { utf8ByteLength } from "./frame-cap"
 import { guestNameForConnection, pickParticipantColor } from "./identity"
-import type { Participant, SceneElement, ServerMessage } from "./protocol"
+import type {
+  Participant,
+  Presentation,
+  SceneElement,
+  ServerMessage,
+} from "./protocol"
 import {
   DRAWING_TRASHED_CLOSE_CODE,
   LINK_DEAD_CLOSE_CODE,
@@ -105,6 +110,8 @@ export type Room = {
   follows: Map<string, string>
   /** The reverse of `follows`. A leader with no followers has no entry. */
   followersByLeader: Map<string, Set<string>>
+  /** One at a time: a second presenter waits until the first stops. */
+  presentation: Presentation | null
   loaded: Promise<void>
   /** The scene, iterated in scene order. */
   elementsById: Map<string, SceneElement>
@@ -173,6 +180,7 @@ function ensureRoom(registry: RoomRegistry, roomId: string): Room {
     seats: new Map(),
     follows: new Map(),
     followersByLeader: new Map(),
+    presentation: null,
     loaded: Promise.resolve(),
     elementsById: new Map(),
     maxVersion: 0,
@@ -344,7 +352,13 @@ function rosterOf(room: Room): Participant[] {
 }
 
 const rosterFrame = (room: Room) =>
-  frameOf({ type: "PARTICIPANTS", payload: { participants: rosterOf(room) } })
+  frameOf({
+    type: "PARTICIPANTS",
+    payload: {
+      participants: rosterOf(room),
+      presentation: room.presentation ?? undefined,
+    },
+  })
 
 function broadcastRoster(peer: RoomPeer, room: Room) {
   const frame = rosterFrame(room)
@@ -414,10 +428,13 @@ function clearSeats(room: Room) {
   room.seats.clear()
   room.follows.clear()
   room.followersByLeader.clear()
+  room.presentation = null
 }
 
 function forgetConnection(room: Room, connectionId: string) {
   room.seats.delete(connectionId)
+  // Every caller sends the new roster, which carries this.
+  if (room.presentation?.connectionId === connectionId) room.presentation = null
 
   const wasFollowing = room.follows.get(connectionId) ?? null
   setFollow(room, connectionId, null)
@@ -500,6 +517,7 @@ export async function joinRoom(
         connectionId: peer.id,
         participants: rosterOf(room),
         canEdit: identity.canEdit,
+        presentation: room.presentation ?? undefined,
       },
     }),
   )
@@ -573,6 +591,21 @@ function setFollowTarget(
 
   if (previous) sendFollowedBy(room, previous)
   if (followed) sendFollowedBy(room, followed)
+}
+
+/**
+ * Starts, moves or ends this peer's presentation. Only one runs at a time, and
+ * only someone who can edit gives one, so a visitor on a view-only link can't
+ * speak for the drawing.
+ */
+function setPresentation(room: Room, seat: Seat, slideId: string | null) {
+  const { connectionId } = seat.participant
+  const current = room.presentation
+  if (!seat.canEdit) return
+  if (current && current.connectionId !== connectionId) return
+  if ((current?.slideId ?? null) === slideId) return
+  room.presentation = slideId === null ? null : { connectionId, slideId }
+  broadcastRoster(seat.peer, room)
 }
 
 /**
@@ -781,6 +814,10 @@ export async function receiveFromPeer(
       }
       return "ok"
     }
+
+    case "PRESENT":
+      setPresentation(room, seat, message.payload.slideId)
+      return "ok"
 
     case "SCENE_UPDATE": {
       // Wait for the stored scene, or the merge would drop it.

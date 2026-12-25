@@ -55,6 +55,9 @@ export type SceneElement = {
 /** Excalidraw's `SceneBounds`, restated so the server needn't import it. */
 export type SceneBounds = readonly [number, number, number, number]
 
+/** Who presents to the Room now, and the frame they are on. */
+export type Presentation = { connectionId: string; slideId: string }
+
 export type ClientMessage =
   /** Sent once on open with the guest's stored name. */
   | { type: "JOIN"; payload: { name: string } }
@@ -68,6 +71,8 @@ export type ClientMessage =
   | { type: "USER_FOLLOW"; payload: { followedConnectionId: string | null } }
   /** Sent only while someone is following this tab. */
   | { type: "USER_VISIBLE_SCENE_BOUNDS"; payload: { bounds: SceneBounds } }
+  /** The slide this tab presents to the Room now; null when it stopped. */
+  | { type: "PRESENT"; payload: { slideId: string | null } }
   /** Empty payload, so every message has the same shape. */
   | { type: "PING"; payload: Record<string, never> }
 
@@ -79,9 +84,19 @@ export type ServerMessage =
         participants: Participant[]
         /** False on a view-only link. */
         canEdit: boolean
+        /** Missing when nobody presents. */
+        presentation?: Presentation
       }
     }
-  | { type: "PARTICIPANTS"; payload: { participants: Participant[] } }
+  /** Carries the presentation, as whoever gives it may be who just left. */
+  | {
+      type: "PARTICIPANTS"
+      payload: {
+        participants: Participant[]
+        /** Missing when nobody presents. */
+        presentation?: Presentation
+      }
+    }
   | {
       type: "MOUSE_LOCATION"
       payload: PointerUpdate & { connectionId: string }
@@ -106,6 +121,9 @@ export type ServerMessage =
 
 /** In code points. */
 export const MAX_NAME_LENGTH = 40
+
+/** Excalidraw's ids are 21 characters; imported scenes may bring others. */
+const MAX_SLIDE_ID_LENGTH = 128
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -269,7 +287,24 @@ export function parseClientMessage(raw: string): ClientMessage | null {
       : { type: "USER_VISIBLE_SCENE_BOUNDS", payload: { bounds } }
   }
 
+  if (decoded.type === "PRESENT") {
+    if (!isRecord(decoded.payload)) return null
+    const { slideId } = decoded.payload
+    if (slideId === null) return { type: "PRESENT", payload: { slideId } }
+    if (typeof slideId !== "string" || !slideId) return null
+    if (slideId.length > MAX_SLIDE_ID_LENGTH) return null
+    return { type: "PRESENT", payload: { slideId } }
+  }
+
   return null
+}
+
+function parsePresentation(value: unknown): Presentation | null {
+  if (!isRecord(value)) return null
+  const { connectionId, slideId } = value
+  return typeof connectionId === "string" && typeof slideId === "string"
+    ? { connectionId, slideId }
+    : null
 }
 
 function parseParticipants(value: unknown): Participant[] | null {
@@ -319,8 +354,10 @@ export function parseServerMessage(raw: string): ServerMessage | null {
   if (decoded.type === "ROOM_JOINED" || decoded.type === "PARTICIPANTS") {
     const participants = parseParticipants(payload.participants)
     if (!participants) return null
+    const presentation = parsePresentation(payload.presentation)
+    const presenting = presentation && { presentation }
     if (decoded.type === "PARTICIPANTS")
-      return { type: "PARTICIPANTS", payload: { participants } }
+      return { type: "PARTICIPANTS", payload: { participants, ...presenting } }
     if (typeof payload.connectionId !== "string") return null
     return {
       type: "ROOM_JOINED",
@@ -328,6 +365,7 @@ export function parseServerMessage(raw: string): ServerMessage | null {
         connectionId: payload.connectionId,
         participants,
         canEdit: payload.canEdit !== false,
+        ...presenting,
       },
     }
   }

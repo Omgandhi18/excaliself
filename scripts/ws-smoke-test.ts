@@ -414,6 +414,30 @@ const checks: {
     },
   },
   {
+    name: "a presentation reaches the room and later joiners, and ends with its presenter",
+    run: async (token, url) => {
+      const presenter = await Peer.connect(socketUrl(url, token))
+      await presenter.expect("ROOM_JOINED")
+      const watcher = await Peer.connect(socketUrl(url, token))
+      await watcher.expect("ROOM_JOINED")
+      const slideOf = (frame: Frame) =>
+        (frame.payload.presentation as { slideId: string } | undefined)?.slideId
+
+      presenter.send({ type: "PRESENT", payload: { slideId: "slide-1" } })
+      await watcher.expect("PARTICIPANTS", (f) => slideOf(f) === "slide-1")
+      const late = await Peer.connect(socketUrl(url, token))
+      await late.expect("ROOM_JOINED", (f) => slideOf(f) === "slide-1")
+
+      const before = watcher.mark()
+      presenter.close()
+      await watcher.expect("PARTICIPANTS", (f) => !slideOf(f), {
+        since: before,
+      })
+      late.close()
+      watcher.close()
+    },
+  },
+  {
     name: "a joiner is handed the room's scene",
     run: async (token, url) => {
       const peer = await Peer.connect(socketUrl(url, token))

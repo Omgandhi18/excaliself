@@ -2526,3 +2526,68 @@ test("an empty room whose write keeps failing retries less and less often, and n
     vi.useRealTimers()
   }
 })
+
+// --- presentations -------------------------------------------------------
+
+const present = (slideId: string | null) =>
+  JSON.stringify({ type: "PRESENT", payload: { slideId } })
+const presentationIn = (message: ServerMessage | undefined) =>
+  message && "participants" in message.payload
+    ? message.payload.presentation
+    : undefined
+
+test("a presenter's slide reaches the room, and whoever joins later", async () => {
+  const registry = emptyRegistry()
+  const ada = fakePeer("peer-ada")
+  await joinRoom(registry, ROOM, ada, member("Ada"))
+  await receiveFromPeer(registry, ROOM, ada, present("frame-1"))
+  await receiveFromPeer(registry, ROOM, ada, present("frame-2"))
+
+  expect(presentationIn(ada.published.at(-1)?.data)).toEqual({
+    connectionId: "peer-ada",
+    slideId: "frame-2",
+  })
+  // A guest who can only watch learns it on the way in.
+  const visitor = fakePeer("peer-guest")
+  await joinRoom(registry, ROOM, visitor, { ...guest, canEdit: false })
+  expect(presentationIn(visitor.sent[0])?.slideId).toBe("frame-2")
+
+  await receiveFromPeer(registry, ROOM, ada, present(null))
+  expect(presentationIn(ada.published.at(-1)?.data)).toBeUndefined()
+})
+
+test("a second presenter can't take over, and a viewer can't present", async () => {
+  const registry = emptyRegistry()
+  const ada = fakePeer("peer-ada")
+  const grace = fakePeer("peer-grace")
+  const visitor = fakePeer("peer-guest")
+  await joinRoom(registry, ROOM, ada, member("Ada"))
+  await joinRoom(registry, ROOM, grace, member("Grace"))
+  await joinRoom(registry, ROOM, visitor, { ...guest, canEdit: false })
+  const running = () => registry.rooms.get(ROOM)?.presentation
+
+  await receiveFromPeer(registry, ROOM, visitor, present("frame-1"))
+  expect(running()).toBeNull()
+
+  await receiveFromPeer(registry, ROOM, ada, present("frame-1"))
+  await receiveFromPeer(registry, ROOM, grace, present("frame-9"))
+  await receiveFromPeer(registry, ROOM, grace, present(null))
+  expect(running()).toEqual({ connectionId: "peer-ada", slideId: "frame-1" })
+})
+
+test("a presentation ends when its presenter leaves", async () => {
+  const registry = emptyRegistry()
+  const ada = fakePeer("peer-ada")
+  const grace = fakePeer("peer-grace")
+  await joinRoom(registry, ROOM, ada, member("Ada"))
+  await joinRoom(registry, ROOM, grace, member("Grace"))
+  await receiveFromPeer(registry, ROOM, ada, present("frame-1"))
+
+  await leaveRoom(registry, ROOM, ada)
+  const last = ada.published.at(-1)?.data
+  expect(rosterOf(last)).toEqual(["Grace"])
+  expect(presentationIn(last)).toBeUndefined()
+
+  await receiveFromPeer(registry, ROOM, grace, present("frame-3"))
+  expect(registry.rooms.get(ROOM)?.presentation?.slideId).toBe("frame-3")
+})

@@ -24,6 +24,7 @@ import type {
   ClientMessage,
   Participant,
   PointerUpdate,
+  Presentation,
   SceneElement,
   ServerMessage,
 } from "./protocol"
@@ -113,6 +114,7 @@ export function useRoom(options: {
   // From the last join; kept across reconnects so the canvas doesn't flicker.
   const [canEdit, setCanEdit] = useState<boolean | null>(null)
   const [unsaved, setUnsaved] = useState(false)
+  const [presentation, setPresentation] = useState<Presentation | null>(null)
 
   const socketRef = useRef<WebSocket | null>(null)
   const broadcasterRef = useRef(createSceneBroadcaster())
@@ -125,6 +127,8 @@ export function useRoom(options: {
   const pointersRef = useRef(new Map<string, PointerUpdate>())
   const participantsRef = useRef<Participant[]>([])
   const selfConnectionIdRef = useRef<string | null>(null)
+  /** The slide this tab presents, kept over a reconnect. */
+  const presentingRef = useRef<string | null>(null)
   // Refs keep the socket effect keyed on the room only; a rename must not reconnect.
   const apiRef = useRef(excalidrawAPI)
   apiRef.current = excalidrawAPI
@@ -352,6 +356,7 @@ export function useRoom(options: {
   const forgetConnection = useCallback(() => {
     selfConnectionIdRef.current = null
     setSelfConnectionId(null)
+    setPresentation(null)
     pointersRef.current.clear()
     heldRef.current = []
     setRoster([])
@@ -436,10 +441,17 @@ export function useRoom(options: {
             setSelfConnectionId(message.payload.connectionId)
             setRoster(message.payload.participants)
             setCanEdit(message.payload.canEdit)
+            setPresentation(message.payload.presentation ?? null)
+            if (presentingRef.current !== null)
+              send({
+                type: "PRESENT",
+                payload: { slideId: presentingRef.current },
+              })
             return
 
           case "PARTICIPANTS":
             setRoster(message.payload.participants)
+            setPresentation(message.payload.presentation ?? null)
             return
 
           case "MOUSE_LOCATION": {
@@ -549,6 +561,15 @@ export function useRoom(options: {
     [send, isBackedUp],
   )
 
+  /** Shows the Room this slide as presented by this tab; null stops. */
+  const present = useCallback(
+    (slideId: string | null) => {
+      presentingRef.current = slideId
+      send({ type: "PRESENT", payload: { slideId } })
+    },
+    [send],
+  )
+
   const others = useMemo(
     () => participants.filter((p) => p.connectionId !== selfConnectionId),
     [participants, selfConnectionId],
@@ -599,6 +620,8 @@ export function useRoom(options: {
       stopFollowing,
       flushUploads,
       imagesLoaded,
+      presentation,
+      present,
     }),
     [
       self,
@@ -618,6 +641,8 @@ export function useRoom(options: {
       stopFollowing,
       flushUploads,
       imagesLoaded,
+      presentation,
+      present,
     ],
   )
 }

@@ -350,3 +350,33 @@ test("the server refuses a deeply nested element, which could never be serialize
   expect(parseClientMessage(update(100))).toBeNull()
   expect(parseClientMessage(update(100_000))).toBeNull()
 })
+
+test("PRESENT takes a slide id or null, and nothing else", () => {
+  const parse = (slideId: unknown) =>
+    parseClientMessage(
+      JSON.stringify({ type: "PRESENT", payload: { slideId } }),
+    )
+  expect(parse("frame-1")).toEqual({
+    type: "PRESENT",
+    payload: { slideId: "frame-1" },
+  })
+  expect(parse(null)).toEqual({ type: "PRESENT", payload: { slideId: null } })
+  for (const bad of ["", 1, {}, undefined, "x".repeat(129)])
+    expect(parse(bad)).toBeNull()
+})
+
+test("the roster carries a presentation, and drops a malformed one", () => {
+  const parse = (presentation: unknown) =>
+    parseServerMessage(
+      JSON.stringify({
+        type: "PARTICIPANTS",
+        payload: { participants: [], presentation },
+      }),
+    )
+  const presentation = { connectionId: "peer-a", slideId: "frame-1" }
+  expect(parse(presentation)?.payload).toEqual({
+    participants: [],
+    presentation,
+  })
+  expect(parse({ connectionId: 1 })?.payload).toEqual({ participants: [] })
+})
