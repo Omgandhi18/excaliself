@@ -18,12 +18,16 @@ export const COMMENTS_CHANGED = "comments"
 export const commentsChanged = (drawingId: string) =>
   `comments:${drawingId}` as const
 
+/** Someone mentioned the member in a comment. */
+export const MENTIONS_CHANGED = "mentions"
+
 export type ListUpdate =
   | typeof LISTS_CHANGED
   | typeof TRASH_CHANGED
   | typeof SPACES_CHANGED
   | typeof LIVE_CHANGED
   | typeof COMMENTS_CHANGED
+  | typeof MENTIONS_CHANGED
   | ReturnType<
       typeof libraryChanged | typeof editsChanged | typeof commentsChanged
     >

@@ -666,6 +666,35 @@ export const comments = pgTable(
 )
 
 // When a member last opened a thread, for its unread dot.
+/**
+ * Who a comment mentions: the member's own list of mentions, and what makes
+ * the name in the text stand out.
+ */
+export const commentMentions = pgTable(
+  "comment_mentions",
+  {
+    commentId: text("commentId")
+      .notNull()
+      .references(() => comments.id, { onDelete: "cascade" }),
+    userId: text("userId")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // As written in the comment: the member can change their name later.
+    name: text("name").notNull(),
+    createdAt: timestamp("createdAt").notNull(),
+    readAt: timestamp("readAt"),
+    // Null until the member's tabs and Slack were told, once.
+    announcedAt: timestamp("announcedAt"),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.commentId, table.userId] }),
+    byUser: index("comment_mentions_user").on(table.userId, table.createdAt),
+    waiting: index("comment_mentions_waiting")
+      .on(table.commentId)
+      .where(sql`${table.announcedAt} is null`),
+  }),
+)
+
 export const commentReads = pgTable(
   "comment_reads",
   {

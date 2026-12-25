@@ -1373,5 +1373,16 @@
         "countPlural=*": "{count} dessins pointent ici"
       }
     }
-  ]
+  ],
+  "mentions_title": "Mentions",
+  "mentions_line": "{name} vous a mentionné dans {drawing}",
+  "mentions_empty": "Personne ne vous a encore mentionné",
+  "mentions_read_all": "Tout marquer comme lu",
+  "mentions_unread": "Non lu",
+  "mentions_load_failed": "Impossible de charger vos mentions",
+  "mentions_retry": "Réessayer",
+  "mentions_pick": "Membres à mentionner",
+  "slack_mention": "{author} a mentionné {names} dans un commentaire. {link}",
+  "slack_mention_open": "Ouvrir le commentaire",
+  "slack_mention_in": "{author} a mentionné {names} dans {link}"
 }

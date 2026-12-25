@@ -24,6 +24,7 @@ import {
   LISTS_CHANGED,
   LIVE_CHANGED,
   listUpdatesUrl,
+  MENTIONS_CHANGED,
   PING,
   PONG,
   SIGNED_OUT_CLOSE_CODE,
@@ -39,6 +40,7 @@ const LIVE_KEY = ["drawings", "live"]
 const LIBRARY_KEY = ["library"]
 const EDITS_KEY = ["drawing-edits"]
 const COMMENTS_KEY = ["comments"]
+const MENTIONS_KEY = ["mentions"]
 
 /**
  * Holds refetches while this tab has matching mutations in flight: one under
@@ -156,6 +158,7 @@ export function useListUpdates() {
       else if (kind === TRASH_CHANGED) lists.add(refetchTrash)
       else if (kind === SPACES_CHANGED) lists.add(refetchSpaces)
       else if (kind === LIVE_CHANGED) refetchLive()
+      else if (kind === MENTIONS_CHANGED) refetch(MENTIONS_KEY)
       else if (kind === "edits") refetch([...EDITS_KEY, detail])
       else if (kind === "comments")
         comments.add(() =>
@@ -170,6 +173,7 @@ export function useListUpdates() {
         receive(kind)
       refetchLive()
       refetch(EDITS_KEY)
+      refetch(MENTIONS_KEY)
       library.add(() => restart(LIBRARY_KEY))
       comments.add(() => restart(COMMENTS_KEY))
     }

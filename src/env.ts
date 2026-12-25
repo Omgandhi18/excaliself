@@ -137,6 +137,9 @@ export const env = createEnv({
     AI_MODEL: z.string().default("claude-opus-5-6"),
     // For each member, so one person can't run up the bill.
     AI_REQUESTS_PER_DAY: z.coerce.number().int().positive().default(50),
+    // Mentions in comments are posted here: a Slack incoming webhook, or
+    // another service's that takes the same body. A secret, like a password.
+    SLACK_WEBHOOK_URL: z.url({ protocol: /^https?$/ }).optional(),
   },
   clientPrefix: "VITE_",
   client: {

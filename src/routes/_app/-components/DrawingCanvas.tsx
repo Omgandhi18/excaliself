@@ -141,11 +141,14 @@ type Props = {
   readOnly?: boolean
   /** The Room ended for good; `trashedBy` names the member who trashed it. */
   onLinkDead?: (trashedBy: string | null) => void
+  /** The comment thread to open, from the address. */
+  openThreadId?: string
 }
 
 export function DrawingCanvas({
   drawingId,
   readOnly = false,
+  openThreadId,
   onLinkDead,
 }: Props) {
   const { toggleSidebar } = useSidebar()
@@ -896,6 +899,7 @@ export function DrawingCanvas({
         readOnly={readOnly}
         panelOpen={commentsOpen}
         onPanelOpenChange={setCommentsOpen}
+        linkedThreadId={openThreadId}
       />
       <CallBar room={room} />
       <Presentations

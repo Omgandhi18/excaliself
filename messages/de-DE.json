@@ -1331,5 +1331,16 @@
         "countPlural=*": "{count} Zeichnungen verweisen hierher"
       }
     }
-  ]
+  ],
+  "mentions_title": "Erwähnungen",
+  "mentions_line": "{name} hat dich in {drawing} erwähnt",
+  "mentions_empty": "Bisher hat dich niemand erwähnt",
+  "mentions_read_all": "Alle als gelesen markieren",
+  "mentions_unread": "Ungelesen",
+  "mentions_load_failed": "Deine Erwähnungen konnten nicht geladen werden",
+  "mentions_retry": "Erneut versuchen",
+  "mentions_pick": "Mitglieder zum Erwähnen",
+  "slack_mention": "{author} hat {names} in einem Kommentar erwähnt. {link}",
+  "slack_mention_open": "Kommentar öffnen",
+  "slack_mention_in": "{author} hat {names} in {link} erwähnt"
 }

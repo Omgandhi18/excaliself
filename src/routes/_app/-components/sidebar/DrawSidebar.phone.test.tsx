@@ -30,6 +30,9 @@ import { DrawSidebar } from "./DrawSidebar"
 
 // The phone sheet with a real router: which taps close it, and where focus goes.
 
+vi.mock("@/features/comments/server", () => ({
+  getMentions: vi.fn(async () => []),
+}))
 vi.mock("@/features/collab/server", () => ({
   getLiveDrawings: vi.fn(async () => ({ drawings: [], spaceCounts: {} })),
 }))

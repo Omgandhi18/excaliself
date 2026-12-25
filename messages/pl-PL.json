@@ -1415,5 +1415,16 @@
         "countPlural=*": "{count} rysunku prowadzi tutaj"
       }
     }
-  ]
+  ],
+  "mentions_title": "Wzmianki",
+  "mentions_line": "{name} wspomina o Tobie w: {drawing}",
+  "mentions_empty": "Nikt jeszcze o Tobie nie wspomniał",
+  "mentions_read_all": "Oznacz wszystkie jako przeczytane",
+  "mentions_unread": "Nieprzeczytane",
+  "mentions_load_failed": "Nie udało się wczytać wzmianek",
+  "mentions_retry": "Spróbuj ponownie",
+  "mentions_pick": "Osoby, o których można wspomnieć",
+  "slack_mention": "{author} wspomina w komentarzu: {names}. {link}",
+  "slack_mention_open": "Otwórz komentarz",
+  "slack_mention_in": "{author} wspomina o: {names} w {link}"
 }

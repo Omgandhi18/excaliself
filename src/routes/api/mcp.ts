@@ -10,6 +10,7 @@ import { createMcpHandler } from "@modelcontextprotocol/server"
 import { createFileRoute } from "@tanstack/react-router"
 import { db } from "@/db"
 import { memberForToken } from "@/features/access-tokens/tokens"
+import { announceMentions } from "@/features/comments/announce"
 import { createMcpServer, type Member } from "@/features/mcp/tools"
 import {
   originOf,
@@ -24,7 +25,7 @@ const handler = createMcpHandler(({ authInfo }) => {
   // mcpHandler always passes authInfo, so a missing one is a bug.
   if (!authInfo?.extra) throw new Error("MCP request without a caller")
   const { member, origin } = authInfo.extra as Caller
-  return createMcpServer(db, member, origin)
+  return createMcpServer(db, member, origin, () => announceMentions(db, origin))
 })
 
 // RFC 9728 §5.1. error="invalid_token" only when a token was sent (RFC 6750).

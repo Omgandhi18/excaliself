@@ -101,6 +101,15 @@ Optional. The tools are hidden until the key is set. See
 | `AI_MODEL` | The Claude model that answers (default `claude-opus-5-6`) |
 | `AI_REQUESTS_PER_DAY` | Requests each member can make in a day (default `50`) |
 
+## Slack alerts
+
+Optional. See [Comments](/docs/comments/#slack) for how to make the webhook and
+what is posted.
+
+| Variable | Description |
+|---|---|
+| `SLACK_WEBHOOK_URL` | A Slack incoming webhook. Mentions in comments are posted to its channel. Treat it like a password |
+
 ## Previews
 
 For throwaway instances: a [quick try](/docs/#try-it-first) on your machine, or

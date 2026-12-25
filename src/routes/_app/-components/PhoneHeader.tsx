@@ -55,6 +55,13 @@ function usePage(): Page | null {
         search: false,
       }
     }
+    case "/mentions":
+      return {
+        title: m.mentions_title(),
+        canCreate: true,
+        search: true,
+        quietCreate: true,
+      }
     case "/trash":
       return {
         title: m.sidebar_trash(),

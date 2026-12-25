@@ -171,8 +171,16 @@ const signMove = (fields: (string | number)[]) =>
     .update(JSON.stringify(fields))
     .digest("base64url")
 
-/** One per request: the server knows its member and the instance's origin. */
-export function createMcpServer(db: Db, member: Member, origin: string) {
+/**
+ * One per request: the server knows its member and the instance's origin.
+ * `announceMentions` runs after a comment is written.
+ */
+export function createMcpServer(
+  db: Db,
+  member: Member,
+  origin: string,
+  announceMentions = async () => {},
+) {
   const limited = member.spaceIds
     ? 'The member limited you to some of their Spaces: list_spaces shows which, and nothing outside them can be found. When "private" is not among them, always pass a Space to create something in. '
     : ""
@@ -1253,6 +1261,7 @@ To move a drawing or folder to another shared Space, call move_drawing or move_f
         via: member.client,
       })
       await notifyComments(db, id)
+      void announceMentions()
       return json({ threadId, url: drawingUrl(id) })
     },
   )
@@ -1267,6 +1276,7 @@ To move a drawing or folder to another shared Space, call move_drawing or move_f
         via: member.client,
       })
       await notifyComments(db, drawingId)
+      void announceMentions()
       return json({ threadId })
     },
   )

@@ -1331,5 +1331,16 @@
         "countPlural=*": "{count} drawings link here"
       }
     }
-  ]
+  ],
+  "mentions_title": "Mentions",
+  "mentions_line": "{name} mentioned you in {drawing}",
+  "mentions_empty": "Nobody has mentioned you yet",
+  "mentions_read_all": "Mark all as read",
+  "mentions_unread": "Unread",
+  "mentions_load_failed": "Couldn't load your mentions",
+  "mentions_retry": "Try again",
+  "mentions_pick": "Members to mention",
+  "slack_mention": "{author} mentioned {names} in a comment. {link}",
+  "slack_mention_open": "Open the comment",
+  "slack_mention_in": "{author} mentioned {names} in {link}"
 }

@@ -51,6 +51,9 @@ const LoadingState = () => (
 
 export const Route = createFileRoute("/_app/draw/$id")({
   ssr: false,
+  // The comment thread to open, from a mention.
+  validateSearch: (search: Record<string, unknown>): { thread?: string } =>
+    typeof search.thread === "string" ? { thread: search.thread } : {},
   // With offline drawings on, the device sync below must finish before each
   // open. A hover preload or a kept match would let the canvas open first,
   // over edits this device or another tab still holds.
@@ -123,6 +126,7 @@ export const Route = createFileRoute("/_app/draw/$id")({
 
 function DrawingPage() {
   const { id } = Route.useParams()
+  const { thread } = Route.useSearch()
   const navigate = useNavigate()
   const { data: drawing } = useQuery({
     ...drawingQueryOptions(id),
@@ -196,6 +200,7 @@ function DrawingPage() {
             key={`${id}:${isTrashed}`}
             drawingId={id}
             readOnly={isTrashed}
+            openThreadId={thread}
             onLinkDead={handleLinkDead}
           />
         </Suspense>

@@ -3,6 +3,7 @@ import { createFileRoute, Outlet } from "@tanstack/react-router"
 import type React from "react"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { currentUserQueryOptions } from "@/features/account/queries"
+import { useMentionToasts } from "@/features/comments/use-mention-toasts"
 import { drawingsQueryOptions } from "@/features/drawings/queries"
 import { foldersQueryOptions } from "@/features/folders/queries"
 import { useListUpdates } from "@/features/list-updates/use-list-updates"
@@ -52,6 +53,7 @@ function AppShellLayout() {
   useStoredTheme()
   // Teammates' creates, moves, and trashes show up at once.
   useListUpdates()
+  useMentionToasts()
 
   return (
     <SidebarProvider

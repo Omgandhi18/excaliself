@@ -1289,5 +1289,16 @@
         "countPlural=*": "{count} 个绘图链接到此处"
       }
     }
-  ]
+  ],
+  "mentions_title": "提及",
+  "mentions_line": "{name} 在 {drawing} 中提到了你",
+  "mentions_empty": "还没有人提到你",
+  "mentions_read_all": "全部标为已读",
+  "mentions_unread": "未读",
+  "mentions_load_failed": "无法加载提及",
+  "mentions_retry": "重试",
+  "mentions_pick": "可提及的成员",
+  "slack_mention": "{author} 在评论中提到了 {names}。{link}",
+  "slack_mention_open": "打开评论",
+  "slack_mention_in": "{author} 在 {link} 中提到了 {names}"
 }

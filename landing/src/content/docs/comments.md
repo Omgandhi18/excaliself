@@ -1,6 +1,6 @@
 ---
 title: Comments
-description: Pin comment threads to a spot or a shape on a drawing, reply, and resolve them.
+description: Pin comment threads to a drawing, reply, resolve them, and mention teammates in the app and in Slack.
 ---
 
 Members leave comments pinned to a spot on a drawing. Others reply in the
@@ -37,6 +37,47 @@ shape.
   button counts them.
 - You can edit or delete your own comments. A thread goes away when its last
   comment is deleted.
+
+## Mention someone
+
+Type **@** in a comment and pick a member, or type their full name after it.
+They get a notice at once in every open tab, and a number next to **Mentions**
+in the sidebar until they read it.
+
+- You can mention any member who can see the drawing, and nobody else. A
+  Private drawing has nobody to mention.
+- **Mentions** lists the last 50 comments that mention you. Click one to open
+  the drawing at that comment. If you can no longer see a drawing, or it is in
+  the trash, its mentions are hidden.
+- To mention someone later, edit your comment and add them. Members you
+  mentioned before are not told again.
+- If two members have the same name, the comment mentions both.
+- Comments from an [AI client](/docs/mcp/) can mention members too.
+
+## Slack
+
+The person who runs the instance can also send mentions to a Slack channel. It
+is off until you set a webhook.
+
+1. In Slack, create an app for your workspace, turn on **Incoming Webhooks**,
+   and add one for the channel. Slack's
+   [guide](https://docs.slack.dev/messaging/sending-messages-using-incoming-webhooks/)
+   shows each step.
+2. Set its address as `SLACK_WEBHOOK_URL` in `.env` (or in your host's
+   settings), and recreate the app container.
+
+Each comment that mentions someone posts one message with a link to it. Only
+mentions are posted, not every comment.
+
+The channel can have readers who can't see the drawing. So for a drawing in
+**Team** the message has the drawing's name and the start of the comment, and
+for one in another shared space it only says who mentioned whom. The link opens
+for members who can see the drawing.
+
+The webhook address is a secret: anyone who has it can post in the channel. It
+stays on the server, and the app never logs or shows it. If Slack does not
+answer, the app writes a line to its log and does not try again. The member
+still sees the mention in the app.
 
 ## Resolve
 

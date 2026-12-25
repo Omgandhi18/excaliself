@@ -188,6 +188,8 @@ type Props = {
   readOnly: boolean
   panelOpen: boolean
   onPanelOpenChange: (open: boolean) => void
+  /** The thread the address points at, from a mention. */
+  linkedThreadId?: string
 }
 
 const NO_THREADS: CommentThread[] = []
@@ -198,6 +200,7 @@ export const CommentsLayer = memo(function CommentsLayer({
   readOnly,
   panelOpen,
   onPanelOpenChange,
+  linkedThreadId,
 }: Props) {
   const { data: threads = NO_THREADS } = useQuery(
     commentThreadsQueryOptions(drawingId),
@@ -339,6 +342,40 @@ export const CommentsLayer = memo(function CommentsLayer({
     )
   })
 
+  const focusThread = useCallback(
+    (thread: CommentThread) => {
+      if (!excalidrawAPI) return
+      const point = pinPosition(
+        thread,
+        excalidrawAPI.getSceneElementsMapIncludingDeleted(),
+      )
+      const view = excalidrawAPI.getAppState()
+      const { width, height, zoom } = view
+      excalidrawAPI.updateScene({
+        appState: {
+          scrollX: width / 2 / zoom.value - point.x,
+          scrollY: height / 2 / zoom.value - point.y,
+        },
+        captureUpdate: CaptureUpdateAction.NEVER,
+      })
+      setDraft(null)
+      setOpenThreadId(thread.id)
+      if (isPhone(view)) onPanelOpenChange(false)
+    },
+    [excalidrawAPI, onPanelOpenChange],
+  )
+
+  // Once for each address, so closing the thread keeps it closed. A thread
+  // that is gone opens nothing.
+  const linkedThread = threads.find((thread) => thread.id === linkedThreadId)
+  const openedLink = useRef<string | undefined>(undefined)
+  useEffect(() => {
+    if (!excalidrawAPI || !linkedThread) return
+    if (openedLink.current === linkedThread.id) return
+    openedLink.current = linkedThread.id
+    focusThread(linkedThread)
+  }, [excalidrawAPI, linkedThread, focusThread])
+
   const listed = useMemo(
     () =>
       sortForList(
@@ -348,25 +385,6 @@ export const CommentsLayer = memo(function CommentsLayer({
   )
 
   if (!excalidrawAPI) return null
-
-  const focusThread = (thread: CommentThread) => {
-    const point = pinPosition(
-      thread,
-      excalidrawAPI.getSceneElementsMapIncludingDeleted(),
-    )
-    const view = excalidrawAPI.getAppState()
-    const { width, height, zoom } = view
-    excalidrawAPI.updateScene({
-      appState: {
-        scrollX: width / 2 / zoom.value - point.x,
-        scrollY: height / 2 / zoom.value - point.y,
-      },
-      captureUpdate: CaptureUpdateAction.NEVER,
-    })
-    setDraft(null)
-    setOpenThreadId(thread.id)
-    if (isPhone(view)) onPanelOpenChange(false)
-  }
 
   const shown = threads.filter(
     (thread) =>
@@ -435,6 +453,7 @@ export const CommentsLayer = memo(function CommentsLayer({
         >
           {draft ? (
             <CommentComposer
+              drawingId={drawingId}
               placeholder={m.comments_add_placeholder()}
               submitLabel={m.comments_submit()}
               autoFocus

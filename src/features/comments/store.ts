@@ -7,6 +7,7 @@ import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm"
 import { alias } from "drizzle-orm/pg-core"
 import type { Db } from "@/db"
 import {
+  commentMentions,
   commentReads,
   comments,
   commentThreads,
@@ -21,6 +22,7 @@ import {
   visibleTo,
 } from "@/features/spaces/access"
 import { MAX_COMMENT_LENGTH } from "./limits"
+import { readMentions, syncMentions } from "./mention-store"
 
 /** Where a pin sits; see `commentThreads` in the schema. */
 export type Anchor =
@@ -180,6 +182,15 @@ export async function listThreads(
       ),
     )
     .orderBy(asc(comments.createdAt))
+  const mentions = await db
+    .select({
+      commentId: commentMentions.commentId,
+      name: commentMentions.name,
+    })
+    .from(commentMentions)
+    .innerJoin(comments, eq(comments.id, commentMentions.commentId))
+    .innerJoin(commentThreads, eq(commentThreads.id, comments.threadId))
+    .where(eq(commentThreads.drawingId, drawingId))
 
   const byThread = new Map<string, typeof rows>()
   for (const row of rows) {
@@ -214,6 +225,10 @@ export async function listThreads(
         mine: comment.authorId === actorId(actor),
         via: comment.via,
         body: comment.body,
+        /** The names in the text that mention someone. */
+        mentions: mentions
+          .filter(({ commentId }) => commentId === comment.id)
+          .map(({ name }) => name),
         createdAt: comment.createdAt,
         editedAt: comment.editedAt,
       })),
@@ -233,6 +248,7 @@ export async function createThread(
   await findDrawing(db, actor, input.drawingId, true)
   const { anchor } = input
   const id = randomUUID()
+  const commentId = randomUUID()
   const now = new Date()
   await db.transaction(async (tx) => {
     await tx.insert(commentThreads).values({
@@ -250,12 +266,18 @@ export async function createThread(
       lastActivityAt: now,
     })
     await tx.insert(comments).values({
-      id: randomUUID(),
+      id: commentId,
       threadId: id,
       authorId: actorId(actor),
       via: input.via ?? null,
       body,
       createdAt: now,
+    })
+    await syncMentions(tx, {
+      id: commentId,
+      drawingId: input.drawingId,
+      authorId: actorId(actor),
+      body,
     })
   })
   return id
@@ -269,6 +291,7 @@ export async function addReply(
 ): Promise<string> {
   const body = commentBody(input.body)
   const { threadId } = input
+  const id = randomUUID()
   const now = new Date()
   return db.transaction(async (tx) => {
     // Holds the thread, so a resolve can't land between the check and the reply.
@@ -278,12 +301,18 @@ export async function addReply(
     if (!thread) throw new CommentRefused("no-comment")
     if (thread.resolvedAt) throw new CommentRefused("resolved")
     await tx.insert(comments).values({
-      id: randomUUID(),
+      id,
       threadId,
       authorId: actorId(actor),
       via: input.via ?? null,
       body,
       createdAt: now,
+    })
+    await syncMentions(tx, {
+      id,
+      drawingId: thread.drawingId,
+      authorId: actorId(actor),
+      body,
     })
     await tx
       .update(commentThreads)
@@ -330,10 +359,18 @@ export async function editComment(
   const text = commentBody(body)
   const [comment] = await ownComment(db, actor, commentId)
   if (!comment) throw new CommentRefused("no-comment")
-  await db
-    .update(comments)
-    .set({ body: text, editedAt: new Date() })
-    .where(eq(comments.id, commentId))
+  await db.transaction(async (tx) => {
+    await tx
+      .update(comments)
+      .set({ body: text, editedAt: new Date() })
+      .where(eq(comments.id, commentId))
+    await syncMentions(tx, {
+      id: commentId,
+      drawingId: comment.drawingId,
+      authorId: actorId(actor),
+      body: text,
+    })
+  })
   return comment.drawingId
 }
 
@@ -384,6 +421,7 @@ export async function markRead(
       target: [commentReads.userId, commentReads.threadId],
       set: { readAt },
     })
+  await readMentions(db, actorId(actor), threadId)
   return thread.drawingId
 }
 

@@ -4,15 +4,18 @@
 // the drawing to refetch, except the caller's, which does so by itself.
 
 import { createMiddleware, createServerFn } from "@tanstack/react-start"
-import { getRequestHeader } from "@tanstack/react-start/server"
+import { getRequest, getRequestHeader } from "@tanstack/react-start/server"
 import { z } from "zod"
 import { db } from "@/db"
 import { listUpdates } from "@/features/list-updates/hub"
 import { notifyComments } from "@/features/list-updates/notify"
 import { commentsChanged, TAB_HEADER } from "@/features/list-updates/protocol"
+import { originOf } from "@/features/oauth/endpoints"
 import { authMiddleware } from "@/middleware/auth"
 import { m } from "@/paraglide/messages"
+import { announceMentions } from "./announce"
 import { MAX_COMMENT_LENGTH } from "./limits"
+import { listMentions, mentionablePeople, readMentions } from "./mention-store"
 import {
   addReply,
   CommentRefused,
@@ -57,6 +60,12 @@ const refusalsMiddleware = createMiddleware().server(async ({ next }) => {
 
 const callerTab = () => getRequestHeader(TAB_HEADER)
 
+/** After the text of a comment changed. Slack can be slow, so nobody waits. */
+async function announceComment(drawingId: string) {
+  await notifyComments(db, drawingId, callerTab())
+  void announceMentions(db, originOf(getRequest()))
+}
+
 // The store trims and checks the limit; this only bounds the payload.
 const body = z.string().max(20_000)
 
@@ -72,7 +81,7 @@ export const startCommentThread = createServerFn({ method: "POST" })
   .validator(z.object({ drawingId: z.string(), anchor, body }))
   .handler(async ({ data, context }) => {
     const id = await createThread(db, context.session.user.id, data)
-    await notifyComments(db, data.drawingId, callerTab())
+    await announceComment(data.drawingId)
     return id
   })
 
@@ -81,7 +90,7 @@ export const replyToCommentThread = createServerFn({ method: "POST" })
   .validator(z.object({ threadId: z.string(), body }))
   .handler(async ({ data, context }) => {
     const drawingId = await addReply(db, context.session.user.id, data)
-    await notifyComments(db, drawingId, callerTab())
+    await announceComment(drawingId)
   })
 
 export const resolveCommentThread = createServerFn({ method: "POST" })
@@ -107,7 +116,7 @@ export const editOwnComment = createServerFn({ method: "POST" })
       data.commentId,
       data.body,
     )
-    await notifyComments(db, drawingId, callerTab())
+    await announceComment(drawingId)
   })
 
 export const deleteOwnComment = createServerFn({ method: "POST" })
@@ -134,3 +143,23 @@ export const markCommentThreadRead = createServerFn({ method: "POST" })
       exceptTab: callerTab(),
     })
   })
+
+/** Who the caller can mention on a drawing: everyone else who sees it. */
+export const getMentionablePeople = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .validator(z.string())
+  .handler(({ data: drawingId, context }) =>
+    mentionablePeople(db, context.session.user.id, drawingId),
+  )
+
+export const getMentions = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .handler(({ context }) => listMentions(db, context.session.user.id))
+
+/** Marks the caller's mentions as read: one thread's, or all of them. */
+export const markMentionsRead = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator(z.object({ threadId: z.string().optional() }))
+  .handler(({ data, context }) =>
+    readMentions(db, context.session.user.id, data.threadId),
+  )

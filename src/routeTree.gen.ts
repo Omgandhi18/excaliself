@@ -19,6 +19,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as DotwellKnownOauthAuthorizationServerRouteImport } from './routes/[.]well-known/oauth-authorization-server'
 import { Route as AppDrawingsRouteImport } from './routes/_app/drawings'
+import { Route as AppMentionsRouteImport } from './routes/_app/mentions'
 import { Route as AppSettingsRouteRouteImport } from './routes/_app/settings/route'
 import { Route as AppTrashRouteImport } from './routes/_app/trash'
 import { Route as ApiHealthRouteImport } from './routes/api/health'
@@ -99,6 +100,11 @@ const DotwellKnownOauthAuthorizationServerRoute =
 const AppDrawingsRoute = AppDrawingsRouteImport.update({
   id: '/drawings',
   path: '/drawings',
+  getParentRoute: () => AppRouteRoute,
+} as any)
+const AppMentionsRoute = AppMentionsRouteImport.update({
+  id: '/mentions',
+  path: '/mentions',
   getParentRoute: () => AppRouteRoute,
 } as any)
 const AppSettingsRouteRoute = AppSettingsRouteRouteImport.update({
@@ -272,6 +278,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AppSettingsRouteRouteWithChildren
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
   '/drawings': typeof AppDrawingsRoute
+  '/mentions': typeof AppMentionsRoute
   '/trash': typeof AppTrashRoute
   '/api/health': typeof ApiHealthRoute
   '/api/mcp': typeof ApiMcpRoute
@@ -313,6 +320,7 @@ export interface FileRoutesByTo {
   '/setup': typeof SetupRoute
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
   '/drawings': typeof AppDrawingsRoute
+  '/mentions': typeof AppMentionsRoute
   '/trash': typeof AppTrashRoute
   '/api/health': typeof ApiHealthRoute
   '/api/mcp': typeof ApiMcpRoute
@@ -357,6 +365,7 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRouteRouteWithChildren
   '/.well-known/oauth-authorization-server': typeof DotwellKnownOauthAuthorizationServerRoute
   '/_app/drawings': typeof AppDrawingsRoute
+  '/_app/mentions': typeof AppMentionsRoute
   '/_app/trash': typeof AppTrashRoute
   '/api/health': typeof ApiHealthRoute
   '/api/mcp': typeof ApiMcpRoute
@@ -401,6 +410,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/.well-known/oauth-authorization-server'
     | '/drawings'
+    | '/mentions'
     | '/trash'
     | '/api/health'
     | '/api/mcp'
@@ -442,6 +452,7 @@ export interface FileRouteTypes {
     | '/setup'
     | '/.well-known/oauth-authorization-server'
     | '/drawings'
+    | '/mentions'
     | '/trash'
     | '/api/health'
     | '/api/mcp'
@@ -485,6 +496,7 @@ export interface FileRouteTypes {
     | '/_app/settings'
     | '/.well-known/oauth-authorization-server'
     | '/_app/drawings'
+    | '/_app/mentions'
     | '/_app/trash'
     | '/api/health'
     | '/api/mcp'
@@ -616,6 +628,13 @@ declare module '@tanstack/react-router' {
       path: '/drawings'
       fullPath: '/drawings'
       preLoaderRoute: typeof AppDrawingsRouteImport
+      parentRoute: typeof AppRouteRoute
+    }
+    '/_app/mentions': {
+      id: '/_app/mentions'
+      path: '/mentions'
+      fullPath: '/mentions'
+      preLoaderRoute: typeof AppMentionsRouteImport
       parentRoute: typeof AppRouteRoute
     }
     '/_app/settings': {
@@ -868,6 +887,7 @@ const AppSettingsRouteRouteWithChildren =
 interface AppRouteRouteChildren {
   AppSettingsRouteRoute: typeof AppSettingsRouteRouteWithChildren
   AppDrawingsRoute: typeof AppDrawingsRoute
+  AppMentionsRoute: typeof AppMentionsRoute
   AppTrashRoute: typeof AppTrashRoute
   AppDrawIdRoute: typeof AppDrawIdRoute
   AppFolderIdRoute: typeof AppFolderIdRoute
@@ -877,6 +897,7 @@ interface AppRouteRouteChildren {
 const AppRouteRouteChildren: AppRouteRouteChildren = {
   AppSettingsRouteRoute: AppSettingsRouteRouteWithChildren,
   AppDrawingsRoute: AppDrawingsRoute,
+  AppMentionsRoute: AppMentionsRoute,
   AppTrashRoute: AppTrashRoute,
   AppDrawIdRoute: AppDrawIdRoute,
   AppFolderIdRoute: AppFolderIdRoute,

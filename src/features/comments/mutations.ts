@@ -3,11 +3,12 @@ import { toast } from "sonner"
 import { TAB_HEADER, TAB_ID } from "@/features/list-updates/protocol"
 import { patchById } from "@/hooks/use-optimistic-list-mutation"
 import { m } from "@/paraglide/messages"
-import { commentThreadsQueryOptions } from "./queries"
+import { commentThreadsQueryOptions, mentionsQueryOptions } from "./queries"
 import {
   deleteOwnComment,
   editOwnComment,
   markCommentThreadRead,
+  markMentionsRead,
   replyToCommentThread,
   resolveCommentThread,
   startCommentThread,
@@ -87,6 +88,28 @@ export function useMarkRead(drawingId: string) {
     },
     onSettled: (_data, _error, _threadId, before) => {
       if (before?.refetching) queryClient.invalidateQueries({ queryKey })
+      // Reading the thread read its mentions too.
+      void queryClient.invalidateQueries(mentionsQueryOptions())
     },
+  })
+}
+
+/** Marks the mentions in a thread as read, or every one without a thread. */
+export function useMarkMentionsRead() {
+  const queryClient = useQueryClient()
+  const { queryKey } = mentionsQueryOptions()
+  return useMutation({
+    mutationFn: (threadId?: string) => markMentionsRead({ data: { threadId } }),
+    onMutate: async (threadId) => {
+      await queryClient.cancelQueries({ queryKey })
+      queryClient.setQueryData(queryKey, (mentions) =>
+        mentions?.map((mention) =>
+          threadId === undefined || mention.threadId === threadId
+            ? { ...mention, unread: false }
+            : mention,
+        ),
+      )
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey }),
   })
 }

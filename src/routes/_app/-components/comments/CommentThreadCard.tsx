@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { UserAvatar } from "@/components/user-avatar"
+import { splitMentions } from "@/features/comments/mentions"
 import {
   useDeleteComment,
   useEditComment,
@@ -54,8 +55,14 @@ export function PersonAvatar({ person }: { person: Person | null }) {
 
 const URL_PATTERN = /(https?:\/\/[^\s<>"]+)/g
 
-/** Plain text, with web addresses as links. */
-export function CommentText({ body }: { body: string }) {
+/** Plain text, with web addresses as links and mentions standing out. */
+export function CommentText({
+  body,
+  mentions,
+}: {
+  body: string
+  mentions: string[]
+}) {
   return (
     <p className="whitespace-pre-wrap break-words text-sm">
       {body.split(URL_PATTERN).map((part, index) =>
@@ -70,7 +77,18 @@ export function CommentText({ body }: { body: string }) {
             {part}
           </a>
         ) : (
-          part
+          splitMentions(part, mentions).map(({ text, mention }, at) =>
+            mention ? (
+              <span
+                key={at}
+                className="rounded-sm bg-iris-muted px-0.5 font-medium text-iris-strong"
+              >
+                {text}
+              </span>
+            ) : (
+              text
+            ),
+          )
         ),
       )}
     </p>
@@ -141,6 +159,7 @@ function CommentRow({
         </div>
         {editing ? (
           <CommentComposer
+            drawingId={drawingId}
             initialBody={comment.body}
             submitLabel={m.comments_save()}
             pending={edit.isPending}
@@ -154,7 +173,7 @@ function CommentRow({
             }
           />
         ) : (
-          <CommentText body={comment.body} />
+          <CommentText body={comment.body} mentions={comment.mentions} />
         )}
       </div>
       <DangerConfirmDialog
@@ -274,6 +293,7 @@ export function CommentThreadCard({
           ) : (
             <CommentComposer
               key={replies}
+              drawingId={drawingId}
               placeholder={m.comments_reply()}
               submitLabel={m.comments_reply()}
               pending={reply.isPending}

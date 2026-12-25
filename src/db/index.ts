@@ -64,6 +64,7 @@ function warnAboutPreviewSecrets() {
       "MICROSOFT_CLIENT_SECRET",
       "OIDC_CLIENT_SECRET",
       "ANTHROPIC_API_KEY",
+      "SLACK_WEBHOOK_URL",
     ] as const
   ).filter((name) => env[name])
   if (secrets.length === 0) return

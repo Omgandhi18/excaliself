@@ -32,6 +32,9 @@ import { ActiveSpaceProvider } from "../ActiveSpace"
 import { MoveToSpaceProvider } from "../MoveToSpaceDialog"
 import { DrawSidebar } from "./DrawSidebar"
 
+vi.mock("@/features/comments/server", () => ({
+  getMentions: vi.fn(async () => []),
+}))
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ to, children, ...rest }: { to: string; children: ReactNode }) => (
     <a href={to} {...rest}>

@@ -119,6 +119,9 @@ A conversation pinned to one Anchor on one Drawing: open or resolved. Exists whi
 ### Comment
 One plain-text message in a Comment thread, by one member (or their AI client, shown as "via" its name). The first one opens the thread. Only its author edits or deletes it.
 
+### Mention
+A member's name after "@" in a Comment, when that member can see the Drawing; anyone else's name there is just text. It is the text that counts, so an AI client's comment can mention too. Notifies the member once, and shows in their list of Mentions while they can see the Drawing. Can also be posted to one Slack channel of the instance, which is told a Drawing's name and the Comment's text only for Drawings in Team.
+
 ### Anchor
 Where a Comment thread's Pin sits: a canvas point, or an element plus a spot on it, as a fraction of its box. An element Anchor follows the element as it moves, resizes, and rotates.
 

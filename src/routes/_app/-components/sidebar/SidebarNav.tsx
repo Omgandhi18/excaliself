@@ -1,10 +1,12 @@
+import { useQuery } from "@tanstack/react-query"
 import { Link, useMatchRoute } from "@tanstack/react-router"
-import { House, LayoutGrid, type LucideIcon } from "lucide-react"
+import { AtSign, House, LayoutGrid, type LucideIcon } from "lucide-react"
 import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import { mentionsQueryOptions } from "@/features/comments/queries"
 import type { SpaceSearch } from "@/features/spaces/browse"
 import { cn } from "@/lib/utils"
 import { m } from "@/paraglide/messages"
@@ -15,9 +17,13 @@ const items = [
   { to: "/drawings", label: m.sidebar_all_drawings, icon: LayoutGrid },
 ] as const
 
-/** Home and All drawings, scoped to the sidebar's active space. */
+/** Home and All drawings, scoped to the sidebar's active space, and Mentions. */
 export function SidebarNav() {
   const { activeSpace } = useActiveSpace()
+  const { data: unread = 0 } = useQuery({
+    ...mentionsQueryOptions(),
+    select: (mentions) => mentions.filter((mention) => mention.unread).length,
+  })
   return (
     <SidebarMenu className="gap-0 px-2 pt-1 pb-1">
       {items.map(({ to, label, icon }) => (
@@ -29,6 +35,15 @@ export function SidebarNav() {
           icon={icon}
         />
       ))}
+      {/* A solo instance has nobody to mention. */}
+      {activeSpace && (
+        <SidebarNavItem
+          to="/mentions"
+          label={m.mentions_title()}
+          icon={AtSign}
+          count={unread}
+        />
+      )}
     </SidebarMenu>
   )
 }
@@ -39,11 +54,14 @@ export function SidebarNavItem({
   search,
   label,
   icon: Icon,
+  count = 0,
 }: {
   to: string
   search?: SpaceSearch
   label: string
   icon: LucideIcon
+  /** New things behind it; shown unless 0. */
+  count?: number
 }) {
   const matchRoute = useMatchRoute()
   const isActive = matchRoute({ to }) !== false
@@ -65,6 +83,11 @@ export function SidebarNavItem({
           )}
         />
         <span className="truncate transition-colors">{label}</span>
+        {count > 0 && (
+          <span className="ml-auto rounded-full bg-iris px-1.5 text-[11px] leading-4 font-medium text-white tabular-nums">
+            {count}
+          </span>
+        )}
       </SidebarMenuButton>
     </SidebarMenuItem>
   )
