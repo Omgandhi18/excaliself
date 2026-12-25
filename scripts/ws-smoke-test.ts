@@ -574,16 +574,22 @@ async function mintToken(): Promise<{
   const client = new Client({ connectionString })
   await client.connect()
   const { rows } = await client.query<{ id: string }>(
-    `select id from drawings where "deletedAt" is null order by "updatedAt" desc limit 1`,
+    // Without a link: a drawing has one at most, so taking over a real one
+    // would end it, and a view-only one refuses the edits below.
+    `select id from drawings
+      where "deletedAt" is null
+        and not exists (select 1 from shares where "drawingId" = drawings.id)
+      order by "updatedAt" desc limit 1`,
   )
   if (rows.length === 0)
-    throw new Error("no live drawing to share — create one in the app first")
+    throw new Error(
+      "no live drawing without a share link — create one in the app first",
+    )
 
   const token = randomBytes(32).toString("hex")
   await client.query(
     `insert into shares (id, token, "drawingId", audience, "createdAt")
-     values ($1, $2, $3, 'anyone', now())
-     on conflict ("drawingId") do update set token = excluded.token, audience = 'anyone'`,
+     values ($1, $2, $3, 'anyone', now())`,
     [randomUUID(), token, rows[0].id],
   )
   console.log(`  minted an anyone-audience share for drawing ${rows[0].id}`)

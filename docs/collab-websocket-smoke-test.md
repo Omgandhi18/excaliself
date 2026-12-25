@@ -42,8 +42,8 @@ instance:
 ## Running it
 
 The script needs a share token. With `DATABASE_URL` set it mints one for the
-most recently edited live drawing (audience `anyone`) and deletes the row
-afterwards; otherwise pass a token from the Share dialog's link.
+most recently edited live drawing that has no share link (audience `anyone`)
+and deletes the row afterwards; otherwise pass a token from the Share dialog's link.
 
 ```sh
 # dev
