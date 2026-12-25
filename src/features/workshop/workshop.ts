@@ -30,8 +30,11 @@ export type Actor = {
   /** Null for a guest. */
   userId: string | null
   canEdit: boolean
-  /** The same for every tab and every reconnect of one person. Never sent out. */
-  key: string
+  /**
+   * The same for every tab and every reconnect of one person. Never sent out.
+   * Null for a guest whose browser sent none.
+   */
+  key: string | null
 }
 
 /** What the rules need to know about the Room. */
@@ -44,11 +47,12 @@ export type Scene = {
 }
 
 /**
- * Members, and guests on a link that lets them edit. A view-only link can be
- * public, so its guests only watch.
+ * Who takes part: members, and guests on a link that lets them edit. A
+ * view-only link can be public, so its guests only watch. Null for those, and
+ * for a guest nobody could tell from the next one.
  */
-export const mayTakePart = ({ userId, canEdit }: Actor) =>
-  userId !== null || canEdit
+const participantOf = ({ userId, canEdit, key }: Actor) =>
+  userId !== null || canEdit ? key : null
 
 export const isFacilitator = (workshop: Workshop, actor: Actor) =>
   actor.canEdit && actor.userId === workshop.facilitatorId
@@ -82,14 +86,14 @@ export function applyWorkshopAction(
       return actor.canEdit && actor.userId !== null && !scene.isLed
         ? { ...workshop, facilitatorId: actor.userId }
         : workshop
-    case "note":
-      return mayTakePart(actor)
-        ? putNote(workshop, action, actor.key, scene)
-        : workshop
-    case "vote":
-      return mayTakePart(actor)
-        ? putVote(workshop, action, actor.key, scene)
-        : workshop
+    case "note": {
+      const author = participantOf(actor)
+      return author ? putNote(workshop, action, author, scene) : workshop
+    }
+    case "vote": {
+      const voter = participantOf(actor)
+      return voter ? putVote(workshop, action, voter, scene) : workshop
+    }
   }
   // The rest is the facilitator's.
   if (!isFacilitator(workshop, actor)) return workshop
@@ -202,12 +206,12 @@ export function viewOf(
 /** One person's own notes and votes. */
 export const ownPartOf = (
   workshop: Workshop | null,
-  key: string,
+  key: string | null,
 ): OwnWorkshop => ({
   notes: (workshop?.notes ?? [])
     .filter(({ author }) => author === key)
     .map(({ id, text }) => ({ id, text })),
-  votes: workshop?.ballots[key] ?? {},
+  votes: (key !== null && workshop?.ballots[key]) || {},
 })
 
 /** Every note, for the facilitator to reveal. In the order of their random ids, so it doesn't say who wrote them. */

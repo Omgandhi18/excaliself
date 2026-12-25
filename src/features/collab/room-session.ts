@@ -416,11 +416,12 @@ const facilitatorsOf = (room: Room, { facilitatorId }: Workshop) =>
     .filter(({ userId, canEdit }) => canEdit && userId === facilitatorId)
     .map(({ participant }) => participant.connectionId)
 
-/** One person, over all their tabs and reconnects. */
-const personOf = ({ userId, guestKey, participant }: Seat) =>
-  userId !== null
-    ? `user:${userId}`
-    : `guest:${guestKey ?? participant.connectionId}`
+/**
+ * One person, over all their tabs and reconnects. Null for a guest who sent no
+ * key: a connection id would do for neither, as it is public and changes.
+ */
+const personOf = ({ userId, guestKey }: Seat) =>
+  userId !== null ? `user:${userId}` : guestKey ? `guest:${guestKey}` : null
 
 /**
  * A tab is back on a new socket, and its old one still has a seat: it died
@@ -432,7 +433,7 @@ function resumeSeat(room: Room, seat: Seat, previousId: string) {
   const { connectionId } = seat.participant
   const previous = room.seats.get(previousId)
   const person = personOf(seat)
-  if (!previous || previous === seat) return
+  if (!previous || previous === seat || person === null) return
   // Connection ids are public, so anyone could name anyone's.
   if (personOf(previous) !== person) return
   const { presentation } = room
@@ -991,7 +992,8 @@ export async function receiveFromPeer(
       // Only guests name themselves.
       const { participant } = seat
       const { key } = message.payload
-      if (participant.isGuest && key && seat.guestKey !== key) {
+      // Once: a seat that could change it would be as many voters as it likes.
+      if (participant.isGuest && key && !seat.guestKey) {
         seat.guestKey = key
         if (room.workshop) sendOwnWorkshop(room, seat)
       }

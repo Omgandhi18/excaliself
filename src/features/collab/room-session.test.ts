@@ -2999,3 +2999,36 @@ test("a caller's own old seat doesn't fill the call", async () => {
   expect(registry.rooms.get(ROOM)?.call.has("ben-2")).toBe(true)
   expect(registry.rooms.get(ROOM)?.call.has("ben")).toBe(false)
 })
+
+test("one guest seat is one voter, whatever keys it sends", async () => {
+  const { registry, ada, visitor, act } = await workshopRoom(
+    registryFrom(async () => ({
+      elements: [element("a", 1)],
+      access: null,
+      readable: true,
+    })),
+  )
+  await act(ada, { do: "voting", votesEach: 1 })
+  const vote = { do: "vote", elementId: "a", count: 1 }
+  // Without a key there is nobody to count: a connection id is public, and new
+  // on every reconnect.
+  await act(visitor, vote)
+  await act(visitor, NOTE)
+  const workshop = () => registry.rooms.get(ROOM)?.workshop
+  expect(workshop()).toMatchObject({ ballots: {}, notes: [] })
+  for (const letter of ["a", "b", "c"]) {
+    await receiveFromPeer(
+      registry,
+      ROOM,
+      visitor,
+      JSON.stringify({
+        type: "JOIN",
+        payload: { name: "Kestrel", key: letter.repeat(32) },
+      }),
+    )
+    await act(visitor, vote)
+  }
+  expect(Object.keys(workshop()?.ballots ?? {})).toEqual([
+    `guest:${"a".repeat(32)}`,
+  ])
+})
