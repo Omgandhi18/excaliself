@@ -3,6 +3,7 @@ import {
   MIME_TYPES,
   serializeAsJSON,
 } from "@excalidraw/excalidraw"
+import { safeFileName } from "./file-name"
 import { buildInitialSceneData, type PersistedFile } from "./scene"
 
 /**
@@ -23,7 +24,7 @@ export function toExcalidrawFile(drawing: {
     initialData.files ?? {},
     "local",
   )
-  // Names can hold characters no file system allows in a file name
-  const name = drawing.name.replace(/[\\/:*?"<>|]/g, "-")
-  return new File([json], `${name}.excalidraw`, { type: MIME_TYPES.excalidraw })
+  return new File([json], `${safeFileName(drawing.name)}.excalidraw`, {
+    type: MIME_TYPES.excalidraw,
+  })
 }

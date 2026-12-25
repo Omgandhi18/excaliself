@@ -11,6 +11,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   MessageSquareIcon,
   PanelLeftIcon,
+  PresentationIcon,
   Share2Icon,
   Users,
 } from "lucide-react"
@@ -24,6 +25,7 @@ import {
   PhoneReconnecting,
   ReconnectingIndicator,
 } from "@/components/reconnecting-indicator"
+import { Presentations } from "@/components/slides/Presentations"
 import { useCanEditSpace, useMoveLabel } from "@/components/space-label"
 import { Button } from "@/components/ui/button"
 import { useSidebar } from "@/components/ui/sidebar"
@@ -174,8 +176,26 @@ export function DrawingCanvas({
 
   const [shareOpen, setShareOpen] = useState(false)
   const shareMounted = useOpenedOnce(shareOpen)
-  const [commentsOpen, setCommentsOpen] = useState(false)
-  const toggleComments = useCallback(() => setCommentsOpen((open) => !open), [])
+  // They share a place, so opening one closes the other.
+  const [panel, setPanel] = useState<"comments" | "slides" | null>(null)
+  const commentsOpen = panel === "comments"
+  const slidesOpen = panel === "slides"
+  const setCommentsOpen = useCallback(
+    (open: boolean) => setPanel(open ? "comments" : null),
+    [],
+  )
+  const setSlidesOpen = useCallback(
+    (open: boolean) => setPanel(open ? "slides" : null),
+    [],
+  )
+  const toggleComments = useCallback(
+    () => setPanel((open) => (open === "comments" ? null : "comments")),
+    [],
+  )
+  const toggleSlides = useCallback(
+    () => setPanel((open) => (open === "slides" ? null : "slides")),
+    [],
+  )
   const addComment = useCallback(
     () => excalidrawAPI?.setActiveTool(COMMENT_TOOL),
     [excalidrawAPI],
@@ -586,6 +606,15 @@ export function DrawingCanvas({
         <>
           {viewOnly && <ViewOnlyLabel />}
           <PresenceAvatars room={room} className={PRESENCE_CLASS} />
+          <Button
+            onClick={toggleSlides}
+            aria-label={m.slides_title()}
+            aria-pressed={slidesOpen}
+            title={m.slides_title()}
+            className={cn("px-2.5", SHARE_BUTTON_CLASS)}
+          >
+            <PresentationIcon className="h-3.5 w-3.5" />
+          </Button>
           <CommentsButton
             drawingId={drawingId}
             active={commentsOpen}
@@ -612,6 +641,8 @@ export function DrawingCanvas({
       drawingId,
       commentsOpen,
       toggleComments,
+      slidesOpen,
+      toggleSlides,
       canEdit,
       viewOnly,
       isShared,
@@ -647,6 +678,13 @@ export function DrawingCanvas({
             onSelect={toggleComments}
           >
             {m.comments_title()}
+          </MainMenu.Item>
+          <MainMenu.Item
+            className={readOnly ? undefined : SHARE_MENU_ITEM_CLASS}
+            icon={<PresentationIcon className="h-4 w-4" />}
+            onSelect={toggleSlides}
+          >
+            {m.slides_title()}
           </MainMenu.Item>
           {canEdit && requestMoveToSpace && moveLabel && (
             <MainMenu.Item
@@ -702,6 +740,7 @@ export function DrawingCanvas({
       isShared,
       readOnly,
       toggleComments,
+      toggleSlides,
       requestMoveToSpace,
       moveLabel,
       drawingId,
@@ -765,6 +804,15 @@ export function DrawingCanvas({
         readOnly={readOnly}
         panelOpen={commentsOpen}
         onPanelOpenChange={setCommentsOpen}
+      />
+      <Presentations
+        excalidrawAPI={excalidrawAPI}
+        room={room}
+        drawingName={name}
+        theme={canvasTheme}
+        canEdit={canEdit}
+        panelOpen={slidesOpen}
+        onPanelOpenChange={setSlidesOpen}
       />
       {canEdit && (
         <DrawingEditCard

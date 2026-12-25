@@ -8,7 +8,7 @@ import type {
   ExcalidrawProps,
 } from "@excalidraw/excalidraw/types"
 import { useNavigate } from "@tanstack/react-router"
-import { LogInIcon } from "lucide-react"
+import { LogInIcon, PresentationIcon } from "lucide-react"
 import { useCallback, useMemo, useState } from "react"
 import { FooterRightPortal } from "@/components/excalidraw-portal"
 import { useFollowStatusFrame } from "@/components/follow-status-frame"
@@ -18,6 +18,7 @@ import {
   PhoneReconnecting,
   ReconnectingIndicator,
 } from "@/components/reconnecting-indicator"
+import { Presentations } from "@/components/slides/Presentations"
 import { UnsavedChangesDialog } from "@/components/unsaved-changes-dialog"
 import { IMAGE_OPTIONS } from "@/features/collab/browser-image-cap"
 import {
@@ -140,6 +141,7 @@ export function SharedCanvas({
     [canEdit, isUnsavedInRoom],
   )
   const guestColor = room.self?.color ?? null
+  const [slidesOpen, setSlidesOpen] = useState(false)
 
   // Excalidraw skips a render only when every prop is the one it had, its
   // children too.
@@ -186,6 +188,12 @@ export function SharedCanvas({
             <MainMenu.Separator />
           </div>
           {isGuest && <MenuSignIn token={token} />}
+          <MainMenu.Item
+            icon={<PresentationIcon className="h-4 w-4" />}
+            onSelect={() => setSlidesOpen((open) => !open)}
+          >
+            {m.slides_title()}
+          </MainMenu.Item>
           {embedsMenu}
           <MainMenu.DefaultItems.Export />
           <MainMenu.DefaultItems.SaveAsImage />
@@ -253,6 +261,15 @@ export function SharedCanvas({
         {canvasChildren}
       </Excalidraw>
       {embeds.controls}
+      <Presentations
+        excalidrawAPI={excalidrawAPI}
+        room={room}
+        drawingName={drawing.name}
+        theme="light"
+        canEdit={canEdit}
+        panelOpen={slidesOpen}
+        onPanelOpenChange={setSlidesOpen}
+      />
       <UnsavedChangesDialog isUnsaved={isAtRisk} save={room.flushScene} />
     </div>
   )

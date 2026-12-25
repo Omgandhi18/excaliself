@@ -74,6 +74,12 @@ A change this tab made in a live Drawing that the Room has not acknowledged. Sen
 ### Following
 A one-way arrangement between two Participants in a Room: the follower's canvas rides along with the followed Participant's viewport, marked by a ring in that Participant's color and a chip naming them. Started by clicking their avatar, ended by clicking the chip, their avatar, panning or zooming, or by them leaving. Nobody can be made to follow, and being followed changes nothing about what the followed Participant can do — only that their viewport is relayed to whoever is watching.
 
+### Slide
+A frame of a Drawing, seen as one page of its deck. Every frame is one. Its order, its skip mark, and its speaker notes are stored on the frame, so they travel with the Drawing (ADR 0004).
+
+### Live presentation
+A Participant showing the Drawing's Slides to its Room, one at a time. At most one per Room, and only from a seat that can edit. The others are told and choose to watch; like Following, nobody can be made to. Without it, a presentation is the presenter's own screen only.
+
 ### Live badge
 What a member sees on a Drawing they can see that has a Room with someone *else* in it — any Team Drawing, or a Private one they created: a stack of Participant avatars on the Gallery card, a count on the sidebar row. Their own connections never count, so a Drawing they alone have open wears no badge. Ambient rather than exact — it trails joins and leaves by a moment, or by up to half a minute while the tab's lists socket is down, and it is not a control: clicking a badged card just opens the Drawing, which joins the Room.
 
