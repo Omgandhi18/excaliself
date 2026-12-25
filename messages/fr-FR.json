@@ -219,7 +219,7 @@
   "settings_import_files_description": "Ajoutez des fichiers .excalidraw depuis votre ordinateur. Ils vont dans Privé. Les exports PNG et SVG qui contiennent la scène fonctionnent aussi. Pour placer des fichiers dans un dossier ou dans Équipe, ouvrez-le et déposez-les sur les dessins, ou déposez-les sur lui dans la barre latérale.",
   "settings_import_files_drop": "Déposez des fichiers ici, ou cliquez pour les choisir",
   "settings_tokens_title": "Jetons d'accès",
-  "settings_tokens_description": "Pour les clients qui ne savent pas se connecter seuls. Un jeton agit en votre nom dans les espaces que vous choisissez : il y voit ce que vous voyez, et peut créer des dessins et les mettre à la corbeille.",
+  "settings_tokens_description": "Pour les clients qui ne savent pas se connecter seuls et les scripts qui utilisent l'API REST. Un jeton agit en votre nom dans les espaces que vous choisissez : il y voit ce que vous voyez, et peut créer des dessins et les mettre à la corbeille.",
   "settings_tokens_new": "Nouveau jeton",
   "settings_tokens_empty": "Aucun jeton d'accès",
   "settings_tokens_created": "Créé {ago}",

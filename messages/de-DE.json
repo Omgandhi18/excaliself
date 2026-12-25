@@ -209,7 +209,7 @@
   "settings_import_files_description": "Füge .excalidraw-Dateien von deinem Computer hinzu. Sie landen in Privat. PNG- und SVG-Exporte, die die Szene enthalten, funktionieren auch. Um Dateien in einen Ordner oder in Team zu legen, öffne ihn und zieh sie auf die Zeichnungen – oder zieh sie in der Seitenleiste darauf.",
   "settings_import_files_drop": "Dateien hier ablegen oder zum Auswählen klicken",
   "settings_tokens_title": "Zugriffstoken",
-  "settings_tokens_description": "Für Clients, die sich nicht selbst anmelden können. Ein Token handelt in den Bereichen, die du auswählst, in deinem Namen: Es sieht dort, was du siehst, und kann Zeichnungen erstellen und in den Papierkorb verschieben.",
+  "settings_tokens_description": "Für Clients, die sich nicht selbst anmelden können, und für Skripte, die die REST-API nutzen. Ein Token handelt in den Bereichen, die du auswählst, in deinem Namen: Es sieht dort, was du siehst, und kann Zeichnungen erstellen und in den Papierkorb verschieben.",
   "settings_tokens_new": "Neues Token",
   "settings_tokens_empty": "Keine Zugriffstoken",
   "settings_tokens_created": "Erstellt {ago}",

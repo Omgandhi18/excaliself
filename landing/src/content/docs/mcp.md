@@ -474,3 +474,5 @@ cannot delete anything permanently. Trashed items stay in **Trash** for 30 days,
 where any member who can edit them can restore them. Under **Settings**, then
 **AI assistants**, disconnect an assistant or revoke a token at any time.
 When an admin deletes a member, that member's tokens and apps stop working.
+
+An access token also works for scripts, with the [REST API](/docs/api/).

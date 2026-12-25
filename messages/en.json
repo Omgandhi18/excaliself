@@ -209,7 +209,7 @@
   "settings_import_files_description": "Add .excalidraw files from your computer. They go to Private. PNG and SVG exports that include the scene work too. To put files in a folder or in Team, open it and drop them on the drawings, or drop them on it in the sidebar.",
   "settings_import_files_drop": "Drop files here, or click to choose",
   "settings_tokens_title": "Access tokens",
-  "settings_tokens_description": "For clients that can't sign in by themselves. A token acts as you in the spaces you choose: it sees what you see there and can create and trash drawings.",
+  "settings_tokens_description": "For clients that can't sign in by themselves, and scripts that use the REST API. A token acts as you in the spaces you choose: it sees what you see there and can create and trash drawings.",
   "settings_tokens_new": "New token",
   "settings_tokens_empty": "No access tokens",
   "settings_tokens_created": "Created {ago}",

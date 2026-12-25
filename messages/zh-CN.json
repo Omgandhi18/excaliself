@@ -199,7 +199,7 @@
   "settings_import_files_description": "从你的电脑添加 .excalidraw 文件，它们会放入“私人”。包含场景数据的 PNG 和 SVG 导出文件也可以导入。若要将文件放入某个文件夹或“团队”，请打开它并将文件拖放到绘图上，或在侧边栏中将文件拖放到它上面。",
   "settings_import_files_drop": "将文件拖放到此处，或点击选择",
   "settings_tokens_title": "访问令牌",
-  "settings_tokens_description": "适用于无法自行登录的客户端。令牌会在你选择的空间中以你的身份操作：能看到你在其中能看到的内容，并能创建绘图或将绘图移入回收站。",
+  "settings_tokens_description": "适用于无法自行登录的客户端，以及使用 REST API 的脚本。令牌会在你选择的空间中以你的身份操作：能看到你在其中能看到的内容，并能创建绘图或将绘图移入回收站。",
   "settings_tokens_new": "新建令牌",
   "settings_tokens_empty": "没有访问令牌",
   "settings_tokens_created": "创建于{ago}",

@@ -42,6 +42,7 @@ import { Route as AppSettingsSpacesRouteImport } from './routes/_app/settings/sp
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiOauthRegisterRouteImport } from './routes/api/oauth/register'
 import { Route as ApiOauthTokenRouteImport } from './routes/api/oauth/token'
+import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
 import { Route as DotwellKnownOauthProtectedResourceApiMcpRouteImport } from './routes/[.]well-known/oauth-protected-resource/api.mcp'
 import { Route as ApiDrawingsIdPreviewRouteImport } from './routes/api/drawings/$id/preview'
 import { Route as ApiDrawingsIdFilesFileIdRouteImport } from './routes/api/drawings/$id/files/$fileId'
@@ -213,6 +214,11 @@ const ApiOauthTokenRoute = ApiOauthTokenRouteImport.update({
   path: '/api/oauth/token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiV1SplatRoute = ApiV1SplatRouteImport.update({
+  id: '/api/v1/$',
+  path: '/api/v1/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DotwellKnownOauthProtectedResourceApiMcpRoute =
   DotwellKnownOauthProtectedResourceApiMcpRouteImport.update({
     id: '/.well-known/oauth-protected-resource/api/mcp',
@@ -267,6 +273,7 @@ export interface FileRoutesByFullPath {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/oauth/register': typeof ApiOauthRegisterRoute
   '/api/oauth/token': typeof ApiOauthTokenRoute
+  '/api/v1/$': typeof ApiV1SplatRoute
   '/.well-known/oauth-protected-resource/': typeof DotwellKnownOauthProtectedResourceIndexRoute
   '/draw/': typeof AppDrawIndexRoute
   '/settings/': typeof AppSettingsIndexRoute
@@ -304,6 +311,7 @@ export interface FileRoutesByTo {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/oauth/register': typeof ApiOauthRegisterRoute
   '/api/oauth/token': typeof ApiOauthTokenRoute
+  '/api/v1/$': typeof ApiV1SplatRoute
   '/.well-known/oauth-protected-resource': typeof DotwellKnownOauthProtectedResourceIndexRoute
   '/draw': typeof AppDrawIndexRoute
   '/settings': typeof AppSettingsIndexRoute
@@ -344,6 +352,7 @@ export interface FileRoutesById {
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/oauth/register': typeof ApiOauthRegisterRoute
   '/api/oauth/token': typeof ApiOauthTokenRoute
+  '/api/v1/$': typeof ApiV1SplatRoute
   '/.well-known/oauth-protected-resource/': typeof DotwellKnownOauthProtectedResourceIndexRoute
   '/_app/draw/': typeof AppDrawIndexRoute
   '/_app/settings/': typeof AppSettingsIndexRoute
@@ -384,6 +393,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/oauth/register'
     | '/api/oauth/token'
+    | '/api/v1/$'
     | '/.well-known/oauth-protected-resource/'
     | '/draw/'
     | '/settings/'
@@ -421,6 +431,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/oauth/register'
     | '/api/oauth/token'
+    | '/api/v1/$'
     | '/.well-known/oauth-protected-resource'
     | '/draw'
     | '/settings'
@@ -460,6 +471,7 @@ export interface FileRouteTypes {
     | '/api/auth/$'
     | '/api/oauth/register'
     | '/api/oauth/token'
+    | '/api/v1/$'
     | '/.well-known/oauth-protected-resource/'
     | '/_app/draw/'
     | '/_app/settings/'
@@ -487,6 +499,7 @@ export interface RootRouteChildren {
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiOauthRegisterRoute: typeof ApiOauthRegisterRoute
   ApiOauthTokenRoute: typeof ApiOauthTokenRoute
+  ApiV1SplatRoute: typeof ApiV1SplatRoute
   DotwellKnownOauthProtectedResourceIndexRoute: typeof DotwellKnownOauthProtectedResourceIndexRoute
   DotwellKnownOauthProtectedResourceApiMcpRoute: typeof DotwellKnownOauthProtectedResourceApiMcpRoute
   ApiDrawingsIdPreviewRoute: typeof ApiDrawingsIdPreviewRoute
@@ -727,6 +740,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiOauthTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/v1/$': {
+      id: '/api/v1/$'
+      path: '/api/v1/$'
+      fullPath: '/api/v1/$'
+      preLoaderRoute: typeof ApiV1SplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/.well-known/oauth-protected-resource/api/mcp': {
       id: '/.well-known/oauth-protected-resource/api/mcp'
       path: '/.well-known/oauth-protected-resource/api/mcp'
@@ -826,6 +846,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiOauthRegisterRoute: ApiOauthRegisterRoute,
   ApiOauthTokenRoute: ApiOauthTokenRoute,
+  ApiV1SplatRoute: ApiV1SplatRoute,
   DotwellKnownOauthProtectedResourceIndexRoute:
     DotwellKnownOauthProtectedResourceIndexRoute,
   DotwellKnownOauthProtectedResourceApiMcpRoute:
