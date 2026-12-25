@@ -59,6 +59,16 @@ export async function mcpSpaces(
   ]
 }
 
+/** No space, or more than one, goes by that name. */
+export class SpaceNameError extends Error {
+  constructor(
+    readonly reason: "unknown" | "ambiguous",
+    message: string,
+  ) {
+    super(message)
+  }
+}
+
 /**
  * The space `input` names: an exact id first, else a name, ignoring case and
  * surrounding spaces. A space the member is not in reads as missing.
@@ -75,11 +85,13 @@ export function resolveSpace(list: McpSpace[], input: string): Space {
       : list.filter((space) => space.name.toLowerCase() === name)
   if (named.length === 1) return named[0].id
   if (named.length > 1) {
-    throw new Error(
+    throw new SpaceNameError(
+      "ambiguous",
       `More than one Space is named ${JSON.stringify(input.trim())}: pass its id instead (${named.map((space) => space.id).join(", ")}).`,
     )
   }
-  throw new Error(
+  throw new SpaceNameError(
+    "unknown",
     `No Space you can use has the id or name ${JSON.stringify(input)}. See list_spaces.`,
   )
 }

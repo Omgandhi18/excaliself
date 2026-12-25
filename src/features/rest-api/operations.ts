@@ -27,7 +27,7 @@ import {
 } from "@/features/mcp/export/scene-data"
 import { toExcalidrawFile } from "@/features/mcp/export/scene-file"
 import { parseImportedScene } from "@/features/mcp/scene/import"
-import { mcpSpaces, resolveSpace } from "@/features/mcp/spaces"
+import { mcpSpaces, resolveSpace, SpaceNameError } from "@/features/mcp/spaces"
 import { moveItemToSpace } from "@/features/spaces/move-live"
 import type { MoveItem } from "@/features/spaces/move-to-space"
 import { restoreDrawingUnit, restoreFolderUnit } from "@/features/trash/restore"
@@ -82,16 +82,17 @@ const urlOf = ({ origin }: ApiContext, id: string) => `${origin}/draw/${id}`
 
 /** The id of the Space `input` names. */
 async function spaceIdOf({ db, member }: ApiContext, input: string) {
+  const spaces = await mcpSpaces(db, member)
   try {
-    return resolveSpace(await mcpSpaces(db, member), input)
+    return resolveSpace(spaces, input)
   } catch (error) {
+    if (!(error instanceof SpaceNameError)) throw error
+    if (error.reason === "ambiguous")
+      throw new ApiError(400, "invalid_request", error.message)
     throw new ApiError(
       404,
       "space_not_found",
-      `${error instanceof Error ? error.message : error}`.replace(
-        "See list_spaces.",
-        "See GET /api/v1/spaces.",
-      ),
+      error.message.replace("See list_spaces.", "See GET /api/v1/spaces."),
     )
   }
 }
