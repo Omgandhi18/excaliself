@@ -13,6 +13,7 @@ import {
   spaceMembers,
   spaces,
   TEAM_SPACE,
+  templates,
   users,
 } from "@/db/schema"
 import { rooms } from "@/features/collab/room-registry"
@@ -36,7 +37,7 @@ type SpaceMemberRow = Omit<typeof spaceMembers.$inferSelect, "spaceId">
 export const listSpaces = createServerFn({ method: "GET" })
   .middleware([adminMiddleware])
   .handler(async () => {
-    const [rows, members, drawingCounts, folderCounts] = await Promise.all([
+    const [rows, members, ...counts] = await Promise.all([
       // Team first, then by name.
       db
         .select({ id: spaces.id, name: spaces.name, icon: spaces.icon })
@@ -51,6 +52,10 @@ export const listSpaces = createServerFn({ method: "GET" })
         .select({ space: folders.space, count: count() })
         .from(folders)
         .groupBy(folders.space),
+      db
+        .select({ space: templates.space, count: count() })
+        .from(templates)
+        .groupBy(templates.space),
     ])
     const membersBySpace = new Map<string, SpaceMemberRow[]>()
     for (const { spaceId, ...member } of members) {
@@ -59,7 +64,7 @@ export const listSpaces = createServerFn({ method: "GET" })
       else membersBySpace.set(spaceId, [member])
     }
     const itemCounts = new Map<string, number>()
-    for (const row of [...drawingCounts, ...folderCounts])
+    for (const row of counts.flat())
       itemCounts.set(row.space, (itemCounts.get(row.space) ?? 0) + row.count)
     return rows.map((space) => ({
       ...space,
@@ -210,7 +215,7 @@ export const deleteSpace = createServerFn({ method: "POST" })
       // Creates, imports, and moves take this lock in shared mode and check
       // membership under it, so none can land in the space mid-delete.
       await lockFolderTree(tx, "change", context.session.user.id, [data.id])
-      const [[drawing], [folder]] = await Promise.all([
+      const [[drawing], [folder], [template]] = await Promise.all([
         tx
           .select({ id: drawings.id })
           .from(drawings)
@@ -221,8 +226,14 @@ export const deleteSpace = createServerFn({ method: "POST" })
           .from(folders)
           .where(eq(folders.space, data.id))
           .limit(1),
+        tx
+          .select({ id: templates.id })
+          .from(templates)
+          .where(eq(templates.space, data.id))
+          .limit(1),
       ])
-      if (drawing || folder) throw new Error("The space is not empty")
+      if (drawing || folder || template)
+        throw new Error("The space is not empty")
       await tx.delete(spaces).where(eq(spaces.id, data.id))
     })
     listUpdates.notify(SPACES_CHANGED)

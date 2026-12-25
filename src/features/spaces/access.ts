@@ -15,10 +15,12 @@ import {
   spaceMembers,
   spaces,
   TEAM_SPACE,
+  type templates,
   users,
 } from "@/db/schema"
 
-type SpacedTable = typeof drawings | typeof folders
+type TrashableTable = typeof drawings | typeof folders
+type SpacedTable = TrashableTable | typeof templates
 
 /**
  * Whose access a rule checks: a member's id, or their AI client, which may be
@@ -71,13 +73,18 @@ const spacesWhere = (actor: Actor, condition: SQL) =>
  * space's trash is only for members who can edit there. To leave the trash
  * out, use the cheaper {@link visibleLiveTo}.
  */
-export function visibleTo(table: SpacedTable, actor: Actor): SQL {
+export function visibleTo(table: TrashableTable, actor: Actor): SQL {
   return sql`(${editableBy(table, actor)} or ${visibleLiveTo(table, actor)})`
 }
 
 /** Where condition: untrashed rows of `table` that `actor` can see. */
-export function visibleLiveTo(table: SpacedTable, actor: Actor): SQL {
-  return sql`(${table.deletedAt} is null and (${inPrivateSpaceOf(table, actor)} or ${table.space} in ${spacesWhere(actor, memberOf(actor))}))`
+export function visibleLiveTo(table: TrashableTable, actor: Actor): SQL {
+  return sql`(${table.deletedAt} is null and ${inSpacesOf(table, actor)})`
+}
+
+/** Where condition: rows of `table` in a space `actor` can see. */
+export function inSpacesOf(table: SpacedTable, actor: Actor): SQL {
+  return sql`(${inPrivateSpaceOf(table, actor)} or ${table.space} in ${spacesWhere(actor, memberOf(actor))})`
 }
 
 /** Where condition: rows of `table` that `actor` can change. For writes. */

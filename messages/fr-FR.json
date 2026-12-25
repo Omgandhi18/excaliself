@@ -1315,5 +1315,19 @@
   "call_problem_denied": "Vous ne pouvez pas rejoindre les appels dans ce dessin.",
   "call_problem_mic": "Aucun micro. Vérifiez qu'un micro est branché et que votre navigateur autorise ce site à l'utiliser.",
   "call_problem_insecure": "Les navigateurs n'autorisent le micro et le partage d'écran qu'en HTTPS. Vous pouvez tout de même écouter.",
-  "call_problem_screen": "Votre écran n'a pas pu être partagé."
+  "call_problem_screen": "Votre écran n'a pas pu être partagé.",
+  "templates_save": "Enregistrer comme modèle",
+  "templates_name_placeholder": "Nom du modèle…",
+  "templates_save_hint": "{#key}↵{/key} pour enregistrer",
+  "templates_saved": "Modèle « {name} » enregistré. Choisissez-le en créant un dessin.",
+  "templates_empty_drawing": "Le dessin est vide : il n'y a rien à enregistrer comme modèle",
+  "templates_save_failed": "Impossible d'enregistrer le modèle",
+  "templates_start_from": "Partir de",
+  "templates_blank": "Vierge",
+  "templates_delete_named": "Supprimer le modèle {name}",
+  "templates_delete_title": "Supprimer le modèle ?",
+  "templates_delete_description": "« {name} » sera définitivement supprimé. Les dessins créés à partir de ce modèle restent.",
+  "templates_delete": "Supprimer le modèle",
+  "templates_deleting": "Suppression…",
+  "templates_delete_failed": "Impossible de supprimer le modèle"
 }

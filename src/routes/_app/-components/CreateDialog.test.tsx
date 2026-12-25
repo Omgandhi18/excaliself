@@ -12,6 +12,7 @@ import type { Space } from "@/db/schema"
 import { getCurrentUser } from "@/features/account/server"
 import { createDrawing } from "@/features/drawings/server"
 import { createFolder } from "@/features/folders/server"
+import { getTemplates } from "@/features/templates/server"
 import { CreateDialog } from "./CreateDialog"
 
 const { navigate, routerSearch, toastMock } = vi.hoisted(() => ({
@@ -42,6 +43,12 @@ vi.mock("@/features/folders/server", () => ({
   updateFolder: vi.fn(),
   trashFolder: vi.fn(),
   restoreFolder: vi.fn(),
+}))
+
+vi.mock("@/features/templates/server", () => ({
+  getTemplates: vi.fn(async () => []),
+  saveAsTemplate: vi.fn(),
+  removeTemplate: vi.fn(),
 }))
 
 function wrapper({ children }: { children: ReactNode }) {
@@ -317,5 +324,36 @@ test("a reply after the dialog was closed and reopened offers the drawing and le
   expect(navigate).toHaveBeenCalledWith({
     to: "/draw/$id",
     params: { id: NEW_DRAWING_ID },
+  })
+})
+
+test("a picked template fills in the name and starts the drawing", async () => {
+  vi.mocked(createDrawing).mockResolvedValue(NEW_DRAWING_ID)
+  vi.mocked(getTemplates).mockResolvedValue([
+    { id: "retro", name: "Retro", space: "private" },
+    { id: "map", name: "Story map", space: "private" },
+  ])
+  render(
+    <CreateDialog open onOpenChange={vi.fn()} target={{ kind: "drawing" }} />,
+    { wrapper },
+  )
+  const input = screen.getByPlaceholderText<HTMLInputElement>(/drawing name/i)
+
+  fireEvent.click(await screen.findByRole("radio", { name: /Retro/ }))
+  expect(input.value).toBe("Retro")
+  const map = screen.getByRole("radio", { name: /Story map/ })
+  fireEvent.click(map)
+  expect(input.value).toBe("Story map")
+
+  // A typed name stays when the pick changes.
+  fireEvent.change(input, { target: { value: "Q1" } })
+  fireEvent.click(screen.getByRole("radio", { name: /Retro/ }))
+  expect(input.value).toBe("Q1")
+
+  fireEvent.keyDown(map, { key: "Enter" })
+  await waitFor(() => expect(createDrawing).toHaveBeenCalledTimes(1))
+  expect(vi.mocked(createDrawing).mock.calls[0]?.[0].data).toMatchObject({
+    name: "Q1",
+    templateId: "retro",
   })
 })

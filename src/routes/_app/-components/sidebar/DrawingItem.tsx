@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router"
 import { File } from "lucide-react"
 import { memo, useState } from "react"
 import { LiveCountChip } from "@/components/live-badge"
+import { SaveTemplate } from "@/components/save-template"
 import { useCanEditSpace, useMoveLabel } from "@/components/space-label"
 import { Input } from "@/components/ui/input"
 import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar"
@@ -51,6 +52,7 @@ export const DrawingItem = memo(function DrawingItem({
   const trashDrawing = useTrashDrawing()
   const starMutation = useToggleStarDrawing()
   const duplicateMutation = useDuplicateDrawing()
+  const [templateOpen, setTemplateOpen] = useState(false)
   const { requestMoveToSpace, flushCanvas } = useMoveToSpaceDialog()
   const moveLabel = useMoveLabel(drawing.space)
   const canEdit = useCanEditSpace()(drawing.space)
@@ -144,6 +146,7 @@ export const DrawingItem = memo(function DrawingItem({
                 })
             : undefined
         }
+        onSaveAsTemplate={canEdit ? () => setTemplateOpen(true) : undefined}
         onExport={() => exportDrawing(drawing)}
         moveToSpace={
           requestMoveToSpace && moveLabel
@@ -157,6 +160,12 @@ export const DrawingItem = memo(function DrawingItem({
               }
             : undefined
         }
+      />
+      <SaveTemplate
+        open={templateOpen}
+        onOpenChange={setTemplateOpen}
+        drawing={drawing}
+        beforeSave={isActive ? flushCanvas : undefined}
       />
     </SidebarMenuItem>
   )

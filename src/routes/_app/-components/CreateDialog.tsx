@@ -3,7 +3,9 @@ import { useNavigate } from "@tanstack/react-router"
 import { Folder, Plus } from "lucide-react"
 import {
   createContext,
+  lazy,
   type ReactNode,
+  Suspense,
   useCallback,
   useContext,
   useEffect,
@@ -20,8 +22,11 @@ import { useCreateDrawing } from "@/features/drawings/mutations"
 import { useCreateFolder } from "@/features/folders/mutations"
 import { useBrowsedSpace } from "@/features/spaces/browse"
 import { isSharedSpace, PRIVATE_SPACE } from "@/features/spaces/space-ids"
+import type { Template } from "@/features/templates/queries"
 import { m } from "@/paraglide/messages"
 import { useActiveSpace } from "./ActiveSpace"
+
+const TemplatePicker = lazy(() => import("./TemplatePicker"))
 
 export type FolderScope = { id: string; name: string }
 
@@ -50,6 +55,7 @@ export function CreateDialog({
   const space = shownSpace ?? PRIVATE_SPACE
   const shownInfo = useSpaceInfo()(space)
   const [name, setName] = useState("")
+  const [template, setTemplate] = useState<Template | null>(null)
   // The request this open of the dialog waits for. A ref, so a double Enter
   // can't race ahead of isPending's re-render.
   const requestRef = useRef<symbol | null>(null)
@@ -59,12 +65,21 @@ export function CreateDialog({
   // open so a previously created name can't leak into the next session, and
   // let go of the request on close, so its late reply can't touch the next one
   useEffect(() => {
-    if (open) setName("")
+    if (open) {
+      setName("")
+      setTemplate(null)
+    }
     return () => {
       requestRef.current = null
       setIsPending(false)
     }
   }, [open])
+
+  const pickTemplate = (picked: Template | null) => {
+    // Its name is a start; one the member typed stays.
+    if (!name.trim() || name === template?.name) setName(picked?.name ?? "")
+    setTemplate(picked)
+  }
 
   const submit = async () => {
     const trimmed = name.trim()
@@ -75,7 +90,12 @@ export function CreateDialog({
     try {
       if (target.kind === "drawing") {
         const id = await createDrawingMutation.mutateAsync({
-          data: { name: trimmed, folderId: target.folder?.id ?? null, space },
+          data: {
+            name: trimmed,
+            folderId: target.folder?.id ?? null,
+            space,
+            templateId: template?.id,
+          },
         })
         const openDrawing = () => navigate({ to: "/draw/$id", params: { id } })
         if (requestRef.current === request) {
@@ -114,6 +134,13 @@ export function CreateDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
+        onKeyDown={(e) => {
+          // From the name and from a picked template alike.
+          if (e.key !== "Enter" || !(e.target instanceof HTMLInputElement))
+            return
+          e.preventDefault()
+          submit()
+        }}
         className="top-[30%] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-sm"
       >
         <DialogTitle className="sr-only">
@@ -128,12 +155,6 @@ export function CreateDialog({
             autoFocus
             value={name}
             onChange={(e) => setName(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault()
-                submit()
-              }
-            }}
             disabled={isPending}
             placeholder={
               target.kind === "drawing"
@@ -143,6 +164,15 @@ export function CreateDialog({
             className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/60 disabled:opacity-50"
           />
         </div>
+        {target.kind === "drawing" && (
+          <Suspense fallback={null}>
+            <TemplatePicker
+              value={template}
+              onChange={pickTemplate}
+              disabled={isPending}
+            />
+          </Suspense>
+        )}
         <div className="flex items-center justify-between border-t border-hairline bg-muted/40 px-4 py-2">
           {folder ? (
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">

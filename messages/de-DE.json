@@ -1275,5 +1275,19 @@
   "call_problem_denied": "Du kannst in dieser Zeichnung nicht an Anrufen teilnehmen.",
   "call_problem_mic": "Kein Mikrofon. Prüfe, ob eines angeschlossen ist und ob dein Browser dieser Seite den Zugriff erlaubt.",
   "call_problem_insecure": "Browser erlauben Mikrofon und Bildschirmfreigabe nur über HTTPS. Zuhören kannst du trotzdem.",
-  "call_problem_screen": "Dein Bildschirm konnte nicht geteilt werden."
+  "call_problem_screen": "Dein Bildschirm konnte nicht geteilt werden.",
+  "templates_save": "Als Vorlage speichern",
+  "templates_name_placeholder": "Name der Vorlage…",
+  "templates_save_hint": "{#key}↵{/key} zum Speichern",
+  "templates_saved": "Vorlage „{name}“ gespeichert. Wähle sie beim Erstellen einer Zeichnung aus.",
+  "templates_empty_drawing": "Die Zeichnung ist leer, es gibt nichts als Vorlage zu speichern",
+  "templates_save_failed": "Vorlage konnte nicht gespeichert werden",
+  "templates_start_from": "Beginnen mit",
+  "templates_blank": "Leer",
+  "templates_delete_named": "Vorlage {name} löschen",
+  "templates_delete_title": "Vorlage löschen?",
+  "templates_delete_description": "„{name}“ wird endgültig gelöscht. Damit erstellte Zeichnungen bleiben erhalten.",
+  "templates_delete": "Vorlage löschen",
+  "templates_deleting": "Wird gelöscht…",
+  "templates_delete_failed": "Vorlage konnte nicht gelöscht werden"
 }

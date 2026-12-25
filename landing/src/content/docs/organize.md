@@ -1,6 +1,6 @@
 ---
 title: Organize and find
-description: Folders, stars, copies, failed saves, offline drawings, selecting many drawings, search, the command palette, export, and the trash.
+description: Folders, stars, copies, templates, failed saves, offline drawings, selecting many drawings, search, the command palette, export, and the trash.
 ---
 
 ## Folders and stars
@@ -30,14 +30,41 @@ a **+**. Both hide while you scroll down and come back when you scroll up.
 you can only view, both create buttons are missing.
 
 Each drawing card has a **⋯** menu, like each row in the sidebar. Use it to
-**Star** or **Unstar**, **Rename**, **Duplicate**, **Export .excalidraw**,
-move it to another space, or **Move to trash**. The move item names the space,
+**Star** or **Unstar**, **Rename**, **Duplicate**, **Save as template**,
+**Export .excalidraw**, move it to another space, or **Move to trash**. The move item names the space,
 such as **Move to Team**, or reads **Move to space** when you can pick from
 more than one.
 
 **Duplicate** makes a copy of the drawing, with its images, in the same folder
 and space. The copy is named like the drawing, with " (copy)" at the end. It
 has no stars and no share link.
+
+## Templates
+
+To use a drawing as a starting point again and again, pick
+**Save as template** in its **⋯** menu or in the command palette, and give the
+template a name. When you create a drawing, choose what to **Start from**: a
+blank canvas or a template. The new drawing is a copy, so changes to it never
+reach the template.
+
+A template keeps what is on the canvas, with its images, frames and slides. It
+leaves out comments, the share link, the version history, and anything you
+deleted from the canvas.
+
+A template belongs to the space of the drawing it was saved from:
+
+- In your Private space, only you see it.
+- In Team or another shared space, everyone in the space can start from it.
+  Members who [can edit](/docs/team-space/#edit-or-view) there can save and
+  delete templates.
+
+You can start a drawing in any space from any template you see. An icon next to
+the name shows the template's space.
+
+To change a template, start a drawing from it, edit that, save it as a new
+template, and delete the old one. A deleted template does not go to the trash.
+Drawings made from it stay. An admin can delete a shared space only after its
+templates are deleted too.
 
 ## Pick up where you left off
 

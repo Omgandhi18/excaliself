@@ -1,7 +1,7 @@
 import type { SQL } from "drizzle-orm"
 import { getTableConfig, PgDialect } from "drizzle-orm/pg-core"
 import { expect, test } from "vitest"
-import { drawings, folders, users, verifications } from "@/db/schema"
+import { drawings, folders, templates, users, verifications } from "@/db/schema"
 import { inPrivateSpaceOf } from "@/features/spaces/access"
 import { expectCondition } from "@/features/spaces/expect-condition"
 import {
@@ -123,6 +123,7 @@ test("deletes a regular user and sweeps their verification rows", async () => {
     { kind: "select" },
     { kind: "delete", table: drawings },
     { kind: "delete", table: folders },
+    { kind: "delete", table: templates },
     { kind: "delete", table: users },
     { kind: "delete", table: verifications },
   ])
@@ -205,6 +206,7 @@ test("deleting an admin is allowed while another admin remains, behind a row loc
     { kind: "select" },
     { kind: "delete", table: drawings },
     { kind: "delete", table: folders },
+    { kind: "delete", table: templates },
     { kind: "delete", table: users },
     { kind: "delete", table: verifications },
   ])
@@ -271,6 +273,7 @@ test("hardDeleteUser lets an admin delete themselves while another admin remains
     { kind: "select" },
     { kind: "delete", table: drawings },
     { kind: "delete", table: folders },
+    { kind: "delete", table: templates },
     { kind: "delete", table: users },
     { kind: "delete", table: verifications },
   ])

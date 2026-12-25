@@ -504,6 +504,47 @@ export const drawingFiles = pgTable(
   }),
 )
 
+/**
+ * A scene kept to start new drawings from. Not a kind of drawing, so no list,
+ * search, export or API has to leave templates out.
+ */
+export const templates = pgTable(
+  "templates",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    data: text("data").notNull(),
+    space: text("space").notNull(),
+    // See folders.createdBy.
+    createdBy: text("createdBy").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    createdAt: timestamp("createdAt").notNull(),
+  },
+  (table) => ({
+    bySpace: index("templates_space").on(table.space, table.createdBy),
+    creatorUnlessShared: check(
+      "templates_creator_unless_shared",
+      sql`${table.space} <> 'private' OR ${table.createdBy} IS NOT NULL`,
+    ),
+  }),
+)
+
+export const templateFiles = pgTable(
+  "template_files",
+  {
+    templateId: text("templateId")
+      .notNull()
+      .references(() => templates.id, { onDelete: "cascade" }),
+    fileId: text("fileId").notNull(),
+    mimeType: text("mimeType").notNull(),
+    bytes: bytea("bytes").notNull(),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.templateId, table.fileId] }),
+  }),
+)
+
 // A past scene of a drawing, kept for its history. Live images stay in
 // drawing_files; `fileIds` names the images this version uses.
 export const drawingVersions = pgTable(

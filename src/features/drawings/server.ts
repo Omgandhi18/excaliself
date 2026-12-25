@@ -13,6 +13,7 @@ import { listUpdates } from "@/features/list-updates/hub"
 import { notifyItems, notifySpaces } from "@/features/list-updates/notify"
 import { LISTS_CHANGED, TRASH_CHANGED } from "@/features/list-updates/protocol"
 import { visibleTo } from "@/features/spaces/access"
+import { insertFromTemplate } from "@/features/templates/store"
 import { restoreDrawingUnit } from "@/features/trash/restore"
 import { trashDrawingUnit } from "@/features/trash/trash"
 import { authMiddleware } from "@/middleware/auth"
@@ -60,16 +61,21 @@ export const createDrawing = createServerFn({ method: "POST" })
       folderId: z.string().nullable().optional(),
       // Ignored inside a folder: the drawing takes the folder's space.
       space: z.string().default(PRIVATE_SPACE),
+      /** The template to start from; without it, the drawing is empty. */
+      templateId: z.string().optional(),
     }),
   )
   .handler(async ({ data, context }) => {
     const userId = context.session.user.id
-    const { id, space } = await insertDrawing(db, userId, {
+    const { templateId } = data
+    const row = {
       name: data.name ?? "Untitled",
       folderId: data.folderId ?? null,
       space: data.space,
-      elements: [],
-    })
+    }
+    const { id, space } = templateId
+      ? await insertFromTemplate(db, userId, { ...row, templateId })
+      : await insertDrawing(db, userId, { ...row, elements: [] })
     notifySpaces(userId, [space], LISTS_CHANGED)
     return id
   })

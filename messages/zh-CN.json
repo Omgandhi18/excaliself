@@ -1235,5 +1235,19 @@
   "call_problem_denied": "你无法加入此绘图中的通话。",
   "call_problem_mic": "没有麦克风。请检查是否已连接麦克风，以及浏览器是否允许此网站使用它。",
   "call_problem_insecure": "浏览器仅允许通过 HTTPS 使用麦克风和屏幕共享。你仍然可以收听。",
-  "call_problem_screen": "无法共享你的屏幕。"
+  "call_problem_screen": "无法共享你的屏幕。",
+  "templates_save": "另存为模板",
+  "templates_name_placeholder": "模板名称…",
+  "templates_save_hint": "按 {#key}↵{/key} 保存",
+  "templates_saved": "已保存模板“{name}”。新建绘图时即可选用。",
+  "templates_empty_drawing": "绘图为空，没有可保存为模板的内容",
+  "templates_save_failed": "无法保存模板",
+  "templates_start_from": "起始内容",
+  "templates_blank": "空白",
+  "templates_delete_named": "删除模板 {name}",
+  "templates_delete_title": "删除模板？",
+  "templates_delete_description": "“{name}”将被永久删除。用它创建的绘图会保留。",
+  "templates_delete": "删除模板",
+  "templates_deleting": "正在删除…",
+  "templates_delete_failed": "无法删除模板"
 }

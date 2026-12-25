@@ -2,6 +2,7 @@ import {
   Copy,
   Download,
   FilePlus,
+  LayoutTemplate,
   MoreHorizontal,
   Pencil,
   Star,
@@ -39,6 +40,8 @@ type TreeRowActionsProps = {
   moveToSpace?: { label: string; onSelect: () => void }
   // Drawing rows offer a copy next to the original
   onDuplicate?: () => void
+  // Drawing rows offer the drawing as a template for new ones
+  onSaveAsTemplate?: () => void
   // Drawing rows offer a download as an `.excalidraw` file
   onExport?: () => void
 }
@@ -56,6 +59,7 @@ export function TreeRowActions({
   onToggleStar,
   moveToSpace,
   onDuplicate,
+  onSaveAsTemplate,
   onExport,
 }: TreeRowActionsProps) {
   const [open, setOpen] = useState(false)
@@ -120,6 +124,12 @@ export function TreeRowActions({
             <DropdownMenuItem onClick={onDuplicate}>
               <Copy className="mr-2 h-4 w-4" />
               {m.drawings_action_duplicate()}
+            </DropdownMenuItem>
+          )}
+          {onSaveAsTemplate && (
+            <DropdownMenuItem onClick={onSaveAsTemplate}>
+              <LayoutTemplate className="mr-2 h-4 w-4" />
+              {m.templates_save()}
             </DropdownMenuItem>
           )}
           {onExport && (

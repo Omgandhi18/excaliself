@@ -1275,5 +1275,19 @@
   "call_problem_denied": "You can't join calls in this drawing.",
   "call_problem_mic": "No microphone. Check that one is connected and that your browser lets this site use it.",
   "call_problem_insecure": "Browsers allow the microphone and screen sharing only over HTTPS. You can still listen.",
-  "call_problem_screen": "Your screen couldn't be shared."
+  "call_problem_screen": "Your screen couldn't be shared.",
+  "templates_save": "Save as template",
+  "templates_name_placeholder": "Template name…",
+  "templates_save_hint": "{#key}↵{/key} to save",
+  "templates_saved": "Template \"{name}\" saved. Pick it when you create a drawing.",
+  "templates_empty_drawing": "The drawing is empty, so there is nothing to save as a template",
+  "templates_save_failed": "Couldn't save the template",
+  "templates_start_from": "Start from",
+  "templates_blank": "Blank",
+  "templates_delete_named": "Delete template {name}",
+  "templates_delete_title": "Delete template?",
+  "templates_delete_description": "\"{name}\" will be permanently deleted. Drawings made from it stay.",
+  "templates_delete": "Delete template",
+  "templates_deleting": "Deleting…",
+  "templates_delete_failed": "Couldn't delete the template"
 }

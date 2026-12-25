@@ -10,6 +10,7 @@ import {
   folders,
   PRIVATE_SPACE,
   shares,
+  templates,
   users,
   verifications,
 } from "@/db/schema"
@@ -89,8 +90,8 @@ export async function deleteUserAccount(
 }
 
 /**
- * Hard-deletes a user account: their Private drawings and folders (with
- * drawing_files) explicitly, then the user row, whose FK cascades take
+ * Hard-deletes a user account: their Private drawings, folders and templates
+ * (with their images) explicitly, then the user row, whose FK cascades take
  * sessions, accounts and stars. Team rows they created stay, with createdBy
  * set to null.
  *
@@ -131,6 +132,7 @@ export async function hardDeleteUser(db: Db, userId: string): Promise<void> {
     // would break the "private needs a creator" check.
     await tx.delete(drawings).where(inPrivateSpaceOf(drawings, userId))
     await tx.delete(folders).where(inPrivateSpaceOf(folders, userId))
+    await tx.delete(templates).where(inPrivateSpaceOf(templates, userId))
 
     const deleted = await tx
       .delete(users)

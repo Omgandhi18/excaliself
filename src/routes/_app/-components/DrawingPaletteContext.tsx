@@ -3,6 +3,7 @@ import { useNavigate } from "@tanstack/react-router"
 import {
   Copy,
   FolderInput,
+  LayoutTemplate,
   MessageSquarePlus,
   Pencil,
   Star,
@@ -11,6 +12,7 @@ import {
 } from "lucide-react"
 import { useMemo, useState } from "react"
 import { RenameDialog } from "@/components/rename-dialog"
+import { SaveTemplate } from "@/components/save-template"
 import { useCanEditSpace } from "@/components/space-label"
 import {
   useDuplicateDrawing,
@@ -36,7 +38,7 @@ type DrawingPaletteContextProps = {
 /**
  * Contributes the canvas's "This drawing" palette section (spec §5.4):
  * Add comment (starts placing one on the canvas), Rename (closes into the standard rename dialog), Star/Unstar (label follows
- * current state), Duplicate, Move to folder… (nested picker, optimistic move), Move to
+ * current state), Duplicate, Save as template, Move to folder… (nested picker, optimistic move), Move to
  * trash (tier-1: instant, undo toast, lands on Home). In a space the member
  * can only view, just Add comment and Star/Unstar.
  * Reads from the live drawings list, so a trashed drawing — whose section is
@@ -48,6 +50,7 @@ export function DrawingPaletteContext({
 }: DrawingPaletteContextProps) {
   const navigate = useNavigate()
   const [renameOpen, setRenameOpen] = useState(false)
+  const [templateOpen, setTemplateOpen] = useState(false)
 
   // The list cache, not the detail query: renames and star toggles patch the
   // list optimistically, so row labels track them in the same frame
@@ -110,6 +113,12 @@ export function DrawingPaletteContext({
             duplicateMutate({ id: drawing.id, beforeDuplicate: flushCanvas }),
         },
         {
+          id: "drawing:save-template",
+          label: m.templates_save(),
+          icon: LayoutTemplate,
+          onSelect: () => setTemplateOpen(true),
+        },
+        {
           id: "drawing:move-folder",
           label: m.palette_drawing_move_folder(),
           icon: FolderInput,
@@ -155,10 +164,19 @@ export function DrawingPaletteContext({
 
   if (!drawing) return null
   return (
-    <RenameDialog
-      open={renameOpen}
-      onOpenChange={setRenameOpen}
-      target={{ kind: "drawing", id: drawing.id, name: drawing.name }}
-    />
+    <>
+      <RenameDialog
+        open={renameOpen}
+        onOpenChange={setRenameOpen}
+        target={{ kind: "drawing", id: drawing.id, name: drawing.name }}
+      />
+      <SaveTemplate
+        open={templateOpen}
+        onOpenChange={setTemplateOpen}
+        drawing={drawing}
+        // The open canvas is this drawing: save its last edits first
+        beforeSave={flushCanvas}
+      />
+    </>
   )
 }

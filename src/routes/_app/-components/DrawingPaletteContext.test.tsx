@@ -155,6 +155,7 @@ test("the palette shows a This drawing section above Go to on the canvas", () =>
     "Rename",
     "Star",
     "Duplicate",
+    "Save as template",
     "Move to folder…",
     "Move to trash",
     // The open drawing is also the most recent, so the empty-input launcher

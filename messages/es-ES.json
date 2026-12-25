@@ -1315,5 +1315,19 @@
   "call_problem_denied": "No puedes unirte a llamadas en este dibujo.",
   "call_problem_mic": "No hay micrófono. Comprueba que haya uno conectado y que el navegador permita que este sitio lo use.",
   "call_problem_insecure": "Los navegadores solo permiten el micrófono y compartir pantalla mediante HTTPS. Aun así, puedes escuchar.",
-  "call_problem_screen": "No se pudo compartir tu pantalla."
+  "call_problem_screen": "No se pudo compartir tu pantalla.",
+  "templates_save": "Guardar como plantilla",
+  "templates_name_placeholder": "Nombre de la plantilla…",
+  "templates_save_hint": "{#key}↵{/key} para guardar",
+  "templates_saved": "Plantilla «{name}» guardada. Elígela al crear un dibujo.",
+  "templates_empty_drawing": "El dibujo está vacío: no hay nada que guardar como plantilla",
+  "templates_save_failed": "No se pudo guardar la plantilla",
+  "templates_start_from": "Empezar con",
+  "templates_blank": "En blanco",
+  "templates_delete_named": "Eliminar la plantilla {name}",
+  "templates_delete_title": "¿Eliminar la plantilla?",
+  "templates_delete_description": "«{name}» se eliminará definitivamente. Los dibujos creados con ella se conservan.",
+  "templates_delete": "Eliminar plantilla",
+  "templates_deleting": "Eliminando…",
+  "templates_delete_failed": "No se pudo eliminar la plantilla"
 }

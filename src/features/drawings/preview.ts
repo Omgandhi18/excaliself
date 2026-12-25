@@ -5,10 +5,10 @@ import { runInNewContext } from "node:vm"
 import { gzip } from "node:zlib"
 import { and, eq } from "drizzle-orm"
 import type { Db } from "@/db"
-import { drawings } from "@/db/schema"
+import { drawings, templates } from "@/db/schema"
 import { fontFilesFor } from "@/features/mcp/export/fonts"
 import { renderSvg } from "@/features/mcp/export/svg"
-import { visibleTo } from "@/features/spaces/access"
+import { inSpacesOf, visibleTo } from "@/features/spaces/access"
 import { previewScene } from "./preview-scene"
 import { parseSceneElements } from "./search"
 
@@ -55,6 +55,9 @@ export async function renderPreview(data: string): Promise<string | null> {
   return rendered?.svg.replace(INVALID_XML_CHARS, "") ?? null
 }
 
+const FOR_GOOD = "private, max-age=31536000, immutable"
+const VARY = "Cookie, Accept-Encoding"
+
 const noPreview = (status: 204 | 404, cacheControl = "no-store") =>
   new Response(null, { status, headers: { "cache-control": cacheControl } })
 
@@ -75,11 +78,11 @@ export async function previewResponse(
     return {
       "cache-control":
         new URL(request.url).searchParams.get("v") === version
-          ? "private, max-age=31536000, immutable"
+          ? FOR_GOOD
           : "private, no-cache",
       // Weak: the same for the gzipped and the plain body.
       etag: `W/"${version}"`,
-      vary: "Cookie, Accept-Encoding",
+      vary: VARY,
     }
   }
 
@@ -100,12 +103,43 @@ export async function previewResponse(
     .from(drawings)
     .where(visible)
   if (!drawing) return noPreview(404)
+  return svgResponse(
+    drawing.data,
+    `drawing ${id}`,
+    request,
+    headersFor(drawing.updatedAt),
+  )
+}
 
+/** Answers a preview request for a template, which never changes. */
+export async function templatePreviewResponse(
+  db: Db,
+  userId: string,
+  id: string,
+  request: Request,
+): Promise<Response> {
+  const [template] = await db
+    .select({ data: templates.data })
+    .from(templates)
+    .where(and(eq(templates.id, id), inSpacesOf(templates, userId)))
+  if (!template) return noPreview(404)
+  return svgResponse(template.data, `template ${id}`, request, {
+    "cache-control": FOR_GOOD,
+    vary: VARY,
+  })
+}
+
+async function svgResponse(
+  data: string,
+  label: string,
+  request: Request,
+  headers: Record<string, string>,
+): Promise<Response> {
   let svg: string | null
   try {
-    svg = await renderPreview(drawing.data)
+    svg = await renderPreview(data)
   } catch (error) {
-    console.error(`[preview] drawing ${id} did not render`, error)
+    console.error(`[preview] ${label} did not render`, error)
     // Kept a while, so a too heavy drawing doesn't cost its limit each visit.
     return noPreview(204, "private, max-age=3600")
   }
@@ -117,7 +151,7 @@ export async function previewResponse(
   )
   return new Response(gzipped ? new Uint8Array(await compress(svg)) : svg, {
     headers: {
-      ...headersFor(drawing.updatedAt),
+      ...headers,
       ...(gzipped && { "content-encoding": "gzip" }),
       "content-type": "image/svg+xml",
       "x-content-type-options": "nosniff",

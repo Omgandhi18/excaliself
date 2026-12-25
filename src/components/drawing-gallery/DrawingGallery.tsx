@@ -4,6 +4,7 @@ import {
   Copy,
   Download,
   Folder as FolderIcon,
+  LayoutTemplate,
   MoreHorizontal,
   Pencil,
   Star,
@@ -24,6 +25,7 @@ import {
 } from "react"
 import { LiveAvatarStack } from "@/components/live-badge"
 import { RenameDialog } from "@/components/rename-dialog"
+import { SaveTemplate } from "@/components/save-template"
 import {
   SpaceLabel,
   useCanEditSpace,
@@ -420,6 +422,7 @@ function CardActions({
   const duplicateMutation = useDuplicateDrawing()
   const [renameOpen, setRenameOpen] = useState(false)
   const renameMounted = useOpenedOnce(renameOpen)
+  const [templateOpen, setTemplateOpen] = useState(false)
   const canEdit = useCanEditSpace()(drawing.space)
 
   return (
@@ -466,6 +469,10 @@ function CardActions({
                 <Copy className="mr-2 h-4 w-4" />
                 {m.drawings_action_duplicate()}
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setTemplateOpen(true)}>
+                <LayoutTemplate className="mr-2 h-4 w-4" />
+                {m.templates_save()}
+              </DropdownMenuItem>
             </>
           )}
           <DropdownMenuItem onClick={() => exportDrawing(drawing)}>
@@ -502,6 +509,11 @@ function CardActions({
           target={{ kind: "drawing", id: drawing.id, name }}
         />
       )}
+      <SaveTemplate
+        open={templateOpen}
+        onOpenChange={setTemplateOpen}
+        drawing={drawing}
+      />
     </>
   )
 }

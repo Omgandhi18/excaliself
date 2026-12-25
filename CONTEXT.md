@@ -77,6 +77,9 @@ A one-way arrangement between two Participants in a Room: the follower's canvas 
 ### Version
 An earlier scene of a Drawing, kept in its version history: the one from before an editing break, a checkpoint of a long session, or the one a restore replaced. Taken by the Drawing's one writer just before it writes over that scene, and before a restore. Restoring puts it on the member's canvas as their own edit, which that writer carries, as with a Proposal (ADR 0003). Only those who can edit the Drawing see its Versions. The history belongs to the Drawing: it moves with it, and a copy starts without one.
 
+### Template
+A Drawing's scene and images, saved to start new Drawings from. Belongs to one Space, the one of the Drawing it was saved from, and follows its Permission: whoever sees the Space can start from it, whoever can edit there can save and delete. A snapshot, not a Drawing: it is in no list, search, or API, never changes, and has no trash. A Drawing made from it keeps no tie to it.
+
 ### Slide
 A frame of a Drawing, seen as one page of its deck. Every frame is one. Its order, its skip mark, and its speaker notes are stored on the frame, so they travel with the Drawing (ADR 0004).
 

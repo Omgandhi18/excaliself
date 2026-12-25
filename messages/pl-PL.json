@@ -1355,5 +1355,19 @@
   "call_problem_denied": "Nie możesz dołączać do rozmów w tym rysunku.",
   "call_problem_mic": "Brak mikrofonu. Sprawdź, czy jest podłączony i czy przeglądarka pozwala tej stronie go używać.",
   "call_problem_insecure": "Przeglądarki pozwalają na mikrofon i udostępnianie ekranu tylko przez HTTPS. Nadal możesz słuchać.",
-  "call_problem_screen": "Nie udało się udostępnić ekranu."
+  "call_problem_screen": "Nie udało się udostępnić ekranu.",
+  "templates_save": "Zapisz jako szablon",
+  "templates_name_placeholder": "Nazwa szablonu…",
+  "templates_save_hint": "{#key}↵{/key} zapisz",
+  "templates_saved": "Zapisano szablon „{name}”. Wybierz go podczas tworzenia rysunku.",
+  "templates_empty_drawing": "Rysunek jest pusty, więc nie ma czego zapisać jako szablon",
+  "templates_save_failed": "Nie udało się zapisać szablonu",
+  "templates_start_from": "Zacznij od",
+  "templates_blank": "Pusty",
+  "templates_delete_named": "Usuń szablon {name}",
+  "templates_delete_title": "Usunąć szablon?",
+  "templates_delete_description": "Szablon „{name}” zostanie trwale usunięty. Utworzone z niego rysunki pozostaną.",
+  "templates_delete": "Usuń szablon",
+  "templates_deleting": "Usuwanie…",
+  "templates_delete_failed": "Nie udało się usunąć szablonu"
 }

@@ -53,6 +53,7 @@ Data lives in memory and is gone when the container stops. For real use, see
 - **Calls.** Talk and share a screen with up to 6 people in a live drawing, straight from browser to browser, with no media server.
 - **Team and shared spaces.** A Team space for everyone, next to each member's private space. Admins can add more shared spaces, for a client or a smaller group, and pick who is in each and who can edit or only view. Shared drawings are always live.
 - **Team library.** One Library panel of shapes and icons for the whole team, saved on the server and updated live. Libraries from [libraries.excalidraw.com](https://libraries.excalidraw.com) install into it.
+- **Templates.** Save any drawing as a template, and start new drawings from it. Templates in a shared space are there for everyone in it.
 - **Folders, stars, and recents.** Nest folders and drag drawings between them in the sidebar.
 - **Search** by title and by the text inside drawings, in the gallery and the command palette (<kbd>⌘K</kbd> / <kbd>Ctrl K</kbd>), which also runs actions.
 - **Import from Excalidraw+ (beta).** Bring your scenes, collections, and images over with an Excalidraw+ API key (Settings → Import).

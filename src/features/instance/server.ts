@@ -8,6 +8,8 @@ import {
   drawings,
   drawingVersionFiles,
   drawingVersions,
+  templateFiles,
+  templates,
   users,
 } from "@/db/schema"
 import { adminMiddleware } from "@/middleware/admin"
@@ -18,7 +20,7 @@ export const getInstanceStats = createServerFn({ method: "GET" })
   .handler(async () => {
     // Drawing count matches what users see (trash excluded); storage is the
     // physical bytes held, trash included — scene JSON and the embedded
-    // images in drawing_files, plus version history. octet_length reads a stored value's size from
+    // images in drawing_files, plus version history and templates. octet_length reads a stored value's size from
     // its header, so neither sum loads the scenes or images.
     const [
       [userCount],
@@ -26,6 +28,8 @@ export const getInstanceStats = createServerFn({ method: "GET" })
       [fileStats],
       [versionStats],
       [versionFileStats],
+      [templateStats],
+      [templateFileStats],
     ] = await Promise.all([
       db.select({ value: count() }).from(users),
       db
@@ -62,6 +66,21 @@ export const getInstanceStats = createServerFn({ method: "GET" })
             ),
         })
         .from(drawingVersionFiles),
+      db
+        .select({
+          bytes: sql`coalesce(sum(octet_length(${templates.data})), 0)`.mapWith(
+            Number,
+          ),
+        })
+        .from(templates),
+      db
+        .select({
+          bytes:
+            sql`coalesce(sum(octet_length(${templateFiles.bytes})), 0)`.mapWith(
+              Number,
+            ),
+        })
+        .from(templateFiles),
     ])
 
     return {
@@ -72,6 +91,8 @@ export const getInstanceStats = createServerFn({ method: "GET" })
         drawingStats.bytes +
         fileStats.bytes +
         versionStats.bytes +
-        versionFileStats.bytes,
+        versionFileStats.bytes +
+        templateStats.bytes +
+        templateFileStats.bytes,
     }
   })

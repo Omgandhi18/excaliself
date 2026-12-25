@@ -47,6 +47,7 @@ import { Route as ApiOauthTokenRouteImport } from './routes/api/oauth/token'
 import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
 import { Route as DotwellKnownOauthProtectedResourceApiMcpRouteImport } from './routes/[.]well-known/oauth-protected-resource/api.mcp'
 import { Route as ApiDrawingsIdPreviewRouteImport } from './routes/api/drawings/$id/preview'
+import { Route as ApiTemplatesIdPreviewRouteImport } from './routes/api/templates/$id/preview'
 import { Route as ApiDrawingsIdFilesFileIdRouteImport } from './routes/api/drawings/$id/files/$fileId'
 import { Route as ApiRoomsTokenFilesFileIdRouteImport } from './routes/api/rooms/$token/files/$fileId'
 
@@ -242,6 +243,11 @@ const ApiDrawingsIdPreviewRoute = ApiDrawingsIdPreviewRouteImport.update({
   path: '/api/drawings/$id/preview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTemplatesIdPreviewRoute = ApiTemplatesIdPreviewRouteImport.update({
+  id: '/api/templates/$id/preview',
+  path: '/api/templates/$id/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiDrawingsIdFilesFileIdRoute =
   ApiDrawingsIdFilesFileIdRouteImport.update({
     id: '/api/drawings/$id/files/$fileId',
@@ -293,6 +299,7 @@ export interface FileRoutesByFullPath {
   '/settings/': typeof AppSettingsIndexRoute
   '/.well-known/oauth-protected-resource/api/mcp': typeof DotwellKnownOauthProtectedResourceApiMcpRoute
   '/api/drawings/$id/preview': typeof ApiDrawingsIdPreviewRoute
+  '/api/templates/$id/preview': typeof ApiTemplatesIdPreviewRoute
   '/api/drawings/$id/files/$fileId': typeof ApiDrawingsIdFilesFileIdRoute
   '/api/rooms/$token/files/$fileId': typeof ApiRoomsTokenFilesFileIdRoute
 }
@@ -333,6 +340,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsIndexRoute
   '/.well-known/oauth-protected-resource/api/mcp': typeof DotwellKnownOauthProtectedResourceApiMcpRoute
   '/api/drawings/$id/preview': typeof ApiDrawingsIdPreviewRoute
+  '/api/templates/$id/preview': typeof ApiTemplatesIdPreviewRoute
   '/api/drawings/$id/files/$fileId': typeof ApiDrawingsIdFilesFileIdRoute
   '/api/rooms/$token/files/$fileId': typeof ApiRoomsTokenFilesFileIdRoute
 }
@@ -376,6 +384,7 @@ export interface FileRoutesById {
   '/_app/settings/': typeof AppSettingsIndexRoute
   '/.well-known/oauth-protected-resource/api/mcp': typeof DotwellKnownOauthProtectedResourceApiMcpRoute
   '/api/drawings/$id/preview': typeof ApiDrawingsIdPreviewRoute
+  '/api/templates/$id/preview': typeof ApiTemplatesIdPreviewRoute
   '/api/drawings/$id/files/$fileId': typeof ApiDrawingsIdFilesFileIdRoute
   '/api/rooms/$token/files/$fileId': typeof ApiRoomsTokenFilesFileIdRoute
 }
@@ -419,6 +428,7 @@ export interface FileRouteTypes {
     | '/settings/'
     | '/.well-known/oauth-protected-resource/api/mcp'
     | '/api/drawings/$id/preview'
+    | '/api/templates/$id/preview'
     | '/api/drawings/$id/files/$fileId'
     | '/api/rooms/$token/files/$fileId'
   fileRoutesByTo: FileRoutesByTo
@@ -459,6 +469,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/.well-known/oauth-protected-resource/api/mcp'
     | '/api/drawings/$id/preview'
+    | '/api/templates/$id/preview'
     | '/api/drawings/$id/files/$fileId'
     | '/api/rooms/$token/files/$fileId'
   id:
@@ -501,6 +512,7 @@ export interface FileRouteTypes {
     | '/_app/settings/'
     | '/.well-known/oauth-protected-resource/api/mcp'
     | '/api/drawings/$id/preview'
+    | '/api/templates/$id/preview'
     | '/api/drawings/$id/files/$fileId'
     | '/api/rooms/$token/files/$fileId'
   fileRoutesById: FileRoutesById
@@ -529,6 +541,7 @@ export interface RootRouteChildren {
   DotwellKnownOauthProtectedResourceIndexRoute: typeof DotwellKnownOauthProtectedResourceIndexRoute
   DotwellKnownOauthProtectedResourceApiMcpRoute: typeof DotwellKnownOauthProtectedResourceApiMcpRoute
   ApiDrawingsIdPreviewRoute: typeof ApiDrawingsIdPreviewRoute
+  ApiTemplatesIdPreviewRoute: typeof ApiTemplatesIdPreviewRoute
   ApiDrawingsIdFilesFileIdRoute: typeof ApiDrawingsIdFilesFileIdRoute
   ApiRoomsTokenFilesFileIdRoute: typeof ApiRoomsTokenFilesFileIdRoute
 }
@@ -801,6 +814,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDrawingsIdPreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/templates/$id/preview': {
+      id: '/api/templates/$id/preview'
+      path: '/api/templates/$id/preview'
+      fullPath: '/api/templates/$id/preview'
+      preLoaderRoute: typeof ApiTemplatesIdPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/drawings/$id/files/$fileId': {
       id: '/api/drawings/$id/files/$fileId'
       path: '/api/drawings/$id/files/$fileId'
@@ -894,6 +914,7 @@ const rootRouteChildren: RootRouteChildren = {
   DotwellKnownOauthProtectedResourceApiMcpRoute:
     DotwellKnownOauthProtectedResourceApiMcpRoute,
   ApiDrawingsIdPreviewRoute: ApiDrawingsIdPreviewRoute,
+  ApiTemplatesIdPreviewRoute: ApiTemplatesIdPreviewRoute,
   ApiDrawingsIdFilesFileIdRoute: ApiDrawingsIdFilesFileIdRoute,
   ApiRoomsTokenFilesFileIdRoute: ApiRoomsTokenFilesFileIdRoute,
 }

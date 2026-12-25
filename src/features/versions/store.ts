@@ -89,8 +89,11 @@ export async function keepVersion(
   await pruneVersions(tx, drawingId)
 }
 
-/** The scene without deleted elements. Null when unreadable or empty. */
-function toVersion(
+/**
+ * The scene without deleted elements, as versions and templates keep it. Null
+ * when unreadable or empty.
+ */
+export function toVersion(
   data: string,
   liveElements: readonly Record<string, unknown>[] | null,
 ): { data: string; fileIds: string[] } | null {
