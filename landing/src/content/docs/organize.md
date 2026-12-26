@@ -11,8 +11,8 @@ were last edited. **All drawings** shows them all. Drawing and folder names
 can be up to 1,000 characters.
 
 Click a folder in the sidebar to open its page. Point to it and click the arrow
-to show or hide what is in it without leaving the page. On a phone, the arrow is
-always there.
+to show or hide what is in it without leaving the page. On a touch screen, the
+arrow is always there.
 
 When you open a drawing or a folder page, from anywhere, the sidebar opens the
 folders around it and scrolls to it if it is out of view. You can close those
@@ -100,6 +100,16 @@ When you reopen a drawing, Excaliself restores your last canvas position and
 zoom, even if you only panned or zoomed. Each browser remembers its own view,
 also on shared drawings and share links.
 
+## On a phone
+
+The top of the canvas shows the drawing's name, and under it whether your edits
+are saved. Tap the name to rename the drawing. The arrow next to it takes you
+back.
+
+**Comments**, **Share** and the library are in the main menu. A number on the
+menu button counts the threads with unread comments. After you use a pen,
+**Turn off pen mode** is in the menu too, so you can draw with a finger again.
+
 ## If a save fails
 
 Your edits save as you draw. If a save of a Private drawing fails, the drawing
@@ -127,7 +137,7 @@ ones. You can also choose **Offline drawings** from your account menu.
 
 Edits made offline stay in this browser, also after a reload or a browser
 restart. If a save fails while you draw online, the drawing shows **Saved on
-this device · waiting to sync**. Excaliself sends the edits when the instance
+this device · waiting to sync**, or **On this device** on a phone. Excaliself sends the edits when the instance
 can be reached again, while Excaliself is open. A drawing open on the
 **Offline drawings** page is sent when you close it or choose **Back to
 Excaliself**. Sign in again if your session has ended. Drawings made offline

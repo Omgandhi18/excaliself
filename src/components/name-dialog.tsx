@@ -2,6 +2,7 @@ import { ParaglideMessage } from "@inlang/paraglide-js-react"
 import type { LucideIcon } from "lucide-react"
 import { useEffect, useRef, useState } from "react"
 import { HintKey } from "@/components/key-hint"
+import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { useDeferredFocusSelect } from "@/hooks/use-deferred-focus-select"
 import type { m } from "@/paraglide/messages"
@@ -15,6 +16,7 @@ export function NameDialog({
   title,
   placeholder,
   hint,
+  submitLabel,
   onSubmit,
 }: {
   open: boolean
@@ -24,6 +26,8 @@ export function NameDialog({
   title: string
   placeholder: string
   hint: typeof m.rename_hint | typeof m.templates_save_hint
+  /** On the button that touch screens get in place of the hint. */
+  submitLabel: string
   onSubmit: (name: string) => void
 }) {
   const [name, setName] = useState(initialName)
@@ -59,6 +63,7 @@ export function NameDialog({
             ref={inputRef}
             value={name}
             onChange={(e) => setName(e.target.value)}
+            enterKeyHint="done"
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault()
@@ -66,14 +71,23 @@ export function NameDialog({
               }
             }}
             placeholder={placeholder}
-            className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/60"
+            className="flex-1 bg-transparent text-sm text-foreground outline-none pointer-coarse:-my-2 pointer-coarse:h-10 placeholder:text-muted-foreground/60"
           />
         </div>
-        <div className="flex items-center justify-between border-t border-hairline bg-muted/40 px-4 py-2">
+        <div className="flex items-center justify-between border-t border-hairline bg-muted/40 px-4 py-2 pointer-coarse:py-1.5">
           <span className="text-xs text-muted-foreground/60">{title}</span>
-          <span className="flex items-center gap-1 text-xs text-muted-foreground/60">
+          <span className="flex items-center gap-1 text-xs text-muted-foreground/60 pointer-coarse:hidden">
             <ParaglideMessage message={hint} markup={{ key: HintKey }} />
           </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="-mr-3 hidden text-iris pointer-coarse:inline-flex"
+            disabled={!name.trim()}
+            onClick={submit}
+          >
+            {submitLabel}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

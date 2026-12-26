@@ -16,6 +16,7 @@ import {
 import { toast } from "sonner"
 import { HintKey } from "@/components/key-hint"
 import { useCanEditSpace, useSpaceInfo } from "@/components/space-label"
+import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import type { Space } from "@/db/schema"
 import { useCreateDrawing } from "@/features/drawings/mutations"
@@ -159,13 +160,14 @@ export function CreateDialog({
             autoFocus
             value={name}
             onChange={(e) => setName(e.target.value)}
+            enterKeyHint="done"
             disabled={isPending}
             placeholder={
               target.kind === "drawing"
                 ? m.create_drawing_placeholder()
                 : m.create_folder_placeholder()
             }
-            className="flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/60 disabled:opacity-50"
+            className="flex-1 bg-transparent text-sm text-foreground outline-none pointer-coarse:-my-2 pointer-coarse:h-10 placeholder:text-muted-foreground/60 disabled:opacity-50"
           />
         </div>
         {target.kind === "drawing" && (
@@ -177,7 +179,7 @@ export function CreateDialog({
             />
           </Suspense>
         )}
-        <div className="flex items-center justify-between border-t border-hairline bg-muted/40 px-4 py-2">
+        <div className="flex items-center justify-between border-t border-hairline bg-muted/40 px-4 py-2 pointer-coarse:py-1.5">
           {folder ? (
             <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Folder className="h-3 w-3 shrink-0 fill-iris/70 text-iris" />
@@ -197,12 +199,21 @@ export function CreateDialog({
                 : m.create_new_folder()}
             </span>
           )}
-          <span className="flex items-center gap-1 text-xs text-muted-foreground/60">
+          <span className="flex items-center gap-1 text-xs text-muted-foreground/60 pointer-coarse:hidden">
             <ParaglideMessage
               message={m.create_hint}
               markup={{ key: HintKey }}
             />
           </span>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="-mr-3 hidden text-iris pointer-coarse:inline-flex"
+            disabled={!name.trim() || isPending}
+            onClick={submit}
+          >
+            {m.create_submit()}
+          </Button>
         </div>
       </DialogContent>
     </Dialog>

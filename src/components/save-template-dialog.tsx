@@ -21,6 +21,7 @@ export default function SaveTemplateDialog({
       title={m.templates_save()}
       placeholder={m.templates_name_placeholder()}
       hint={m.templates_save_hint}
+      submitLabel={m.templates_save()}
       onSubmit={(name) =>
         save.mutate({ drawingId: drawing.id, name, beforeSave })
       }

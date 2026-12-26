@@ -8,12 +8,14 @@
 
 import { act, cleanup, render } from "@testing-library/react"
 import { afterEach, beforeEach, expect, test, vi } from "vitest"
+import { SIGNED_OUT_CLOSE_CODE } from "@/features/list-updates/protocol"
 import { RECONNECT_MAX_DELAY_MS } from "@/lib/socket/backoff"
 import {
   HEARTBEAT_INTERVAL_MS,
   HEARTBEAT_TIMEOUT_MS,
 } from "@/lib/socket/heartbeat"
 import { SLOW_ACK_MS } from "./delivery"
+import { PARTICIPANT_COLORS } from "./identity"
 import type { SceneElement, ServerMessage } from "./protocol"
 import {
   DRAWING_TRASHED_CLOSE_CODE,
@@ -209,6 +211,7 @@ function fakeExcalidraw(initial: SceneElement[] = [], files: FakeFiles = {}) {
 function renderRoom(
   api: ReturnType<typeof fakeExcalidraw>,
   storedFileIds: readonly string[] = [],
+  waitsForSeat = false,
 ) {
   let onChange:
     | ((
@@ -230,7 +233,7 @@ function renderRoom(
       name: "Ada",
       // The hook only ever reaches for the handful of methods above.
       excalidrawAPI: api as never,
-      onRoomFull,
+      onRoomFull: waitsForSeat ? undefined : onRoomFull,
       onLinkDead,
       onSceneUnreadable,
       storedFileIds,
@@ -254,7 +257,7 @@ function renderRoom(
     onSceneUnreadable,
     status: () => status,
     flushUploads: () => flushUploads(),
-    isUnsaved: (canEdit = true) => room.isUnsaved(canEdit),
+    isUnsaved: () => room.isUnsaved(),
     addNote: (id: string, text: string) =>
       act(() => {
         room.workshopChannel.act({ do: "note", id, text })
@@ -263,6 +266,8 @@ function renderRoom(
     showsUnsaved: () => room.unsaved,
     present: (slideId: string | null) => act(() => room.present(slideId)),
     presentation: () => room.presentation,
+    shutOut: () => room.shutOut,
+    lostSession: () => room.lostSession,
     /** The socket the hook is on now — a reconnect makes a new one. */
     latest: () => sockets[sockets.length - 1],
     // The canvas commits the edit before it announces it — which is what
@@ -467,6 +472,41 @@ test("a restarted server is re-told everything, not just the newest edits", () =
   ])
 })
 
+test("a member let back in as a guest has lost their session", () => {
+  const joinedAs = (isGuest: boolean): ServerMessage => ({
+    type: "ROOM_JOINED",
+    payload: {
+      connectionId: "self",
+      participants: [
+        {
+          connectionId: "self",
+          name: "Ada",
+          color: PARTICIPANT_COLORS[0],
+          isGuest,
+          image: null,
+        },
+      ],
+      canEdit: !isGuest,
+    },
+  })
+  const { socket, lostSession, latest } = renderRoom(fakeExcalidraw())
+  const rejoinAs = (isGuest: boolean) => {
+    act(() => latest().close(1006))
+    waitOutBackoff()
+    act(() => latest().receive(joinedAs(isGuest)))
+  }
+
+  // A guest all along has none to lose.
+  act(() => socket.receive(joinedAs(true)))
+  expect(lostSession()).toBe(false)
+
+  rejoinAs(false)
+  rejoinAs(true)
+  expect(lostSession()).toBe(true)
+  rejoinAs(false)
+  expect(lostSession()).toBe(false)
+})
+
 test("a link that died is reported, not retried", () => {
   const { socket, onLinkDead } = renderRoom(fakeExcalidraw())
   act(() => socket.receive(joined()))
@@ -508,6 +548,44 @@ test("a full room is reported, not retried", () => {
 
   expect(onRoomFull).toHaveBeenCalledTimes(1)
   expect(sockets).toHaveLength(1)
+})
+
+test("without a page for it, a first join waits for a seat, also through a blip", () => {
+  const { socket, status, shutOut, latest } = renderRoom(
+    fakeExcalidraw(),
+    [],
+    true,
+  )
+
+  act(() => socket.close(ROOM_FULL_CLOSE_CODE))
+  expect(status()).toBe("full")
+  expect(shutOut()).toBe(true)
+
+  waitOutBackoff()
+  act(() => latest().close(1006))
+  expect(status()).toBe("full")
+
+  waitOutBackoff()
+  expect(sockets).toHaveLength(3)
+  act(() => latest().receive(joined()))
+  expect(status()).toBe("connected")
+  expect(shutOut()).toBe(false)
+})
+
+test("an ended session stops the dialing and keeps the unsaved edits", () => {
+  const { socket, status, shutOut, change, isUnsaved, onLinkDead } =
+    openedRoom()
+  change([element("a", 2)])
+
+  act(() => socket.close(SIGNED_OUT_CLOSE_CODE))
+  waitOutBackoff()
+
+  expect(status()).toBe("signed-out")
+  expect(shutOut()).toBe(true)
+  expect(isUnsaved()).toBe(true)
+  expect(sockets).toHaveLength(1)
+  // It would take the canvas away.
+  expect(onLinkDead).not.toHaveBeenCalled()
 })
 
 test("a quiet session is kept warm by the heartbeat", () => {
@@ -623,8 +701,8 @@ test("edits made while disconnected stay unsaved until the rejoin delivers them"
   expect(isUnsaved()).toBe(false)
 })
 
-test("an unsent workshop note counts for a member who can only view, an edit doesn't", () => {
-  const { socket, change, isUnsaved, addNote } = renderRoom(
+test("an unsent workshop note counts for a member who can only view", () => {
+  const { socket, isUnsaved, addNote } = renderRoom(
     fakeExcalidraw([element("a", 1)]),
   )
   act(() => socket.receive(joined()))
@@ -646,10 +724,9 @@ test("an unsent workshop note counts for a member who can only view, an edit doe
     }),
   )
   act(() => socket.close(1006))
-  change([element("a", 2)])
-  expect(isUnsaved(false)).toBe(false)
+  expect(isUnsaved()).toBe(false)
   addNote("note-0000000000000001", "Builds are slow")
-  expect(isUnsaved(false)).toBe(true)
+  expect(isUnsaved()).toBe(true)
 })
 
 test("edits made before the first join count, and an untouched scene doesn't", () => {
@@ -744,7 +821,7 @@ test("a rejoin refused by the cap waits for a seat instead of losing the scene",
   act(() => socket.close(ROOM_FULL_CLOSE_CODE))
 
   expect(onRoomFull).not.toHaveBeenCalled()
-  expect(status()).toBe("reconnecting")
+  expect(status()).toBe("full")
   waitOutBackoff()
   expect(sockets).toHaveLength(2)
 

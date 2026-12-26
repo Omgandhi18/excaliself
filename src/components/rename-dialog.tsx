@@ -55,6 +55,7 @@ export function RenameDialog({
           : m.rename_folder_placeholder()
       }
       hint={m.rename_hint}
+      submitLabel={m.drawings_action_rename()}
       onSubmit={submit}
     />
   )

@@ -83,6 +83,8 @@ function placeCard(
   pin: ScreenPoint,
   view: AppState,
   panelOpen: boolean,
+  /** The height the phone bar covers. */
+  coveredTop: number,
 ) {
   const right = view.width - 8 - (panelOpen ? PANEL_WIDTH + 12 : 0)
   const width = Math.min(CARD_WIDTH, view.width - 16)
@@ -92,12 +94,14 @@ function placeCard(
       : Math.max(8, pin.left - 24 - width)
   const growsUp = pin.top > view.height / 2
   const inset = Math.round(
-    Math.max(8, growsUp ? view.height - pin.top - 8 : pin.top - 24),
+    growsUp
+      ? Math.max(8, view.height - pin.top - 8)
+      : Math.max(coveredTop + 8, pin.top - 24),
   )
   style.top = growsUp ? "auto" : "0"
   style.bottom = growsUp ? "0" : "auto"
   style.width = `${width}px`
-  style.maxHeight = `${view.height - inset - 8}px`
+  style.maxHeight = `${view.height - inset - 8 - (growsUp ? coveredTop : 0)}px`
   style.transform = `translate3d(${Math.round(left)}px, ${growsUp ? -inset : inset}px, 0)`
 }
 
@@ -271,6 +275,11 @@ export const CommentsLayer = memo(function CommentsLayer({
       left: (point.x + view.scrollX) * view.zoom.value,
       top: (point.y + view.scrollY) * view.zoom.value,
     })
+    const coveredTop =
+      (card.current &&
+        isPhone(view) &&
+        excalidrawAPI.getViewportOffsets({ padding: 0 }).top) ||
+      0
     const detached: string[] = []
     for (const thread of threads) {
       const position = pinPosition(thread, elements)
@@ -279,12 +288,13 @@ export const CommentsLayer = memo(function CommentsLayer({
       const node = pins.current.get(thread.id)
       if (node) placePin(node, pin, view)
       if (thread.id === openThreadId && card.current)
-        placeCard(card.current, pin, view, panelOpen)
+        placeCard(card.current, pin, view, panelOpen, coveredTop)
     }
     if (draft) {
       const pin = toScreen(draft)
       if (draftPin.current) placePin(draftPin.current, pin, view)
-      if (card.current) placeCard(card.current, pin, view, panelOpen)
+      if (card.current)
+        placeCard(card.current, pin, view, panelOpen, coveredTop)
     }
     setDetachedIds((current) =>
       current.length === detached.length &&
@@ -384,9 +394,14 @@ export const CommentsLayer = memo(function CommentsLayer({
           <style>
             {`.excalidraw canvas.interactive { cursor: ${COMMENT_CURSOR} }`}
           </style>
-          <div className="pointer-events-none absolute inset-x-0 top-16 z-10 flex justify-center">
+          <div className="pointer-events-none absolute inset-x-0 top-[var(--canvas-top,4rem)] z-10 flex justify-center">
             <p className="rounded-full bg-popover px-3 py-1.5 text-xs shadow-md ring-1 ring-border">
-              {m.comments_placing_hint()}
+              <span className="pointer-coarse:hidden">
+                {m.comments_placing_hint()}
+              </span>
+              <span className="hidden pointer-coarse:inline">
+                {m.comments_placing_hint_touch()}
+              </span>
             </p>
           </div>
         </>
@@ -400,7 +415,9 @@ export const CommentsLayer = memo(function CommentsLayer({
           // Above the panel: a narrow canvas has no room beside it.
           className={cn(
             "absolute top-0 left-0 z-20 rounded-lg bg-popover shadow-lg ring-1 ring-border transition-opacity duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] starting:opacity-0",
-            draft ? "p-3" : "flex overflow-hidden",
+            draft
+              ? "p-3"
+              : "flex overflow-hidden pointer-coarse:overflow-y-auto",
           )}
         >
           {draft ? (
@@ -496,7 +513,7 @@ function ThreadPin({
       aria-expanded={active}
       className={cn(
         // The bottom-left corner points at the anchor.
-        "pointer-events-auto absolute flex size-8 -translate-y-full cursor-pointer items-center justify-center rounded-full rounded-bl-none bg-popover p-0.5 shadow-md ring-1 ring-border origin-bottom-left transition-transform hover:scale-110",
+        "touch-target pointer-events-auto absolute flex size-8 -translate-y-full cursor-pointer items-center justify-center rounded-full rounded-bl-none bg-popover p-0.5 shadow-md ring-1 ring-border origin-bottom-left transition-transform hover:scale-110",
         active && "ring-2 ring-iris",
         resolved && "opacity-60",
         detached &&
@@ -541,9 +558,9 @@ function CommentsPanel({
   return (
     <aside
       aria-label={m.comments_title()}
-      className="absolute top-16 right-3 bottom-16 z-10 flex w-80 max-w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-lg bg-popover shadow-lg ring-1 ring-border animate-in fade-in-0 slide-in-from-right-4 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:slide-in-from-right-0"
+      className="absolute top-[var(--canvas-top,4rem)] right-3 bottom-[var(--canvas-bottom,4rem)] z-10 flex w-80 max-w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-lg bg-popover shadow-lg ring-1 ring-border animate-in fade-in-0 slide-in-from-right-4 duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:slide-in-from-right-0"
     >
-      <div className="flex items-center gap-1 border-b border-border px-3 py-2">
+      <div className="flex items-center gap-1 border-b border-border px-3 py-2 pointer-coarse:pr-0.5">
         <h2 className="flex-1 text-sm font-medium">{m.comments_title()}</h2>
         <Button
           variant="ghost"
@@ -562,7 +579,7 @@ function CommentsPanel({
             <Kbd>C</Kbd>
           </Button>
         )}
-        <label className="ml-auto flex cursor-pointer items-center gap-1.5 text-xs text-muted-foreground">
+        <label className="touch-target ml-auto flex cursor-pointer items-center gap-1.5 text-xs pointer-coarse:min-h-7 text-muted-foreground">
           <input
             type="checkbox"
             checked={showResolved}
