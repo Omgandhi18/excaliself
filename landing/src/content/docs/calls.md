@@ -50,7 +50,7 @@ message that says so. Everyone else in the drawing can still draw, up to the
 Two things decide whether calls work on your instance:
 
 - **HTTPS.** Browsers give a page the microphone or the screen only over HTTPS
-  (or on `localhost`). Without it, people can join and listen, but not talk.
+  (or on `localhost`). Without it, the app does not offer calls.
 - **A way through the network.** On one office or home network, calls work
   without any setup. Between networks, browsers need a **STUN** server to find
   each other, and behind strict firewalls a **TURN** server to pass the call on.

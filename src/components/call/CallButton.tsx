@@ -12,9 +12,10 @@ export type CallRoom = Pick<
 /**
  * As the Room decides it: any member, and a guest whose link lets them edit.
  * Guests on a view-only link are left out, as such a link can be public.
+ * Never on plain HTTP: browsers give no microphone or screen there.
  */
 export const canCall = ({ self, canEdit }: CallRoom) =>
-  self !== null && (!self.isGuest || canEdit === true)
+  self !== null && window.isSecureContext && (!self.isGuest || canEdit === true)
 
 /** What the way into the call says, with how many are in it. */
 export const callLabel = ({ callMembers }: CallRoom) =>
